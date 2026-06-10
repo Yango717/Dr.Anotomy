@@ -1,0 +1,189 @@
+.portrait-page {
+  padding: var(--space-md) var(--space-lg);
+}
+
+.portrait-header {
+  margin-bottom: var(--space-xl);
+}
+
+.portrait-title {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+}
+
+.portrait-section {
+  margin-bottom: var(--space-md);
+}
+
+.portrait-section__title {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-md);
+}
+
+.portrait-overall {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-md) 0;
+}
+
+/* 章节统计 */
+.portrait-chapters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.portrait-chapter {
+  padding: var(--space-sm) 0;
+  border-bottom: 1px solid rgba(160, 152, 128, 0.1);
+}
+
+.portrait-chapter:last-child {
+  border-bottom: none;
+}
+
+.portrait-chapter__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: var(--space-xs);
+}
+
+.portrait-chapter__info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.portrait-chapter__name {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.portrait-chapter__sub {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+.portrait-chapter__percent {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  color: var(--color-primary);
+}
+
+.portrait-chapter__bar {
+  height: 4px;
+  background: rgba(143, 173, 154, 0.15);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  margin-bottom: var(--space-xs);
+}
+
+.portrait-chapter__bar-fill {
+  height: 100%;
+  background: var(--color-primary);
+  border-radius: var(--radius-full);
+  transition: width 0.4s ease;
+}
+
+.portrait-chapter__stats {
+  display: flex;
+  gap: var(--space-md);
+}
+
+.portrait-chapter__stat {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+.portrait-chapter__bottleneck {
+  font-size: var(--text-xs);
+  color: #b8860b;
+  background: rgba(184, 134, 11, 0.08);
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  margin-top: var(--space-xs);
+}
+
+/* 薄弱点列表 */
+.portrait-weak-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.portrait-weak-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-xs) 0;
+}
+
+.portrait-weak-item__info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.portrait-weak-item__title {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.portrait-weak-item__chapter {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+.portrait-weak-item__step {
+  font-size: var(--text-xs);
+  color: var(--color-primary-dark);
+  background: var(--color-primary-ghost);
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+}
+
+.portrait-empty {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  text-align: center;
+  padding: var(--space-xl) 0;
+}
+
+/* AI 建议 */
+.portrait-suggestion {
+  font-size: var(--text-sm);
+  color: var(--color-text-primary);
+  line-height: 1.6;
+  padding: var(--space-sm);
+  background: rgba(143, 173, 154, 0.06);
+  border-radius: var(--radius-md);
+  border-left: 3px solid var(--color-primary);
+}
+
+/* 已完成列表 */
+.portrait-done-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.portrait-done-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) 0;
+}
+
+.portrait-done-item__title {
+  font-size: var(--text-sm);
+  flex: 1;
+}
+
+.portrait-done-item__chapter {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}

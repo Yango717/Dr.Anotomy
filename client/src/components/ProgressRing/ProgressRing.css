@@ -1,0 +1,36 @@
+.progress-ring {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.progress-ring__bg {
+  fill: none;
+  stroke: rgba(143, 173, 154, 0.15);
+}
+
+.progress-ring__fill {
+  fill: none;
+  stroke: var(--color-primary);
+  transition: stroke-dashoffset var(--duration-slow) var(--ease-out);
+}
+
+.progress-ring__text {
+  position: absolute;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+}
+
+.progress-ring__number {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-primary);
+}
+
+.progress-ring__unit {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  margin-left: 2px;
+}

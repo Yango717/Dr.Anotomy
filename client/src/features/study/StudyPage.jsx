@@ -1,0 +1,797 @@
+import { useState, useEffect, useMemo, useCallback } from 'react'
+import { useParams, useNavigate } from 'react-router-dom'
+import useProgressStore, { STEPS, STEP_ORDER, STEP_LABELS } from '../../stores/progressStore'
+import useChatStore from '../../stores/chatStore'
+import FlashCard from '../../components/FlashCard/FlashCard'
+import ChatPanel from '../../components/ChatPanel/ChatPanel'
+import { contentApi, quizApi, aiApi } from '../../utils/api'
+import './StudyPage.css'
+
+/**
+ * 统一学习页面 — 5步学习流程
+ * ① 知识闪卡 → ② 图谱闪卡 → ③ 章节测验 → ④ 错题复测 → ⑤ 刷题巩固
+ */
+export default function StudyPage() {
+  const { unitId, subId } = useParams()
+  const navigate = useNavigate()
+  const { chapters, getSubProgress, advanceSubStep, updateSubProgress } = useProgressStore()
+
+  const subInfo = useMemo(() => {
+    const ch = chapters[unitId]
+    if (!ch) return null
+    return ch.subsections.find(s => s.id === subId) || null
+  }, [chapters, unitId, subId])
+
+  const progress = getSubProgress(subId)
+  const currentStep = progress.step
+
+  // 各步骤数据
+  const [flashcards, setFlashcards] = useState([])
+  const [atlasCards, setAtlasCards] = useState([])
+  const [quizQuestions, setQuizQuestions] = useState([])
+  const [loading, setLoading] = useState(true)
+
+  // 闪卡状态
+  const [fcIndex, setFcIndex] = useState(0)
+  const [fcStudied, setFcStudied] = useState(new Set())
+
+  // 测验状态
+  const [quizAnswers, setQuizAnswers] = useState({})
+  const [quizSubmitted, setQuizSubmitted] = useState(false)
+  const [quizErrors, setQuizErrors] = useState([])
+
+  // 图谱浏览状态
+  const [atlasCardIndex, setAtlasCardIndex] = useState(0)
+  const [atlasImgIndex, setAtlasImgIndex] = useState(0)
+  const [lightboxSrc, setLightboxSrc] = useState(null)
+
+  // AI 错因分析
+  const [errorAnalysis, setErrorAnalysis] = useState('')
+  const [analyzingErrors, setAnalyzingErrors] = useState(false)
+
+  // AI 步骤引导
+  const [stepGuide, setStepGuide] = useState('')
+
+  // 加载数据
+  useEffect(() => {
+    let cancelled = false
+    setLoading(true)
+    Promise.all([
+      contentApi.getFlashcards(unitId).catch(() => []),
+      contentApi.getAtlas(unitId).catch(() => []),
+      contentApi.getQuizQuestions(unitId).catch(() => []),
+    ]).then(([fc, at, qq]) => {
+      if (cancelled) return
+
+      // 按子单元过滤闪卡：先精确匹配 subsection，再按 title 关键词匹配，最后 fallback
+      const subName = subInfo?.subsection || ''
+      const subTitle = subInfo?.title || ''
+      let filtered = fc.filter(c => c.subsection === subName)
+      if (filtered.length === 0) {
+        // 尝试标题匹配
+        filtered = fc.filter(c =>
+          c.front?.includes(subTitle) ||
+          c.tags?.some(t => subTitle.includes(t)) ||
+          c.subsection?.includes(subTitle)
+        )
+      }
+      // 最终 fallback：取该章节前 8 张
+      setFlashcards(filtered.length > 0 ? filtered : fc.slice(0, 8))
+
+      // 图谱：按子单元 ID 精确映射
+      const subAtlasMap = {
+        // 骨学概述
+        'sub-01-02': ['atlas-001', 'atlas-002'],   // 骨的构造
+        // 躯干骨-椎骨
+        'sub-01-05': ['atlas-003', 'atlas-004', 'atlas-005'],  // 椎骨的一般形态
+        'sub-01-06': ['atlas-006'],                              // 骶骨和尾骨
+        // 躯干骨-胸骨和肋
+        'sub-01-08': ['atlas-007'],                              // 胸骨的整体形态
+        'sub-01-09': ['atlas-008'],                              // 肋骨的类型与结构
+        // 颅骨
+        'sub-01-20': ['atlas-009'],                              // 颅底内面的结构
+        // 附肢骨-上肢
+        'sub-01-24': ['atlas-010'],                              // 锁骨的结构
+        'sub-01-25': ['atlas-011'],                              // 肩胛骨的结构
+        'sub-01-26': ['atlas-012', 'atlas-013'],                 // 肱骨的结构 + 桡尺骨
+        'sub-01-29': ['atlas-014'],                              // 腕骨的组成与排列
+        // 附肢骨-下肢
+        'sub-01-31': ['atlas-015'],                              // 髋骨的组成
+        'sub-01-32': ['atlas-016'],                              // 股骨的结构
+        'sub-01-34': ['atlas-017'],                              // 胫骨和腓骨的结构
+        'sub-01-35': ['atlas-018'],                              // 足骨的组成
+        // 关节概述
+        'sub-01-36': ['atlas-019'],                              // 关节的基本构造
+        'sub-01-37': ['atlas-019'],                              // 关节的辅助结构
+        // 脊柱和胸廓
+        'sub-01-40': ['atlas-020'],                              // 椎骨间的连结
+        'sub-01-41': ['atlas-021'],                              // 脊柱的整体观与功能
+        'sub-01-45': ['atlas-022'],                              // 胸廓的组成与形态
+        // 上肢关节
+        'sub-01-48': ['atlas-023'],                              // 肩关节的结构与运动
+        'sub-01-49': ['atlas-024'],                              // 肘关节的结构与运动
+        // 下肢关节
+        'sub-01-55': ['atlas-025', 'atlas-027'],                 // 髋关节 + 骨盆
+        'sub-01-56': ['atlas-026'],                              // 膝关节的结构与运动
+        // 肌的概述
+        'sub-02-01': ['atlas-028'],                              // 骨骼肌的构造与分类
+        'sub-02-02': ['atlas-029'],                              // 骨骼肌的辅助结构
+        // 头肌
+        'sub-02-05': ['atlas-030'],                              // 面肌
+        'sub-02-06': ['atlas-030'],                              // 咀嚼肌
+        // 颈肌
+        'sub-02-08': ['atlas-030'],                              // 颈浅肌群（头肌图含胸锁乳突肌）
+        // 躯干肌
+        'sub-02-11': ['atlas-031'],                              // 背浅肌群
+        'sub-02-14': ['atlas-031'],                              // 胸大肌
+        'sub-02-15': ['atlas-031'],                              // 胸小肌与前锯肌
+        'sub-02-18': ['atlas-031'],                              // 膈
+        // 上肢肌
+        'sub-02-22': ['atlas-032'],                              // 肩带肌
+        'sub-02-23': ['atlas-032'],                              // 臂肌前群
+        'sub-02-24': ['atlas-032'],                              // 臂肌后群
+        // 下肢肌
+        'sub-02-28': ['atlas-033'],                              // 臀大肌
+        'sub-02-30': ['atlas-033'],                              // 股四头肌
+        'sub-02-32': ['atlas-033'],                              // 腘绳肌
+        'sub-02-35': ['atlas-033'],                              // 小腿三头肌
+      }
+      const mappedIds = subAtlasMap[subId]
+      let filteredAtlas = mappedIds
+        ? at.filter(c => mappedIds.includes(c.id))
+        : []  // 没有对应图谱的小节，显示空（可跳过）
+      setAtlasCards(filteredAtlas)
+
+      setQuizQuestions(qq)
+      setLoading(false)
+
+      // 请求 AI 学习建议
+      aiApi.getSuggestion(unitId).then(res => {
+        if (!cancelled && res.suggestion) {
+          useProgressStore.getState().setAiSuggestion(res.suggestion)
+        }
+      }).catch(() => {})
+    })
+    return () => { cancelled = true }
+  }, [unitId, subId, subInfo?.subsection, subInfo?.title])
+
+  // ---- STEP 1: 知识闪卡 ----
+  const handleFcNext = useCallback(() => {
+    const card = flashcards[fcIndex]
+    if (card) setFcStudied(prev => new Set([...prev, card.id]))
+    if (fcIndex < flashcards.length - 1) {
+      setFcIndex(fcIndex + 1)
+    }
+  }, [fcIndex, flashcards])
+
+  // ---- AI 步骤引导：每次步骤切换时请求 ----
+  useEffect(() => {
+    if (!subId || !unitId || !subTitle || currentStep === STEPS.COMPLETE) return
+    setStepGuide('') // 先清空，显示加载态
+    const subT = subInfo?.title || ''
+    let cancelled = false
+    aiApi.getStepGuide(unitId, subId, currentStep, subT)
+      .then(res => { if (!cancelled && res.guide) setStepGuide(res.guide) })
+      .catch(() => {})
+    return () => { cancelled = true }
+  }, [currentStep, unitId, subId])
+
+  const handleFcComplete = useCallback(() => {
+    updateSubProgress(subId, { flashcardDone: flashcards.length })
+    advanceSubStep(subId)
+  }, [subId, flashcards.length, updateSubProgress, advanceSubStep])
+
+  // ---- STEP 2: 图谱闪卡 ----
+  const handleAtlasComplete = useCallback(() => {
+    advanceSubStep(subId)
+  }, [subId, advanceSubStep])
+
+  // ---- STEP 3: 测验 ----
+  const handleQuizChoice = useCallback((qId, opt) => {
+    if (quizSubmitted) return
+    setQuizAnswers(prev => ({ ...prev, [qId]: opt }))
+  }, [quizSubmitted])
+
+  const handleQuizSubmit = useCallback(async () => {
+    setQuizSubmitted(true)
+
+    // 如果有真实题库，提交到后端评分
+    if (quizQuestions.length > 0) {
+      try {
+        // answers 以题目 ID 为 key
+        const result = await quizApi.submitQuiz(unitId, quizAnswers)
+        const errorCards = quizQuestions.filter(q =>
+          result.wrong?.some(w => w.id === q.id)
+        )
+        setQuizErrors(errorCards)
+        updateSubProgress(subId, {
+          quizScore: result.score ?? result.correct,
+          errors: result.wrong?.map(w => w.id) || [],
+        })
+        // 有错题时自动请求 AI 错因分析
+        if (result.wrong?.length > 0) {
+          setAnalyzingErrors(true)
+          aiApi.analyzeErrors(unitId, result.wrong).then(res => {
+            setErrorAnalysis(res.analysis || '')
+          }).catch(() => {
+            setErrorAnalysis('')
+          }).finally(() => {
+            setAnalyzingErrors(false)
+          })
+        }
+      } catch {
+        // 降级：本地简单判定
+        const errors = quizQuestions.filter(q => !quizAnswers[q.id])
+        setQuizErrors(errors)
+        updateSubProgress(subId, {
+          quizScore: quizQuestions.length - errors.length,
+          errors: errors.map(e => e.id),
+        })
+      }
+    } else {
+      // 闪卡回问模式：本地判定
+      const errors = []
+      flashcards.slice(0, 5).forEach((card) => {
+        const userAns = quizAnswers[card.id]
+        if (!userAns) errors.push(card)
+      })
+      setQuizErrors(errors)
+      updateSubProgress(subId, { quizScore: flashcards.slice(0, 5).length - errors.length, errors: errors.map(e => e.id) })
+    }
+    advanceSubStep(subId)
+  }, [quizQuestions, flashcards, quizAnswers, unitId, subId, updateSubProgress, advanceSubStep])
+
+  // ---- STEP 4: 错题复测 ----
+  const [retestDone, setRetestDone] = useState(false)
+  const handleRetestComplete = useCallback(() => {
+    setRetestDone(true)
+    advanceSubStep(subId)
+  }, [subId, advanceSubStep])
+
+  // ---- STEP 5: 刷题 ----
+  const [drillDone, setDrillDone] = useState(false)
+  const handleDrillComplete = useCallback(() => {
+    setDrillDone(true)
+    advanceSubStep(subId)
+
+    // 记录今日统计
+    const progress = getSubProgress(subId)
+    const score = progress.quizScore
+    useProgressStore.getState().recordTodayComplete(subId, typeof score === 'number' ? score : null)
+
+    // 计算剩余
+    const state = useProgressStore.getState()
+    const allSubs = []
+    Object.values(state.chapters).forEach(ch => {
+      ch.subsections.forEach(s => allSubs.push(s))
+    })
+    const remaining = allSubs.filter(s => {
+      const p = state.subProgress[s.id]
+      return !p || p.step !== STEPS.COMPLETE
+    }).length
+
+    // 请求 AI 学后点评
+    const stats = useProgressStore.getState().todayStats
+    aiApi.getStudyReview(subInfo?.title || '', stats, remaining)
+      .then(res => {
+        if (res.review) {
+          const store = useChatStore.getState()
+          store.addAssistantMessage(res.review)
+          if (remaining > 0) {
+            const next = useProgressStore.getState().getNextPlanItem()
+            if (next) {
+              store.addAssistantMessage(`下一个学习单元：「${next.title}」\n返回学习地图继续今日计划吧！`)
+            }
+          }
+          store.openChat()
+        }
+      })
+      .catch(() => {})
+  }, [subId, advanceSubStep, subInfo])
+
+  // ---- 渲染 ----
+  const stepIndex = STEP_ORDER.indexOf(currentStep)
+  const totalSteps = STEP_ORDER.length - 1 // 不含 COMPLETE
+  const chapterTitle = chapters[unitId]?.title || ''
+  const subTitle = subInfo?.title || ''
+
+  // 格式化选择题正确答案
+  const formatCorrectOption = (q) => {
+    const answer = q.answer || ''
+    const opts = (q.options || []).map(o =>
+      typeof o === 'string' ? { key: o.charAt(0), text: o } : o
+    )
+    const matched = opts
+      .filter(o => answer.includes(o.key))
+      .map(o => `${o.key}. ${o.text}`)
+    return matched.length > 0 ? matched.join('；') : answer
+  }
+
+  if (loading) {
+    return (
+      <div className="study-page">
+        <div className="study-loading">加载中...</div>
+      </div>
+    )
+  }
+
+  // 已完成
+  if (currentStep === STEPS.COMPLETE) {
+    return (
+      <div className="study-page">
+        <header className="study-header">
+          <button className="study-back" onClick={() => navigate('/')}>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6" /></svg>
+          </button>
+          <h2 className="study-title">{chapterTitle} · {subTitle}</h2>
+        </header>
+        <div className="study-complete">
+          <div className="study-complete__icon">✓</div>
+          <h3>本单元学习完成！</h3>
+          <p>你已完成「{subTitle}」的全部学习步骤</p>
+          <button className="btn btn-primary" onClick={() => navigate('/')} style={{ width: '100%' }}>
+            返回学习地图
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="study-page">
+      {/* 顶栏 */}
+      <header className="study-header">
+        <button className="study-back" onClick={() => navigate('/')}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+        <h2 className="study-title">{chapterTitle} · {subTitle}</h2>
+        <button className="study-ai-btn" onClick={() => useChatStore.getState().openChat()} title="问妍学姐">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          </svg>
+        </button>
+      </header>
+
+      {/* 步骤指示器 */}
+      <div className="study-stepper">
+        {STEP_ORDER.slice(0, totalSteps).map((step, i) => (
+          <div key={step} className={`study-step${i < stepIndex ? ' study-step--done' : ''}${i === stepIndex ? ' study-step--active' : ''}`}>
+            <div className="study-step__dot">
+              {i < stepIndex ? (
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="20 6 9 17 4 12" /></svg>
+              ) : (
+                <span>{i + 1}</span>
+              )}
+            </div>
+            <span className="study-step__label">{STEP_LABELS[step]}</span>
+          </div>
+        ))}
+      </div>
+
+      {/* 妍学姐引导 */}
+      {stepGuide ? (
+        <div className="study-guide">
+          <div className="study-guide__avatar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" strokeWidth="2">
+              <circle cx="12" cy="8" r="5" /><path d="M3 21v-1a6 6 0 0 1 12 0v1" />
+            </svg>
+          </div>
+          <p className="study-guide__text">{stepGuide}</p>
+        </div>
+      ) : currentStep !== STEPS.COMPLETE ? (
+        <div className="study-guide study-guide--loading">
+          <div className="study-guide__avatar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" strokeWidth="2">
+              <circle cx="12" cy="8" r="5" /><path d="M3 21v-1a6 6 0 0 1 12 0v1" />
+            </svg>
+          </div>
+          <div className="study-guide__loading">
+            <span className="typing-dot" /><span className="typing-dot" /><span className="typing-dot" />
+          </div>
+        </div>
+      ) : null}
+
+      {/* 步骤内容 */}
+      <div className="study-content">
+        {/* ① 知识闪卡 */}
+        {currentStep === STEPS.FLASHCARD && (
+          flashcards.length > 0 ? (
+            <div className="study-flashcards">
+              <FlashCard
+                front={flashcards[fcIndex].front}
+                back={flashcards[fcIndex].back}
+                frontLabel="问题"
+                backLabel="答案"
+              />
+              <div className="study-flashcards__nav">
+                <button className="btn btn-ghost" onClick={() => setFcIndex(Math.max(0, fcIndex - 1))} disabled={fcIndex === 0}>
+                  上一张
+                </button>
+                <span className="study-flashcards__counter">
+                  {fcIndex + 1} / {flashcards.length}
+                </span>
+                {fcIndex < flashcards.length - 1 ? (
+                  <button className="btn btn-primary" onClick={handleFcNext}>下一张</button>
+                ) : (
+                  <button className="btn btn-primary" onClick={handleFcComplete}>
+                    完成闪卡
+                  </button>
+                )}
+              </div>
+              <div className="study-progress-bar">
+                <div className="study-progress-fill" style={{ width: `${((fcIndex + 1) / flashcards.length) * 100}%` }} />
+              </div>
+            </div>
+          ) : (
+            <div className="study-atlas__empty">
+              <p>本单元暂无闪卡内容，跳过此步骤</p>
+              <button className="btn btn-primary" onClick={handleFcComplete} style={{ width: '100%' }}>
+                继续
+              </button>
+            </div>
+          )
+        )}
+
+        {/* ② 图谱闪卡 */}
+        {currentStep === STEPS.ATLAS && (
+          <div className="study-atlas">
+            {atlasCards.length > 0 ? (
+              (() => {
+                const card = atlasCards[atlasCardIndex]
+                const imgs = card.imageUrls || []
+                const structs = card.structures || []
+                return (
+                  <>
+                    {/* 图谱导航标题 */}
+                    <div className="study-atlas__nav-title">
+                      <span className="study-atlas__counter">{atlasCardIndex + 1} / {atlasCards.length}</span>
+                      <h4 className="study-atlas-item__title">{card.title}</h4>
+                    </div>
+
+                    {/* 进度条 */}
+                    <div className="study-progress-bar" style={{ marginBottom: 'var(--space-md)' }}>
+                      <div className="study-progress-fill" style={{ width: `${((atlasCardIndex + 1) / atlasCards.length) * 100}%` }} />
+                    </div>
+
+                    {/* 图片展示区 — 多图切换 */}
+                    <div className="study-atlas-item">
+                      {imgs.length > 0 ? (
+                        <div
+                          className="study-atlas-item__image"
+                          onClick={() => setLightboxSrc(imgs[atlasImgIndex] || imgs[0])}
+                        >
+                          <img
+                            src={imgs[atlasImgIndex] || imgs[0]}
+                            alt={`${card.title} - 图${atlasImgIndex + 1}`}
+                            loading="lazy"
+                            draggable={false}
+                          />
+                          {/* 点击放大提示 */}
+                          <div className="study-atlas-item__zoom-hint">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                              <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
+                              <line x1="11" y1="8" x2="11" y2="14" /><line x1="8" y1="11" x2="14" y2="11" />
+                            </svg>
+                            <span>点击查看大图</span>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="study-atlas-item__placeholder">
+                          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--color-text-secondary)" strokeWidth="1.5">
+                            <rect x="3" y="3" width="18" height="18" rx="2" />
+                            <circle cx="8.5" cy="8.5" r="1.5" /><polyline points="21 15 16 10 5 21" />
+                          </svg>
+                          <p>暂无图片</p>
+                        </div>
+                      )}
+
+                      {/* 多图切换指示器 */}
+                      {imgs.length > 1 && (
+                        <div className="study-atlas-item__dots">
+                          {imgs.map((_, di) => (
+                            <button
+                              key={di}
+                              className={`study-atlas-item__dot${di === atlasImgIndex ? ' study-atlas-item__dot--active' : ''}`}
+                              onClick={() => setAtlasImgIndex(di)}
+                            />
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* 标签 */}
+                    {(card.tags || []).length > 0 && (
+                      <div className="study-atlas-item__tags" style={{ marginTop: 'var(--space-sm)' }}>
+                        {card.tags.map(t => (
+                          <span key={t} className="study-atlas-item__tag">{t}</span>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* 重点识记结构 — 带编号 */}
+                    {structs.length > 0 && (
+                      <div className="study-atlas-item__structures">
+                        <h5 className="study-atlas-item__struct-label">重点识记结构（{structs.length}个）</h5>
+                        <div className="study-atlas-item__struct-list">
+                          {structs.map((s, i) => (
+                            <div key={i} className="study-atlas-item__struct">
+                              <div className="study-atlas-item__struct-head">
+                                <span className="study-atlas-item__struct-num">{i + 1}</span>
+                                <span className="study-atlas-item__struct-name">{s.label}</span>
+                              </div>
+                              {s.desc && <span className="study-atlas-item__struct-desc">{s.desc}</span>}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* 图谱导航按钮 */}
+                    <div className="study-atlas__controls">
+                      <button
+                        className="btn btn-ghost"
+                        disabled={atlasCardIndex === 0}
+                        onClick={() => { setAtlasCardIndex(atlasCardIndex - 1); setAtlasImgIndex(0) }}
+                      >
+                        上一张
+                      </button>
+                      {atlasCardIndex < atlasCards.length - 1 ? (
+                        <button
+                          className="btn btn-primary"
+                          onClick={() => { setAtlasCardIndex(atlasCardIndex + 1); setAtlasImgIndex(0) }}
+                        >
+                          下一张
+                        </button>
+                      ) : (
+                        <button className="btn btn-primary" onClick={handleAtlasComplete}>
+                          完成图谱识记
+                        </button>
+                      )}
+                    </div>
+                  </>
+                )
+              })()
+            ) : (
+              <div className="study-atlas__empty">
+                <p>本单元暂无图谱内容</p>
+                <button className="btn btn-primary" onClick={handleAtlasComplete} style={{ width: '100%' }}>
+                  跳过，进入测验
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ③ 章节测验 */}
+        {currentStep === STEPS.QUIZ && !quizSubmitted && (
+          <div className="study-quiz">
+            {quizQuestions.length > 0 ? (
+              <>
+                <p className="study-quiz__intro">共 {quizQuestions.length} 道题，认真作答：</p>
+                {quizQuestions.map((q, qi) => {
+                  // 统一选项格式：支持 {key, text} 对象数组和纯字符串数组
+                  const opts = (q.options || []).map(o =>
+                    typeof o === 'string' ? { key: o.charAt(0), text: o } : o
+                  )
+                  const isMulti = q.type === 'multi'
+                  const selected = quizAnswers[q.id]
+                  // 多选题的已选集合
+                  const selectedSet = isMulti ? (selected || []) : []
+
+                  return (
+                    <div key={q.id} className="study-quiz-item card">
+                      {/* 题型标签 */}
+                      <span className="study-quiz-item__type-badge">
+                        {q.type === 'choice' ? '单选题' : q.type === 'multi' ? '多选题' : q.type === 'fill' ? '填空题' : q.type === 'explain' ? '名词解释' : '简答题'}
+                      </span>
+                      <p className="study-quiz-item__q">
+                        <span className="study-quiz-item__num">{qi + 1}.</span>
+                        {q.type === 'fill' ? q.stem.replace(/_+/g, '______') : q.stem}
+                      </p>
+
+                      {/* 单选题 */}
+                      {q.type === 'choice' && opts.length > 0 && (
+                        <div className="study-quiz-item__options">
+                          {opts.map((opt, oi) => (
+                            <button
+                              key={oi}
+                              className={`study-quiz-option${selected === opt.key ? ' study-quiz-option--selected' : ''}`}
+                              onClick={() => handleQuizChoice(q.id, opt.key)}
+                            >
+                              <span className="study-quiz-option__marker">{opt.key || String.fromCharCode(65 + oi)}</span>
+                              <span className="study-quiz-option__text">{opt.text || opt}</span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* 多选题 */}
+                      {isMulti && opts.length > 0 && (
+                        <div className="study-quiz-item__options">
+                          {opts.map((opt, oi) => {
+                            const isChecked = selectedSet.includes(opt.key)
+                            return (
+                              <button
+                                key={oi}
+                                className={`study-quiz-option study-quiz-option--checkable${isChecked ? ' study-quiz-option--selected' : ''}`}
+                                onClick={() => {
+                                  const next = isChecked
+                                    ? selectedSet.filter(k => k !== opt.key)
+                                    : [...selectedSet, opt.key]
+                                  handleQuizChoice(q.id, next)
+                                }}
+                              >
+                                <span className={`study-quiz-option__check${isChecked ? ' study-quiz-option__check--on' : ''}`}>
+                                  {isChecked ? '✓' : ''}
+                                </span>
+                                <span className="study-quiz-option__marker">{opt.key || String.fromCharCode(65 + oi)}</span>
+                                <span className="study-quiz-option__text">{opt.text || opt}</span>
+                              </button>
+                            )
+                          })}
+                        </div>
+                      )}
+
+                      {/* 填空题 */}
+                      {(q.type === 'fill' || q.type === 'fill_blank') && (
+                        <input
+                          className="study-quiz-item__input"
+                          placeholder="输入你的答案..."
+                          value={quizAnswers[q.id] || ''}
+                          onChange={e => handleQuizChoice(q.id, e.target.value)}
+                        />
+                      )}
+
+                      {/* 解释/简答 */}
+                      {(q.type === 'explain' || q.type === 'short' || q.type === 'essay') && (
+                        <textarea
+                          className="study-quiz-item__textarea"
+                          placeholder="请写出你的理解..."
+                          value={quizAnswers[q.id] || ''}
+                          onChange={e => handleQuizChoice(q.id, e.target.value)}
+                          rows={3}
+                        />
+                      )}
+                    </div>
+                  )
+                })}
+                <button className="btn btn-primary" onClick={handleQuizSubmit} style={{ width: '100%' }}>
+                  提交答案
+                </button>
+              </>
+            ) : (
+              <>
+                <p className="study-quiz__intro">根据闪卡内容，回答以下问题：</p>
+                {flashcards.slice(0, 5).map((card, qi) => (
+                  <div key={card.id} className="study-quiz-item card">
+                    <p className="study-quiz-item__q">{qi + 1}. {card.front}</p>
+                    <input
+                      className="study-quiz-item__input"
+                      placeholder="输入你的答案..."
+                      value={quizAnswers[card.id] || ''}
+                      onChange={e => handleQuizChoice(card.id, e.target.value)}
+                    />
+                  </div>
+                ))}
+                <button className="btn btn-primary" onClick={handleQuizSubmit} style={{ width: '100%' }}>
+                  提交答案
+                </button>
+              </>
+            )}
+          </div>
+        )}
+
+        {/* 测验结果 */}
+        {currentStep === STEPS.RETEST && quizSubmitted && (
+          <div className="study-quiz-result">
+            <div className="study-quiz-result__header">
+              <h3>测验结果</h3>
+              <p>答对 {(quizQuestions.length || flashcards.slice(0, 5).length) - quizErrors.length} / {quizQuestions.length || flashcards.slice(0, 5).length}</p>
+            </div>
+            {quizErrors.length > 0 ? (
+              <>
+                <p className="study-quiz-result__errors">以下题目需要复测：</p>
+                {quizErrors.map(err => {
+                  // 兼容 quiz 题目（stem/answer）和闪卡（front/back）
+                  const question = err.stem || err.front || ''
+                  const correctAns = err.answer || err.back || ''
+                  // 选择题：格式化正确答案
+                  const displayAns = (err.options && err.options.length > 0)
+                    ? formatCorrectOption(err)
+                    : correctAns
+                  return (
+                    <div key={err.id} className="study-quiz-result__item card">
+                      <p className="study-quiz-result__q">{question}</p>
+                      <p className="study-quiz-result__a">{displayAns}</p>
+                    </div>
+                  )
+                })}
+
+                {/* AI 错因分析 */}
+                {analyzingErrors && (
+                  <div className="study-quiz-result__analysis card">
+                    <div className="study-quiz-result__analysis-header">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" strokeWidth="2">
+                        <circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" />
+                      </svg>
+                      <span>妍学姐正在分析错因...</span>
+                    </div>
+                    <div className="study-quiz-result__analysis-loading">
+                      <span className="typing-dot" /><span className="typing-dot" /><span className="typing-dot" />
+                    </div>
+                  </div>
+                )}
+                {errorAnalysis && !analyzingErrors && (
+                  <div className="study-quiz-result__analysis card">
+                    <div className="study-quiz-result__analysis-header">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" strokeWidth="2">
+                        <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 14h.01" /><path d="M12 8v4" />
+                      </svg>
+                      <span>妍学姐的错因分析</span>
+                    </div>
+                    <div className="study-quiz-result__analysis-content">
+                      {errorAnalysis.split('\n').map((line, i) => (
+                        <p key={i}>{line}</p>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <button className="btn btn-primary" onClick={handleRetestComplete} style={{ width: '100%' }}>
+                  我已复习，继续
+                </button>
+              </>
+            ) : (
+              <div className="study-quiz-result__perfect">
+                <p>全部正确！跳过错题复测。</p>
+                <button className="btn btn-primary" onClick={handleRetestComplete} style={{ width: '100%' }}>
+                  进入刷题巩固
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ④ 错题复测（如无错题直接跳过，已在上面处理） */}
+
+        {/* ⑤ 刷题巩固 */}
+        {currentStep === STEPS.DRILL && (
+          <div className="study-drill">
+            <p className="study-drill__intro">再次复习本单元闪卡，巩固记忆：</p>
+            {flashcards.slice(0, 3).map((card, i) => (
+              <div key={card.id} className="study-drill-card">
+                <FlashCard front={card.front} back={card.back} frontLabel="问题" backLabel="答案" />
+              </div>
+            ))}
+            <button className="btn btn-primary" onClick={handleDrillComplete} style={{ width: '100%' }}>
+              完成本单元学习
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* 全屏大图查看 */}
+      {lightboxSrc && (
+        <div className="study-lightbox" onClick={() => setLightboxSrc(null)}>
+          <div className="study-lightbox__close">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </div>
+          <img
+            className="study-lightbox__img"
+            src={lightboxSrc}
+            alt="全屏查看"
+            onClick={e => e.stopPropagation()}
+            draggable={false}
+          />
+        </div>
+      )}
+
+      {/* AI 对话面板 */}
+      <ChatPanel />
+    </div>
+  )
+}

@@ -1,0 +1,98 @@
+import initSqlJs from 'sql.js'
+import fs from 'fs'
+import path from 'path'
+import { fileURLToPath } from 'url'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const DB_PATH = path.join(__dirname, 'anatomy.db')
+
+/**
+ * 初始化 sql.js 数据库
+ * 如果存在持久化文件则加载，否则创建新库并建表
+ */
+export async function initDB() {
+  const SQL = await initSqlJs()
+
+  let db
+  if (fs.existsSync(DB_PATH)) {
+    const buffer = fs.readFileSync(DB_PATH)
+    db = new SQL.Database(buffer)
+  } else {
+    db = new SQL.Database()
+  }
+
+  // 建表
+  db.run(`
+    CREATE TABLE IF NOT EXISTS unit_progress (
+      unit_id    TEXT PRIMARY KEY,
+      phase      TEXT NOT NULL DEFAULT 'flashcard',
+      flashcard_done INTEGER DEFAULT 0,
+      atlas_done     INTEGER DEFAULT 0,
+      quiz_score     REAL,
+      error_count    INTEGER DEFAULT 0,
+      updated_at     TEXT DEFAULT (datetime('now'))
+    )
+  `)
+
+  db.run(`
+    CREATE TABLE IF NOT EXISTS quiz_attempts (
+      id         INTEGER PRIMARY KEY AUTOINCREMENT,
+      unit_id    TEXT NOT NULL,
+      question_id TEXT NOT NULL,
+      user_answer  TEXT,
+      correct      INTEGER DEFAULT 0,
+      created_at   TEXT DEFAULT (datetime('now'))
+    )
+  `)
+
+  db.run(`
+    CREATE TABLE IF NOT EXISTS error_book (
+      id           INTEGER PRIMARY KEY AUTOINCREMENT,
+      unit_id      TEXT NOT NULL,
+      question_id  TEXT NOT NULL,
+      question     TEXT NOT NULL,
+      user_answer  TEXT,
+      correct_answer TEXT,
+      review_count   INTEGER DEFAULT 0,
+      next_review    TEXT,
+      created_at     TEXT DEFAULT (datetime('now'))
+    )
+  `)
+
+  db.run(`
+    CREATE TABLE IF NOT EXISTS user_profile (
+      id         INTEGER PRIMARY KEY CHECK (id = 1),
+      preferences TEXT DEFAULT '{}',
+      created_at  TEXT DEFAULT (datetime('now'))
+    )
+  `)
+
+  db.run(`
+    CREATE TABLE IF NOT EXISTS chat_history (
+      id         INTEGER PRIMARY KEY AUTOINCREMENT,
+      role       TEXT NOT NULL,
+      content    TEXT NOT NULL,
+      created_at TEXT DEFAULT (datetime('now'))
+    )
+  `)
+
+  // 初始化默认进度数据
+  const existing = db.exec("SELECT COUNT(*) as cnt FROM unit_progress")
+  if (existing[0]?.values[0]?.[0] === 0) {
+    db.run("INSERT INTO unit_progress (unit_id, phase) VALUES ('bone', 'flashcard')")
+    db.run("INSERT INTO unit_progress (unit_id, phase) VALUES ('muscle', 'locked')")
+    db.run("INSERT INTO user_profile (id, preferences) VALUES (1, '{}')")
+  }
+
+  // 持久化辅助
+  db.save = () => {
+    const data = db.export()
+    const buffer = Buffer.from(data)
+    fs.writeFileSync(DB_PATH, buffer)
+  }
+
+  // 初始保存
+  db.save()
+
+  return db
+}

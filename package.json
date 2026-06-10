@@ -1,0 +1,17 @@
+{
+  "name": "anatomy-flashback",
+  "version": "2.0.0",
+  "private": true,
+  "description": "AI驱动的解剖学自主学习系统 — 解剖闪背 2.0",
+  "scripts": {
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:client": "cd client && npm run dev",
+    "dev:server": "cd server && npm run dev",
+    "build": "cd client && npm run build",
+    "install:all": "npm install && cd client && npm install && cd ../server && npm install"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "playwright": "^1.60.0"
+  }
+}

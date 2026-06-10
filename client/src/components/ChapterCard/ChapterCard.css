@@ -1,0 +1,98 @@
+.chapter-card {
+  position: relative;
+  background: var(--color-bg-card);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: all var(--duration-normal) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chapter-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.chapter-card:active {
+  transform: translateY(0);
+}
+
+.chapter-card--locked {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.chapter-card--locked:hover {
+  box-shadow: var(--shadow-sm);
+  transform: none;
+}
+
+/* — Header — */
+.chapter-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: var(--space-md);
+}
+
+.chapter-card__title {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.chapter-card__subtitle {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  margin-top: 2px;
+}
+
+.chapter-card__phase-tag {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  color: var(--color-primary-dark);
+  background: var(--color-primary-ghost);
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+}
+
+/* — Progress — */
+.chapter-card__progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.chapter-card__progress-bar {
+  height: 4px;
+  background: rgba(143, 173, 154, 0.15);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.chapter-card__progress-fill {
+  height: 100%;
+  background: var(--color-primary);
+  border-radius: var(--radius-full);
+  transition: width var(--duration-slow) var(--ease-out);
+}
+
+.chapter-card__progress-text {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+/* — Lock overlay — */
+.chapter-card__lock-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(250, 249, 243, 0.5);
+  border-radius: var(--radius-lg);
+  color: var(--color-text-secondary);
+}
