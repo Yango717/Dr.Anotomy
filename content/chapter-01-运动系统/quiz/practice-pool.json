@@ -4763,7 +4763,7 @@
     },
     {
       "id": "YD-DX-187",
-      "type": "multi_select",
+      "type": "multiple_choice",
       "stem": "组成髋臼的骨是",
       "options": [
         {
@@ -4787,8 +4787,8 @@
           "text": "以上均不对"
         }
       ],
-      "answer": "",
-      "explanation": ""
+      "answer": "A",
+      "explanation": "髋臼由髂骨体、坐骨体和耻骨体三者的体融合而成，属髋骨外侧面的深窝，与股骨头构成髋关节。"
     },
     {
       "id": "YD-DX-101",
