@@ -854,16 +854,22 @@ function normalizeKeys(answer) {
 }
 
 function PracticeRunner({ questions, onComplete, completeLabel = '完成' }) {
+  if (!questions || questions.length === 0) {
+    return <p style={{ color: 'var(--color-text-secondary)', textAlign: 'center', padding: '32px' }}>暂无可复测的题目</p>
+  }
   // 每题状态：{ picked, multiSel:[], revealed:true/false, correct:true/false/null }
   const [st, setSt] = useState({})
 
+  // 兜底：兼容闪卡回退对象（用 front/back 代替 stem/answer）
+  const stemOf = (q) => q.stem || q.front || ''
+  const answerOf = (q) => q.answer || q.back || ''
   const isObjective = (q) => q.type === 'choice' || q.type === 'multi'
 
   const setQ = (qi, patch) => setSt(prev => ({ ...prev, [qi]: { ...prev[qi], ...patch } }))
 
   const chooseSingle = (qi, q, key) => {
     if (st[qi]?.revealed) return
-    const correct = key.toUpperCase() === normalizeKeys(q.answer)[0]
+    const correct = key.toUpperCase() === normalizeKeys(answerOf(q))[0]
     setQ(qi, { picked: key, revealed: true, correct })
   }
 
@@ -876,7 +882,7 @@ function PracticeRunner({ questions, onComplete, completeLabel = '完成' }) {
 
   const confirmMulti = (qi, q) => {
     const sel = (st[qi]?.multiSel || []).map(k => k.toUpperCase()).sort()
-    const correct = sel.join('') === normalizeKeys(q.answer).join('') && sel.length > 0
+    const correct = sel.join('') === normalizeKeys(answerOf(q)).join('') && sel.length > 0
     setQ(qi, { revealed: true, correct })
   }
 
@@ -887,11 +893,11 @@ function PracticeRunner({ questions, onComplete, completeLabel = '完成' }) {
 
   const fmtCorrect = (q) => {
     if (q.options && q.options.length > 0) {
-      const keys = normalizeKeys(q.answer)
+      const keys = normalizeKeys(answerOf(q))
       const matched = q.options.filter(o => keys.includes(String(o.key).toUpperCase()))
       if (matched.length) return matched.map(o => `${o.key}. ${o.text}`).join('；')
     }
-    return q.answer || ''
+    return answerOf(q)
   }
 
   return (
@@ -906,14 +912,14 @@ function PracticeRunner({ questions, onComplete, completeLabel = '完成' }) {
           <div key={q.id || qi} className="practice-q card">
             <p className="practice-q__stem">
               <span className="practice-q__num">{qi + 1}.</span>
-              {q.type === 'fill' ? (q.stem || '').replace(/_+/g, '______') : q.stem}
+              {stemOf(q).replace(/_+/g, '______')}
             </p>
 
             {/* 单选 */}
             {q.type === 'choice' && opts.map(o => {
               let cls = 'practice-opt'
               if (s.revealed) {
-                if (normalizeKeys(q.answer)[0] === String(o.key).toUpperCase()) cls += ' practice-opt--correct'
+                if (normalizeKeys(answerOf(q))[0] === String(o.key).toUpperCase()) cls += ' practice-opt--correct'
                 else if (s.picked === o.key) cls += ' practice-opt--wrong'
                 else cls += ' practice-opt--dim'
               }
@@ -933,7 +939,7 @@ function PracticeRunner({ questions, onComplete, completeLabel = '完成' }) {
                   let cls = 'practice-opt'
                   if (sel) cls += ' practice-opt--sel'
                   if (s.revealed) {
-                    if (normalizeKeys(q.answer).includes(String(o.key).toUpperCase())) cls += ' practice-opt--correct'
+                    if (normalizeKeys(answerOf(q)).includes(String(o.key).toUpperCase())) cls += ' practice-opt--correct'
                     else if (sel) cls += ' practice-opt--wrong'
                     else cls += ' practice-opt--dim'
                   }
