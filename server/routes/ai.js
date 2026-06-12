@@ -34,7 +34,7 @@ router.post('/greeting', async (req, res) => {
     res.json({ greeting })
   } catch (err) {
     console.error('AI greeting error:', err)
-    res.json({ greeting: isFirstVisit ? '嗨～欢迎来到解剖闪背！' : '欢迎回来～' })
+    res.json({ greeting: isFirstVisit ? '嗨～欢迎来到解剖智学！' : '欢迎回来～' })
   }
 })
 

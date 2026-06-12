@@ -55,8 +55,8 @@ export default function HomePage() {
       if (!hasIntroduced) {
         // 首次访问：获取 AI 自我介绍
         let text = uName
-          ? `嗨～${uName}！我是妍学姐呀！欢迎来到解剖闪背～让我来陪你一起学习吧！`
-          : '嗨～我是妍学姐呀！欢迎来到解剖闪背～让我来陪你一起学习吧！'
+          ? `嗨～${uName}！我是妍学姐呀！欢迎来到解剖智学～让我来陪你一起学习吧！`
+          : '嗨～我是妍学姐呀！欢迎来到解剖智学～让我来陪你一起学习吧！'
         try {
           const res = await aiApi.getGreeting(true, completedUnits, totalUnits, todayStats, uName)
           if (!cancelled && res.greeting) text = res.greeting
@@ -196,7 +196,7 @@ export default function HomePage() {
             <circle cx="14" cy="14" r="13" stroke="var(--color-primary)" strokeWidth="2" />
             <path d="M9 14h10M14 9v10" stroke="var(--color-primary)" strokeWidth="2" strokeLinecap="round" />
           </svg>
-          <h1 className="home-logo__text">解剖闪背</h1>
+          <h1 className="home-logo__text">解剖智学</h1>
         </div>
       </header>
 

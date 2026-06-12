@@ -45,7 +45,7 @@ app.get('/api/health', (req, res) => {
 
 // — Start —
 app.listen(PORT, () => {
-  console.log(`🦴 解剖闪背 2.0 服务启动 → http://localhost:${PORT}`)
+  console.log(`🦴 解剖智学服务启动 → http://localhost:${PORT}`)
 })
 
 export default app
