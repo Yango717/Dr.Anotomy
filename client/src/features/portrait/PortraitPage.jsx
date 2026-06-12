@@ -1,10 +1,12 @@
 import { useMemo } from 'react'
 import ProgressRing from '../../components/ProgressRing/ProgressRing'
-import useProgressStore, { STEPS, STEP_ORDER, STEP_LABELS } from '../../stores/progressStore'
+import useProgressStore, { STEPS, STEP_LABELS } from '../../stores/progressStore'
+import useUserStore from '../../stores/userStore'
 import './PortraitPage.css'
 
 export default function PortraitPage() {
-  const { chapters, subProgress, overallProgress, aiSuggestion } = useProgressStore()
+  const { chapters, subProgress, overallProgress, aiSuggestion, points, streakDays, todayStats } = useProgressStore()
+  const name = useUserStore(s => s.name)
 
   // 各章节统计
   const chapterStats = useMemo(() => {
@@ -19,7 +21,6 @@ export default function PortraitPage() {
       }).length
       const notStarted = total - done - inProgress
 
-      // 找出当前卡在哪一步（最常见的未完成步骤）
       const stepCounts = {}
       subs.forEach(s => {
         const step = subProgress[s.id]?.step || STEPS.FLASHCARD
@@ -32,10 +33,7 @@ export default function PortraitPage() {
       stats[chId] = {
         title: ch.title,
         subtitle: ch.subtitle,
-        total,
-        done,
-        inProgress,
-        notStarted,
+        total, done, inProgress, notStarted,
         percent: total > 0 ? Math.round((done / total) * 100) : 0,
         bottleneck: bottleneck ? STEP_LABELS[bottleneck[0]] : null,
         bottleneckCount: bottleneck ? bottleneck[1] : 0,
@@ -44,38 +42,93 @@ export default function PortraitPage() {
     return stats
   }, [chapters, subProgress])
 
-  // 薄弱子单元：已开始但未完成的
-  const weakSubs = useMemo(() => {
-    const weak = []
+  // A4 正确率分布：所有有测验分数的小节
+  const quizScores = useMemo(() => {
+    const list = []
     Object.values(chapters).forEach(ch => {
       ch.subsections.forEach(sub => {
         const p = subProgress[sub.id]
-        if (p && p.step !== STEPS.COMPLETE && p.step !== STEPS.FLASHCARD) {
-          weak.push({ ...sub, step: p.step, chapterTitle: ch.title })
+        if (p && typeof p.quizScore === 'number') {
+          list.push({ id: sub.id, title: sub.title, score: p.quizScore, chapterTitle: ch.title })
         }
       })
     })
-    return weak
+    return list
   }, [chapters, subProgress])
 
-  // 完成的子单元列表
+  const avgScore = quizScores.length
+    ? Math.round(quizScores.reduce((a, b) => a + b.score, 0) / quizScores.length)
+    : null
+
+  // A4 薄弱点热力：有分但<80，或已开始未完成
+  const weakHeat = useMemo(() => {
+    const list = []
+    Object.values(chapters).forEach(ch => {
+      ch.subsections.forEach(sub => {
+        const p = subProgress[sub.id]
+        if (!p) return
+        const started = p.step !== STEPS.FLASHCARD || (p.flashcardDone || 0) > 0
+        const hasScore = typeof p.quizScore === 'number'
+        const weakByScore = hasScore && p.quizScore < 80
+        const weakByStuck = started && p.step !== STEPS.COMPLETE
+        if (weakByScore || weakByStuck) {
+          list.push({
+            id: sub.id, title: sub.title, chapterTitle: ch.title,
+            score: hasScore ? p.quizScore : null, step: p.step,
+          })
+        }
+      })
+    })
+    // 分数低的排前面
+    return list.sort((a, b) => (a.score ?? 50) - (b.score ?? 50)).slice(0, 12)
+  }, [chapters, subProgress])
+
+  // 完成的子单元列表（用于时间线）
   const completedSubs = useMemo(() => {
     const done = []
     Object.values(chapters).forEach(ch => {
       ch.subsections.forEach(sub => {
-        if (subProgress[sub.id]?.step === STEPS.COMPLETE) {
-          done.push({ ...sub, chapterTitle: ch.title })
+        const p = subProgress[sub.id]
+        if (p?.step === STEPS.COMPLETE) {
+          done.push({ ...sub, chapterTitle: ch.title, score: typeof p.quizScore === 'number' ? p.quizScore : null })
         }
       })
     })
     return done
   }, [chapters, subProgress])
 
+  // 热力等级 → 颜色类
+  const heatLevel = (score) => {
+    if (score == null) return 'heat--unknown'
+    if (score >= 80) return 'heat--good'
+    if (score >= 60) return 'heat--mid'
+    return 'heat--bad'
+  }
+
   return (
     <div className="portrait-page">
       <header className="portrait-header">
-        <h2 className="portrait-title">学习画像</h2>
+        <h2 className="portrait-title">{name ? `${name}的学习画像` : '学习画像'}</h2>
       </header>
+
+      {/* 积分 / 打卡 / 平均正确率 概览 */}
+      <section className="portrait-kpis">
+        <div className="portrait-kpi">
+          <span className="portrait-kpi__icon">⭐</span>
+          <span className="portrait-kpi__value">{points || 0}</span>
+          <span className="portrait-kpi__label">学习积分</span>
+        </div>
+        <div className="portrait-kpi">
+          <span className="portrait-kpi__icon">🔥</span>
+          <span className="portrait-kpi__value">{streakDays || 0}</span>
+          <span className="portrait-kpi__label">连续天数</span>
+        </div>
+        <div className="portrait-kpi">
+          <span className="portrait-kpi__icon">🎯</span>
+          <span className="portrait-kpi__value">{avgScore != null ? `${avgScore}%` : '—'}</span>
+          <span className="portrait-kpi__label">平均正确率</span>
+        </div>
+      </section>
 
       {/* 整体完成度 */}
       <section className="portrait-section card">
@@ -83,6 +136,54 @@ export default function PortraitPage() {
         <div className="portrait-overall">
           <ProgressRing progress={overallProgress} size={100} strokeWidth={6} />
         </div>
+      </section>
+
+      {/* A4 正确率趋势图 */}
+      <section className="portrait-section card">
+        <h3 className="portrait-section__title">测验正确率</h3>
+        {quizScores.length > 0 ? (
+          <div className="chart-bars">
+            {quizScores.map((q) => (
+              <div key={q.id} className="chart-bar" title={`${q.title}：${q.score}%`}>
+                <div className="chart-bar__track">
+                  <div
+                    className={`chart-bar__fill ${heatLevel(q.score)}`}
+                    style={{ height: `${Math.max(q.score, 4)}%` }}
+                  >
+                    <span className="chart-bar__value">{q.score}</span>
+                  </div>
+                </div>
+                <span className="chart-bar__label">{q.title.slice(0, 4)}</span>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="portrait-empty">完成测验后，这里会显示你的正确率分布～</p>
+        )}
+      </section>
+
+      {/* A4 薄弱知识点热力 */}
+      <section className="portrait-section card">
+        <h3 className="portrait-section__title">薄弱知识点热力</h3>
+        {weakHeat.length > 0 ? (
+          <>
+            <div className="heat-tags">
+              {weakHeat.map(w => (
+                <span key={w.id} className={`heat-tag ${heatLevel(w.score)}`}>
+                  {w.title}
+                  {w.score != null && <em className="heat-tag__score">{w.score}%</em>}
+                </span>
+              ))}
+            </div>
+            <div className="heat-legend">
+              <span className="heat-legend__item"><i className="heat--bad" />急需巩固</span>
+              <span className="heat-legend__item"><i className="heat--mid" />仍需加强</span>
+              <span className="heat-legend__item"><i className="heat--unknown" />进行中</span>
+            </div>
+          </>
+        ) : (
+          <p className="portrait-empty">暂无明显薄弱点，继续保持哦～</p>
+        )}
       </section>
 
       {/* 各章节状态 */}
@@ -98,7 +199,6 @@ export default function PortraitPage() {
                 </div>
                 <span className="portrait-chapter__percent">{stat.percent}%</span>
               </div>
-              {/* 章节进度条 */}
               <div className="portrait-chapter__bar">
                 <div className="portrait-chapter__bar-fill" style={{ width: `${stat.percent}%` }} />
               </div>
@@ -117,30 +217,6 @@ export default function PortraitPage() {
         </div>
       </section>
 
-      {/* 薄弱点 */}
-      <section className="portrait-section card">
-        <h3 className="portrait-section__title">薄弱点</h3>
-        {weakSubs.length > 0 ? (
-          <div className="portrait-weak-list">
-            {weakSubs.slice(0, 8).map(sub => (
-              <div key={sub.id} className="portrait-weak-item">
-                <div className="portrait-weak-item__info">
-                  <span className="portrait-weak-item__title">{sub.title}</span>
-                  <span className="portrait-weak-item__chapter">{sub.chapterTitle}</span>
-                </div>
-                <span className="portrait-weak-item__step">{STEP_LABELS[sub.step]}</span>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className="portrait-empty">
-            {completedSubs.length > 0
-              ? `已完成 ${completedSubs.length} 个单元，继续保持！`
-              : '开始学习后，妍学姐会帮你分析薄弱点'}
-          </p>
-        )}
-      </section>
-
       {/* AI 建议 */}
       {aiSuggestion && (
         <section className="portrait-section card">
@@ -149,18 +225,25 @@ export default function PortraitPage() {
         </section>
       )}
 
-      {/* 已完成单元 */}
+      {/* A4 已完成单元时间线 */}
       {completedSubs.length > 0 && (
         <section className="portrait-section card">
-          <h3 className="portrait-section__title">已完成单元 ({completedSubs.length})</h3>
-          <div className="portrait-done-list">
-            {completedSubs.map(sub => (
-              <div key={sub.id} className="portrait-done-item">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" strokeWidth="3">
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
-                <span className="portrait-done-item__title">{sub.title}</span>
-                <span className="portrait-done-item__chapter">{sub.chapterTitle}</span>
+          <h3 className="portrait-section__title">学习足迹 ({completedSubs.length})</h3>
+          <div className="timeline">
+            {completedSubs.map((sub) => (
+              <div key={sub.id} className="timeline__item">
+                <div className="timeline__dot">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                </div>
+                <div className="timeline__body">
+                  <span className="timeline__title">{sub.title}</span>
+                  <span className="timeline__meta">
+                    {sub.chapterTitle}
+                    {sub.score != null && <em className="timeline__score">· 测验 {sub.score}%</em>}
+                  </span>
+                </div>
               </div>
             ))}
           </div>

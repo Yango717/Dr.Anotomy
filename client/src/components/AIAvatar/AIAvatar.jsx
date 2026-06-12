@@ -1,6 +1,7 @@
 import './AIAvatar.css'
 import useChatStore from '../../stores/chatStore'
 import useProgressStore from '../../stores/progressStore'
+import TTSButton from '../TTSButton/TTSButton'
 
 /**
  * 妍学姐 AI 智能体头像组件
@@ -14,7 +15,10 @@ export default function AIAvatar() {
     <div className="ai-avatar-section">
       {/* 消息气泡 */}
       <div className="ai-bubble">
-        <p className="ai-bubble__text">{aiSuggestion}</p>
+        <div className="ai-bubble__content">
+          <p className="ai-bubble__text">{aiSuggestion}</p>
+          <TTSButton text={aiSuggestion} />
+        </div>
         <div className="ai-bubble__arrow" />
       </div>
 
@@ -23,13 +27,14 @@ export default function AIAvatar() {
         {/* 旋转光环 */}
         <div className="ai-avatar__ring" />
 
-        {/* 角色形象 */}
+        {/* 角色立绘 */}
         <div className="ai-avatar__image">
-          {/* 默认占位：SVG 剪影 */}
-          <svg viewBox="0 0 100 100" className="ai-avatar__placeholder">
-            <circle cx="50" cy="38" r="18" fill="var(--color-primary-light)" />
-            <ellipse cx="50" cy="78" rx="28" ry="20" fill="var(--color-primary-light)" />
-          </svg>
+          <img
+            src="/yan-avatar.png"
+            alt="妍学姐"
+            className="ai-avatar__portrait"
+            draggable={false}
+          />
         </div>
 
         {/* 在线状态绿点 */}

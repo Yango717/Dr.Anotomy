@@ -1,0 +1,5 @@
+{
+  "_comment": "新系统章节登记表。运动系统(chapter-01)为内置，无需登记。新增一个系统：1) 在 content/ 下按 SCHEMA.md 建好章节目录与数据文件；2) 把目录名加进下面的 chapters 数组即可，无需改任何代码。",
+  "builtinLegacyDir": "chapter-01-运动系统",
+  "chapters": []
+}

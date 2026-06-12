@@ -1,0 +1,14 @@
+[
+  {
+    "id": "atlas-tpl-01",
+    "title": "示例图谱卡",
+    "section": "示例分区",
+    "subsection": "示例分组",
+    "images": ["atlas-tpl-01.jpg"],
+    "structures": [
+      { "label": "示例结构1", "desc": "结构说明（复制后替换）" },
+      { "label": "示例结构2", "desc": "结构说明" }
+    ],
+    "tags": ["示例"]
+  }
+]

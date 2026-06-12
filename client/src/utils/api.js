@@ -20,10 +20,15 @@ async function request(path, options = {}) {
 
 // — AI 导师 —
 export const aiApi = {
-  chat: (messages) =>
+  chat: (messages, userName) =>
     request('/ai/chat', {
       method: 'POST',
-      body: JSON.stringify({ messages }),
+      body: JSON.stringify({ messages, userName }),
+    }),
+  getGreeting: (isFirstVisit, completedUnits, totalUnits, todayStats, userName) =>
+    request('/ai/greeting', {
+      method: 'POST',
+      body: JSON.stringify({ isFirstVisit, completedUnits, totalUnits, todayStats, userName }),
     }),
   getSuggestion: (unitId) =>
     request(`/ai/suggestion/${unitId}`),
@@ -47,6 +52,13 @@ export const aiApi = {
       method: 'POST',
       body: JSON.stringify({ unitTitle, stats, remaining }),
     }),
+  diagnose: () =>
+    request('/ai/diagnose', { method: 'POST', body: JSON.stringify({}) }),
+  generateQuiz: (topic, weakPoints, count) =>
+    request('/ai/generate-quiz', {
+      method: 'POST',
+      body: JSON.stringify({ topic, weakPoints, count }),
+    }),
 }
 
 // — 进度 —
@@ -62,10 +74,10 @@ export const progressApi = {
 // — 测验 —
 export const quizApi = {
   getQuiz: (unitId) => request(`/quiz/${unitId}`),
-  submitQuiz: (unitId, answers) =>
+  submitQuiz: (unitId, answers, questionIds) =>
     request(`/quiz/${unitId}/submit`, {
       method: 'POST',
-      body: JSON.stringify({ answers }),
+      body: JSON.stringify({ answers, questionIds }),
     }),
 }
 
@@ -80,5 +92,26 @@ export const errorBookApi = {
 export const contentApi = {
   getFlashcards: (unitId) => request(`/content/${unitId}/flashcards`),
   getAtlas: (unitId) => request(`/content/${unitId}/atlas`),
-  getQuizQuestions: (unitId) => request(`/quiz/${unitId}`).then(r => r.questions || []),
+  getQuizQuestions: (unitId, subsection) => {
+    const params = subsection ? `?subsection=${encodeURIComponent(subsection)}` : ''
+    return request(`/quiz/${unitId}${params}`).then(r => r.questions || [])
+  },
+}
+
+// — TTS 语音合成 —
+export const ttsApi = {
+  synthesize: (text, speaker, speed, volume) =>
+    request('/tts/synthesize', {
+      method: 'POST',
+      body: JSON.stringify({ text, speaker, speed, volume }),
+    }),
+}
+
+// — STT 语音识别 —
+export const sttApi = {
+  recognize: (audioBase64, format) =>
+    request('/stt/recognize', {
+      method: 'POST',
+      body: JSON.stringify({ audio: audioBase64, format }),
+    }),
 }

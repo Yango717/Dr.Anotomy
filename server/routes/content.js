@@ -1,36 +1,68 @@
 import { Router } from 'express'
 import fs from 'fs'
 import path from 'path'
-import { fileURLToPath } from 'url'
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const CONTENT_DIR = path.join(__dirname, '../../content')
+import { buildRegistry, legacyDir, readJsonSafe } from '../services/contentRegistry.js'
 
 const router = Router()
+
+// GET /api/content/units — 新系统学习单元（供客户端动态合并；内置运动系统不在此列表）
+router.get('/units', (req, res) => {
+  try {
+    const reg = buildRegistry()
+    res.json(reg.units.map((u) => ({
+      unitId: u.unitId,
+      title: u.title,
+      subtitle: u.subtitle,
+      icon: u.icon,
+      subsections: u.subsections.map((s) => ({
+        id: s.id, title: s.title, subsection: s.subsection, atlas: s.atlas,
+      })),
+    })))
+  } catch (err) {
+    console.error('Units get error:', err)
+    res.json([])
+  }
+})
+
+// GET /api/content/atlas-images/:filename — 静态提供图谱图片（内置 + 所有新章节目录中查找）
+router.get('/atlas-images/:filename', (req, res) => {
+  try {
+    const { filename } = req.params
+    const dirs = []
+    const lg = legacyDir()
+    if (lg) dirs.push(lg)
+    buildRegistry().units.forEach((u) => { if (!dirs.includes(u.chapterDir)) dirs.push(u.chapterDir) })
+    for (const d of dirs) {
+      const imgPath = path.join(d, 'atlas', filename)
+      if (fs.existsSync(imgPath)) return res.sendFile(imgPath)
+    }
+    res.status(404).send('Not found')
+  } catch (err) {
+    res.status(500).send('Error')
+  }
+})
 
 // GET /api/content/:unitId/flashcards — 获取闪卡数据
 router.get('/:unitId/flashcards', (req, res) => {
   try {
     const { unitId } = req.params
-    const chapterDir = findChapterDir()
+    const unit = buildRegistry().byUnit[unitId]
 
-    if (!chapterDir) {
-      return res.json([])
+    // 新系统：按 unit.sections 过滤
+    if (unit) {
+      const data = readJsonSafe(path.join(unit.chapterDir, 'flashcards', 'flashcards.json'), [])
+      const list = Array.isArray(data) ? data.filter((c) => unit.sections.includes(c.section)) : []
+      return res.json(list)
     }
 
-    const flashcardPath = path.join(chapterDir, 'flashcards', 'flashcards.json')
-    if (fs.existsSync(flashcardPath)) {
-      let data = JSON.parse(fs.readFileSync(flashcardPath, 'utf-8'))
-      // 按 section 过滤
-      if (unitId === 'bone') {
-        data = data.filter(c => c.section === '骨学' || c.section === '关节学')
-      } else if (unitId === 'muscle') {
-        data = data.filter(c => c.section === '肌学')
-      }
-      return res.json(data)
-    }
-
-    res.json([])
+    // 内置运动系统：旧逻辑保持不变
+    const dir = legacyDir()
+    if (!dir) return res.json([])
+    let data = readJsonSafe(path.join(dir, 'flashcards', 'flashcards.json'), [])
+    if (!Array.isArray(data)) data = []
+    if (unitId === 'bone') data = data.filter((c) => c.section === '骨学' || c.section === '关节学')
+    else if (unitId === 'muscle') data = data.filter((c) => c.section === '肌学')
+    return res.json(data)
   } catch (err) {
     console.error('Flashcards get error:', err)
     res.status(500).json({ message: '获取闪卡失败' })
@@ -41,57 +73,31 @@ router.get('/:unitId/flashcards', (req, res) => {
 router.get('/:unitId/atlas', (req, res) => {
   try {
     const { unitId } = req.params
-    const chapterDir = findChapterDir()
+    const unit = buildRegistry().byUnit[unitId]
 
-    if (!chapterDir) {
-      return res.json([])
+    let dir, sections
+    if (unit) {
+      dir = unit.chapterDir
+      sections = unit.sections
+    } else {
+      dir = legacyDir()
+      sections = unitId === 'bone' ? ['骨学', '关节学'] : unitId === 'muscle' ? ['肌学'] : null
     }
+    if (!dir) return res.json([])
 
-    const atlasPath = path.join(chapterDir, 'atlas', 'atlas_cards.json')
-    if (fs.existsSync(atlasPath)) {
-      let data = JSON.parse(fs.readFileSync(atlasPath, 'utf-8'))
-      // 按 section 过滤，添加图片 URL
-      if (unitId === 'bone') {
-        data = data.filter(c => c.section === '骨学' || c.section === '关节学')
-      } else if (unitId === 'muscle') {
-        data = data.filter(c => c.section === '肌学')
-      }
-      // 为每张图谱卡片注入图片 URL
-      data = data.map(card => ({
-        ...card,
-        imageUrls: (card.images || []).map(img => `/api/content/atlas-images/${img}`),
-      }))
-      return res.json(data)
-    }
+    let data = readJsonSafe(path.join(dir, 'atlas', 'atlas_cards.json'), [])
+    if (!Array.isArray(data)) data = []
+    if (sections) data = data.filter((c) => sections.includes(c.section))
 
-    res.json([])
+    data = data.map((card) => ({
+      ...card,
+      imageUrls: (card.images || []).map((img) => `/api/content/atlas-images/${encodeURIComponent(img)}`),
+    }))
+    return res.json(data)
   } catch (err) {
     console.error('Atlas get error:', err)
     res.status(500).json({ message: '获取图谱失败' })
   }
 })
-
-// GET /api/content/atlas-images/:filename — 静态提供图谱图片
-router.get('/atlas-images/:filename', (req, res) => {
-  try {
-    const chapterDir = findChapterDir()
-    if (!chapterDir) return res.status(404).send('Not found')
-
-    const imgPath = path.join(chapterDir, 'atlas', req.params.filename)
-    if (!fs.existsSync(imgPath)) return res.status(404).send('Not found')
-
-    res.sendFile(imgPath)
-  } catch (err) {
-    res.status(500).send('Error')
-  }
-})
-
-// — Helpers —
-function findChapterDir() {
-  if (!fs.existsSync(CONTENT_DIR)) return null
-  const dirs = fs.readdirSync(CONTENT_DIR)
-  const match = dirs.find(d => d.includes('运动系统'))
-  return match ? path.join(CONTENT_DIR, match) : null
-}
 
 export default router

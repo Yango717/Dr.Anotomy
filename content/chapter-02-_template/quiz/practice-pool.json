@@ -1,0 +1,29 @@
+{
+  "questions": [
+    {
+      "id": "tpl-q-001",
+      "type": "multiple_choice",
+      "section": "示例分区",
+      "subsection": "示例分组",
+      "stem": "示例单选题：以下哪项正确？",
+      "options": [
+        { "key": "A", "text": "选项A" },
+        { "key": "B", "text": "选项B（正确）" },
+        { "key": "C", "text": "选项C" },
+        { "key": "D", "text": "选项D" }
+      ],
+      "answer": "B",
+      "explanation": "示例解析：复制后请替换。"
+    },
+    {
+      "id": "tpl-q-002",
+      "type": "fill_blank",
+      "section": "示例分区",
+      "subsection": "示例分组2",
+      "stem": "示例填空题：食管有___个生理性狭窄。",
+      "answer": "3",
+      "blanks": [{ "index": 0, "answer": "3" }],
+      "explanation": "示例解析。"
+    }
+  ]
+}

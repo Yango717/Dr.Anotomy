@@ -2,6 +2,7 @@ import { Router } from 'express'
 import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
+import { buildRegistry, readJsonSafe } from '../services/contentRegistry.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const CONTENT_DIR = path.join(__dirname, '../../content')
@@ -11,6 +12,24 @@ const router = Router()
 // 缓存加载的测验数据
 let quizCache = null
 let cardMapCache = null
+
+// 取某 unit 对应章节的题库（新系统按 registry 章节读取；运动系统走 legacy 缓存）
+function poolForUnit(unitId) {
+  const regUnit = buildRegistry().byUnit[unitId]
+  if (regUnit) {
+    const data = readJsonSafe(path.join(regUnit.chapterDir, 'quiz', 'practice-pool.json'), null)
+    return data && Array.isArray(data.questions) ? data.questions : []
+  }
+  const data = loadQuizData()
+  return data && Array.isArray(data.questions) ? data.questions : []
+}
+
+// 分层/随机抽样到上限
+function sampleSimple(questions, MAX = 10) {
+  const arr = [...questions]
+  shuffleArray(arr)
+  return arr.slice(0, MAX)
+}
 
 function loadQuizData() {
   if (quizCache) return quizCache
@@ -29,51 +48,95 @@ function loadQuizData() {
   return null
 }
 
-// GET /api/quiz/:unitId — 获取章节测验题（按 unitId 过滤）
+// GET /api/quiz/:unitId — 获取章节测验题（按 unitId + subId 过滤到小节）
 router.get('/:unitId', (req, res) => {
   try {
     const { unitId } = req.params
+    const { subId, subsection } = req.query  // 可选：精确到小节
+
+    // 新系统：按 section/subsection 字段直接过滤（数据自带这两个字段）
+    const regUnit = buildRegistry().byUnit[unitId]
+    if (regUnit) {
+      const pool = poolForUnit(unitId)
+      let questions = Array.isArray(pool) ? pool.filter((q) => regUnit.sections.includes(q.section)) : []
+      if (subsection) questions = questions.filter((q) => q.subsection === subsection)
+      const result = sampleSimple(questions).map((q) => ({
+        id: q.id, type: mapType(q.type), stem: q.stem, options: q.options, answer: q.answer, blanks: q.blanks,
+      }))
+      return res.json({ unitId, questions: result, total: questions.length })
+    }
+
     const data = loadQuizData()
     if (!data || !data.questions) {
       return res.json({ unitId, questions: [] })
     }
 
-    // 用 knowledge_cards 的 section 字段过滤题目
     const flashcardPath = findFlashcardPath()
     let flashcards = []
     if (flashcardPath) {
       flashcards = JSON.parse(fs.readFileSync(flashcardPath, 'utf-8'))
     }
 
-    // 构建闪卡 id → section 映射
-    const cardSection = {}
-    flashcards.forEach(c => { cardSection[c.id] = c.section })
-
-    // 过滤：保留关联闪卡属于该 unitId 对应 section 的题目
-    const targetSections = unitId === 'bone'
-      ? ['骨学', '关节学']
-      : unitId === 'muscle'
-        ? ['肌学']
-        : []
+    // 构建闪卡 id → { section, subsection } 映射
+    const cardInfo = {}
+    flashcards.forEach(c => { cardInfo[c.id] = { section: c.section, subsection: c.subsection } })
 
     let questions = data.questions
 
-    // 将 question_card_map（数组格式）转为以 question id 为 key 的字典
-    if (Array.isArray(cardMapCache) && cardMapCache.length > 0 && targetSections.length > 0) {
-      const mapDict = {}
-      cardMapCache.forEach(entry => {
-        // 用 q_type + q_num 匹配，也可直接存 question id
-        const key = entry.question_id || entry.q_id
-        if (key) mapDict[key] = entry
+    // 将 question_card_map 按 q_type + q_num 匹配题目
+    if (Array.isArray(cardMapCache) && cardMapCache.length > 0) {
+      const typeIndex = {}
+      data.questions.forEach((q) => {
+        if (!typeIndex[q.type]) { typeIndex[q.type] = [] }
+        typeIndex[q.type].push(q)
       })
 
-      if (Object.keys(mapDict).length > 0) {
+      const questionRefs = new Map()
+      const typeMap = { 'fill-blank': 'fill_blank', 'choice-A': 'multiple_choice', 'choice-X': 'multi_select' }
+      cardMapCache.forEach(entry => {
+        const poolType = typeMap[entry.q_type]
+        if (!poolType || !entry.q_num) return
+        const poolList = typeIndex[poolType]
+        if (!poolList || entry.q_num < 1 || entry.q_num > poolList.length) return
+        const q = poolList[entry.q_num - 1]
+        if (q && entry.refs && entry.refs.length > 0) {
+          questionRefs.set(q.id, entry.refs)
+        }
+      })
+
+      if (questionRefs.size > 0) {
+        // 确定筛选目标
+        let targetSubsection = null
+        if (subsection) {
+          targetSubsection = subsection  // 前端直接传了 subsection 名
+        } else if (subId) {
+          // 从闪卡中反查 subId 对应的 subsection
+          const subCard = flashcards.find(c => {
+            // subId 格式: sub-01-01, 对应 meta.json 中的 id
+            return true // 无法直接匹配
+          })
+          // subId 无法精确反查，使用章节级过滤
+        }
+
         questions = data.questions.filter(q => {
-          const mapEntry = mapDict[q.id]
-          if (mapEntry && mapEntry.refs && mapEntry.refs.length > 0) {
-            return mapEntry.refs.some(ref => targetSections.includes(cardSection[ref]))
+          const refs = questionRefs.get(q.id)
+          if (!refs) return false
+
+          if (targetSubsection) {
+            // 小节级过滤
+            return refs.some(ref => cardInfo[ref]?.subsection === targetSubsection)
           }
-          return true // 无映射条目的题保留
+
+          // 章节级过滤
+          const targetSections = unitId === 'bone'
+            ? ['骨学', '关节学']
+            : unitId === 'muscle'
+              ? ['肌学']
+              : []
+          if (targetSections.length > 0) {
+            return refs.some(ref => targetSections.includes(cardInfo[ref]?.section))
+          }
+          return true
         })
       }
     }
@@ -146,31 +209,41 @@ router.get('/:unitId', (req, res) => {
 router.post('/:unitId/submit', (req, res) => {
   try {
     const { unitId } = req.params
-    const { answers } = req.body  // { [questionIndex]: userAnswer }
+    const { answers, questionIds } = req.body  // answers: { [qId]: userAnswer }；questionIds: 本次展示的全部题目ID
     const db = req.db
 
     if (!answers || typeof answers !== 'object') {
       return res.status(400).json({ message: '缺少答案数据' })
     }
 
-    // 加载正确答案，构建 id → question 映射
-    const data = loadQuizData()
+    // 加载正确答案，构建 id → question 映射（按 unit 对应章节取题库）
+    const questions = poolForUnit(unitId)
     const qMap = {}
-    ;(data?.questions || []).forEach((q, i) => { qMap[q.id] = q })
+    questions.forEach((q) => { qMap[q.id] = q })
 
     let correct = 0
+    let scored = 0   // 客观题计数
     const wrong = []
 
-    Object.entries(answers).forEach(([qId, userAnswer]) => {
+    // 遍历"本次展示的全部题目"（而非仅已作答），未作答的客观题计入错题
+    const idsToGrade = Array.isArray(questionIds) && questionIds.length
+      ? questionIds
+      : Object.keys(answers)
+
+    idsToGrade.forEach((qId) => {
       const question = qMap[qId]
       if (!question) return
 
-      const isCorrect = checkAnswer(question, userAnswer)
+      const userAnswer = answers[qId]
+      const checkResult = checkAnswer(question, userAnswer)
 
-      if (isCorrect) {
+      // null = 主观题，跳过计分
+      if (checkResult === null) return
+
+      scored++
+      if (checkResult) {
         correct++
       } else {
-        // 格式化显示答案（选择题用文字，填空题用原文）
         const correctDisplay = formatAnswer(question)
         const userDisplay = formatUserAnswer(question, userAnswer)
 
@@ -195,16 +268,16 @@ router.post('/:unitId/submit', (req, res) => {
         db.run(`
           INSERT INTO quiz_attempts (unit_id, question_id, user_answer, correct)
           VALUES (?, ?, ?, ?)
-        `, [unitId, question.id, String(userAnswer || ''), isCorrect ? 1 : 0])
+        `, [unitId, question.id, String(userAnswer || ''), checkResult ? 1 : 0])
       } catch (dbErr) {
         console.error('Quiz attempt insert failed:', dbErr.message)
       }
     })
 
-    // 更新 unit_progress
-    const total = Object.keys(answers).length
+    // 用客观题数计算得分
+    const total = scored
+    const score = total > 0 ? Math.round((correct / total) * 100) : 0
     try {
-      const score = total > 0 ? Math.round((correct / total) * 100) : 0
       db.run(`
         INSERT INTO unit_progress (unit_id, phase, quiz_score, error_count, updated_at)
         VALUES (?, 'quiz', ?, ?, datetime('now'))
@@ -273,9 +346,8 @@ function checkAnswer(question, userAnswer) {
     return correctAnswer.includes(ua) || ua.includes(correctAnswer)
   }
 
-  // 其他题型（explain, short, essay）：有作答即给分
-  const ua = String(userAnswer).trim()
-  return ua.length >= 5
+  // 主观题（explain, short, essay）：无法自动评分，返回 null 跳过计分
+  return null
 }
 
 // — 格式化正确答案用于展示 —

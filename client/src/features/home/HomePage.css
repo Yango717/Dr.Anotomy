@@ -39,6 +39,106 @@
   padding: var(--space-md) 0 var(--space-lg);
 }
 
+/* — A2/A3 打卡 + 积分 — */
+.home-stats {
+  display: flex;
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+  width: 100%;
+}
+.home-stat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--space-md) var(--space-sm);
+  background: var(--color-bg-card);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+.home-stat__icon { font-size: 22px; line-height: 1; }
+.home-stat__value {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  color: var(--color-primary-dark);
+}
+.home-stat__label {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+/* — A1 名字弹窗 — */
+.name-modal__overlay {
+  position: fixed;
+  inset: 0;
+  max-width: 480px;
+  margin: 0 auto;
+  background: var(--color-bg-overlay);
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-xl);
+  animation: fade-in var(--duration-normal) var(--ease-out);
+}
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+.name-modal {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xl) var(--space-lg);
+  text-align: center;
+  animation: card-pop var(--duration-normal) var(--ease-out);
+}
+@keyframes card-pop {
+  from { opacity: 0; transform: translateY(12px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.name-modal__avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  margin-bottom: var(--space-xs);
+}
+.name-modal__avatar img { width: 100%; height: 100%; object-fit: cover; }
+.name-modal__title {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-primary);
+}
+.name-modal__sub {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  line-height: var(--leading-normal);
+}
+.name-modal__input {
+  width: 100%;
+  margin-top: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid rgba(160, 152, 128, 0.3);
+  border-radius: var(--radius-md);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  text-align: center;
+  background: var(--color-bg-warm);
+  color: var(--color-text-primary);
+  outline: none;
+}
+.name-modal__input:focus { border-color: var(--color-primary); }
+.name-modal__actions {
+  display: flex;
+  gap: var(--space-sm);
+  width: 100%;
+  margin-top: var(--space-sm);
+}
+.name-modal__actions .btn { flex: 1; }
+
 /* — Chapters — */
 .home-chapters {
   padding-bottom: var(--space-xl);

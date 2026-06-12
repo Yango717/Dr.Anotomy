@@ -89,6 +89,36 @@ const MUSCLE_SUBSECTIONS = [
   { id: 'sub-02-35', title: '小腿三头肌', subsection: '下肢肌' },
 ]
 
+// ——— 计算整体进度（提前定义以便 init 时复用） ———
+function calcOverall(chapters, subProgress) {
+  let total = 0, done = 0
+  Object.values(chapters).forEach(ch => {
+    ch.subsections.forEach(sub => {
+      total += STEP_ORDER.length - 1 // 不计 COMPLETE
+      const p = subProgress[sub.id]
+      if (p) {
+        const idx = STEP_ORDER.indexOf(p.step)
+        done += Math.min(idx, STEP_ORDER.length - 1)
+      }
+    })
+  })
+  return total > 0 ? Math.round((done / total) * 100) : 0
+}
+
+// ——— 持久化 key ———
+const STORAGE_KEY = 'anatomy-flashback-progress-v2'
+
+// ——— 日期辅助（本地时区，YYYY-MM-DD） ———
+function dateStr(d) {
+  const x = new Date(d)
+  return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`
+}
+function todayStr() { return dateStr(new Date()) }
+function yesterdayStr() { return dateStr(Date.now() - 86400000) }
+
+// 积分规则
+export const POINTS = { FLASHCARD: 10, QUIZ: 20, QUIZ_BONUS: 15 }
+
 // 默认初始化每个子单元的进度
 function initSubProgress(subsections) {
   const map = {}
@@ -96,6 +126,15 @@ function initSubProgress(subsections) {
     map[s.id] = { step: STEPS.FLASHCARD, flashcardDone: 0, quizScore: null, errors: [] }
   })
   return map
+}
+
+// 占位小节生成器（临时撑场面用）
+function makePlaceholderSubs(unitPrefix, count = 4) {
+  return Array.from({ length: count }, (_, i) => ({
+    id: `${unitPrefix}-${String(i + 1).padStart(2, '0')}`,
+    title: `示例小节 ${i + 1}`,
+    subsection: `占位分组`,
+  }))
 }
 
 const useProgressStore = create((set, get) => ({
@@ -112,6 +151,44 @@ const useProgressStore = create((set, get) => ({
       title: '肌学',
       subtitle: '头肌、躯干肌与四肢肌',
       subsections: MUSCLE_SUBSECTIONS,
+    },
+
+    // —— 以下为占位系统（撑场面用，后续填数据时替换真实 subsections）——
+    digestive: {
+      id: 'digestive',
+      title: '消化系统',
+      subtitle: '消化管与消化腺',
+      subsections: makePlaceholderSubs('sub-dig', 6),
+    },
+    respiratory: {
+      id: 'respiratory',
+      title: '呼吸系统',
+      subtitle: '鼻、咽、喉、气管、支气管、肺',
+      subsections: makePlaceholderSubs('sub-res', 5),
+    },
+    circulatory: {
+      id: 'circulatory',
+      title: '循环系统',
+      subtitle: '心与血管',
+      subsections: makePlaceholderSubs('sub-cir', 5),
+    },
+    nervous: {
+      id: 'nervous',
+      title: '神经系统',
+      subtitle: '中枢与周围神经',
+      subsections: makePlaceholderSubs('sub-nrv', 7),
+    },
+    urogenital: {
+      id: 'urogenital',
+      title: '泌尿生殖系统',
+      subtitle: '肾、输尿管、膀胱、尿道与生殖器官',
+      subsections: makePlaceholderSubs('sub-uro', 5),
+    },
+    sensory: {
+      id: 'sensory',
+      title: '感觉器',
+      subtitle: '眼、耳与皮肤',
+      subsections: makePlaceholderSubs('sub-sen', 4),
     },
   },
 
@@ -137,6 +214,14 @@ const useProgressStore = create((set, get) => ({
     correctRate: null,    // 正确率 0-100
     completedIds: [],     // 今日完成的子单元 ID
   },
+
+  // ——— A2 连续学习打卡 ———
+  streakDays: 0,        // 连续学习天数
+  lastStudyDate: null,  // 最近一次学习日期 YYYY-MM-DD
+
+  // ——— A3 学习积分 ———
+  points: 0,                 // 总积分
+  awardedSteps: {},          // { [subId]: { flashcard:true, quiz:true, bonus:true } } 防止重复计分
 
   // 获取某个章节的子单元列表（带进度）
   getSubsectionsForChapter: (chapterId) => {
@@ -182,18 +267,46 @@ const useProgressStore = create((set, get) => ({
   // 设置每日学习计划
   setDailyPlan: (plan) => set({ dailyPlan: plan }),
 
-  // 记录今日完成一个子单元
+  // 记录今日完成一个子单元（同时维护连续打卡 A2）
   recordTodayComplete: (subId, quizScore) =>
     set((state) => {
-      const completedIds = [...(state.todayStats.completedIds || []), subId]
+      const today = todayStr()
+      const isNewDay = state.lastStudyDate !== today
+
+      // —— A2 连续打卡 ——
+      let streakDays = state.streakDays || 0
+      if (isNewDay) {
+        streakDays = state.lastStudyDate === yesterdayStr() ? streakDays + 1 : 1
+      } else if (streakDays === 0) {
+        streakDays = 1
+      }
+
+      // —— 今日统计（跨天自动重置） ——
+      const prev = isNewDay
+        ? { unitsCompleted: 0, quizzesTaken: 0, correctRate: null, completedIds: [], scores: [] }
+        : state.todayStats
+
+      const completedIds = [...(prev.completedIds || []), subId]
       const unitsCompleted = completedIds.length
-      const quizzesTaken = quizScore != null ? (state.todayStats.quizzesTaken || 0) + 1 : (state.todayStats.quizzesTaken || 0)
-      const allScores = state.todayStats.scores || []
+      const quizzesTaken = quizScore != null ? (prev.quizzesTaken || 0) + 1 : (prev.quizzesTaken || 0)
+      const allScores = prev.scores || []
       const scores = quizScore != null ? [...allScores, quizScore] : allScores
       const correctRate = scores.length > 0 ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null
+
       return {
         todayStats: { unitsCompleted, quizzesTaken, correctRate, completedIds, scores },
+        streakDays,
+        lastStudyDate: today,
       }
+    }),
+
+  // —— A3 积分：按 (subId, key) 去重计分，避免重复学习重复加分 ——
+  awardPoints: (subId, key, amount) =>
+    set((state) => {
+      const awarded = state.awardedSteps[subId] || {}
+      if (awarded[key]) return state // 已计分
+      const newAwarded = { ...state.awardedSteps, [subId]: { ...awarded, [key]: true } }
+      return { points: (state.points || 0) + amount, awardedSteps: newAwarded }
     }),
 
   // 获取下一个未完成的子单元
@@ -229,21 +342,85 @@ const useProgressStore = create((set, get) => ({
     })
     return result
   },
+
+  // ——— 动态加载新系统单元（方案一：服务端单一数据源）———
+  // 把 /api/content/units 返回的、当前还没有的 unit 合并进 chapters。
+  // 已存在的 unit（如内置 bone/muscle）一律跳过，绝不覆盖现有功能。
+  // 失败或为空时静默保持现状。
+  loadUnits: async () => {
+    let units
+    try {
+      const res = await fetch('/api/content/units')
+      if (!res.ok) return
+      units = await res.json()
+    } catch {
+      return
+    }
+    if (!Array.isArray(units) || units.length === 0) return
+
+    set((state) => {
+      const chapters = { ...state.chapters }
+      const subProgress = { ...state.subProgress }
+      let changed = false
+
+      units.forEach((u) => {
+        if (!u || !u.unitId || chapters[u.unitId]) return // 已存在则跳过
+        const subsections = (u.subsections || [])
+          .filter((s) => s && s.id && s.title)
+          .map((s) => ({ id: s.id, title: s.title, subsection: s.subsection || '', atlas: Array.isArray(s.atlas) ? s.atlas : [] }))
+        if (subsections.length === 0) return
+        chapters[u.unitId] = { id: u.unitId, title: u.title || u.unitId, subtitle: u.subtitle || '', subsections }
+        subsections.forEach((s) => {
+          if (!subProgress[s.id]) {
+            subProgress[s.id] = { step: STEPS.FLASHCARD, flashcardDone: 0, quizScore: null, errors: [] }
+          }
+        })
+        changed = true
+      })
+
+      if (!changed) return state
+      return { chapters, subProgress, overallProgress: calcOverall(chapters, subProgress) }
+    })
+  },
 }))
 
-function calcOverall(chapters, subProgress) {
-  let total = 0, done = 0
-  Object.values(chapters).forEach(ch => {
-    ch.subsections.forEach(sub => {
-      total += STEP_ORDER.length - 1 // 不计 COMPLETE
-      const p = subProgress[sub.id]
-      if (p) {
-        const idx = STEP_ORDER.indexOf(p.step)
-        done += Math.min(idx, STEP_ORDER.length - 1)
-      }
+// ——— 持久化：从 localStorage 恢复 ———
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY))
+  if (saved?.subProgress && Object.keys(saved.subProgress).length > 0) {
+    const state = useProgressStore.getState()
+    useProgressStore.setState({
+      subProgress: { ...state.subProgress, ...saved.subProgress },
+      dailyPlan: saved.dailyPlan || null,
+      todayStats: saved.todayStats || state.todayStats,
+      aiSuggestion: saved.aiSuggestion || state.aiSuggestion,
+      streakDays: saved.streakDays || 0,
+      lastStudyDate: saved.lastStudyDate || null,
+      points: saved.points || 0,
+      awardedSteps: saved.awardedSteps || {},
+      overallProgress: calcOverall(state.chapters, saved.subProgress),
     })
-  })
-  return total > 0 ? Math.round((done / total) * 100) : 0
+  }
+} catch {
+  // localStorage 不可用（隐私模式等），静默忽略
 }
+
+// ——— 持久化：自动保存到 localStorage ———
+useProgressStore.subscribe((state) => {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      subProgress: state.subProgress,
+      dailyPlan: state.dailyPlan,
+      todayStats: state.todayStats,
+      aiSuggestion: state.aiSuggestion,
+      streakDays: state.streakDays,
+      lastStudyDate: state.lastStudyDate,
+      points: state.points,
+      awardedSteps: state.awardedSteps,
+    }))
+  } catch {
+    // 写入失败静默忽略
+  }
+})
 
 export default useProgressStore

@@ -1,20 +1,40 @@
 import { Router } from 'express'
-import { chatWithAI, generateSuggestion, analyzeErrors } from '../services/aiService.js'
+import { chatWithAI, generateSuggestion, generateGreeting, analyzeErrors, diagnoseLearning, generateQuiz } from '../services/aiService.js'
+
+const UNIT_NAMES = { bone: '骨学', muscle: '肌学' }
 
 const router = Router()
 
 // POST /api/ai/chat — AI 对话
 router.post('/chat', async (req, res) => {
   try {
-    const { messages } = req.body
+    const { messages, userName } = req.body
     if (!messages || !Array.isArray(messages)) {
       return res.status(400).json({ message: 'messages 参数必填' })
     }
-    const result = await chatWithAI(messages)
+    const result = await chatWithAI(messages, { userName })
     res.json(result)
   } catch (err) {
     console.error('AI chat error:', err)
     res.status(500).json({ message: 'AI 对话失败' })
+  }
+})
+
+// POST /api/ai/greeting — 获取问候语（首次自我介绍 / 再次访问问候）
+router.post('/greeting', async (req, res) => {
+  try {
+    const { isFirstVisit, completedUnits, totalUnits, todayStats, userName } = req.body
+    const greeting = await generateGreeting({
+      isFirstVisit: !!isFirstVisit,
+      completedUnits: completedUnits || 0,
+      totalUnits: totalUnits || 0,
+      todayStats: todayStats || {},
+      userName: userName || '',
+    })
+    res.json({ greeting })
+  } catch (err) {
+    console.error('AI greeting error:', err)
+    res.json({ greeting: isFirstVisit ? '嗨～欢迎来到解剖闪背！' : '欢迎回来～' })
   }
 })
 
@@ -25,16 +45,21 @@ router.get('/suggestion/:unitId', async (req, res) => {
     const db = req.db
 
     // 获取该章节所有答题记录
-    const attempts = db.exec(`
+    // sql.js 的 exec() 不支持参数绑定，需用 prepare().bind()
+    const stmt = db.prepare(`
       SELECT question_id, correct FROM quiz_attempts
       WHERE unit_id = ?
       ORDER BY created_at DESC LIMIT 20
-    `, [unitId])
+    `)
+    stmt.bind([unitId])
+    const attemptRows = []
+    while (stmt.step()) {
+      attemptRows.push(stmt.getAsObject())
+    }
+    stmt.free()
 
-    const totalAttempts = attempts.length > 0 ? attempts[0].values.length : 0
-    const wrongCount = attempts.length > 0
-      ? attempts[0].values.filter(r => r[1] === 0).length
-      : 0
+    const totalAttempts = attemptRows.length
+    const wrongCount = attemptRows.filter(r => !r.correct).length
 
     const chapterName = unitId === 'bone' ? '骨学与关节学' : '肌学'
     const accuracy = totalAttempts > 0 ? Math.round(((totalAttempts - wrongCount) / totalAttempts) * 100) : null
@@ -182,6 +207,83 @@ router.post('/step-guide', async (req, res) => {
   } catch (err) {
     console.error('AI step guide error:', err)
     res.json({ guide: '' })
+  }
+})
+
+// POST /api/ai/diagnose — 智能学习诊断（B1）
+// 基于 quiz_attempts + error_book 实际答题数据生成结构化诊断
+router.post('/diagnose', async (req, res) => {
+  try {
+    const db = req.db
+
+    // 1) 按章节聚合答题正确率
+    const units = []
+    let totalAll = 0, correctAll = 0
+    const aggRows = db.exec(`
+      SELECT unit_id, COUNT(*) AS total, SUM(correct) AS correct
+      FROM quiz_attempts GROUP BY unit_id
+    `)
+    if (aggRows.length) {
+      for (const row of aggRows[0].values) {
+        const [unitId, total, correct] = row
+        const acc = total > 0 ? Math.round((correct / total) * 100) : 0
+        totalAll += total
+        correctAll += correct || 0
+        units.push({ id: unitId, name: UNIT_NAMES[unitId] || unitId, attempts: total, accuracy: acc })
+      }
+    }
+    const overallAccuracy = totalAll > 0 ? Math.round((correctAll / totalAll) * 100) : null
+
+    // 2) 近期错题
+    const recentWrong = []
+    const wrongRows = db.exec(`
+      SELECT question, user_answer, correct_answer
+      FROM error_book ORDER BY created_at DESC LIMIT 8
+    `)
+    if (wrongRows.length) {
+      for (const row of wrongRows[0].values) {
+        recentWrong.push({ question: row[0], userAnswer: row[1], correctAnswer: row[2] })
+      }
+    }
+
+    // 3) AI 诊断
+    const diag = await diagnoseLearning({ units, overallAccuracy, recentWrong })
+
+    // 4) 计算最薄弱章节（用于"去复习"按钮）
+    let weakestUnit = null
+    const withData = units.filter(u => u.attempts > 0)
+    if (withData.length) {
+      weakestUnit = withData.reduce((min, u) => (u.accuracy < min.accuracy ? u : min), withData[0]).id
+    }
+
+    res.json({
+      ...diag,
+      units,
+      overallAccuracy,
+      weakestUnit,
+    })
+  } catch (err) {
+    console.error('AI diagnose error:', err)
+    res.status(500).json({ message: '学习诊断失败' })
+  }
+})
+
+// POST /api/ai/generate-quiz — AI 自主出题（B2）
+router.post('/generate-quiz', async (req, res) => {
+  try {
+    const { topic, weakPoints, count } = req.body
+    const questions = await generateQuiz({
+      topic: topic || '运动系统',
+      weakPoints: Array.isArray(weakPoints) ? weakPoints : [],
+      count: count || 3,
+    })
+    if (!questions.length) {
+      return res.status(502).json({ message: '出题失败，请重试' })
+    }
+    res.json({ questions, topic: topic || '运动系统' })
+  } catch (err) {
+    console.error('AI generate-quiz error:', err)
+    res.status(500).json({ message: '出题失败' })
   }
 })
 

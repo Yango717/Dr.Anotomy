@@ -1,0 +1,16 @@
+{
+  "_README": "复制本目录改名为 chapter-NN-系统名，按 content/SCHEMA.md 替换为真实数据，再把目录名加进 content/manifest.json 的 chapters 数组。本模板未登记，不会显示。",
+  "units": [
+    {
+      "unitId": "template-unit",
+      "title": "示例单元",
+      "subtitle": "复制后请替换",
+      "icon": "📘",
+      "sections": ["示例分区"],
+      "subsections": [
+        { "id": "sub-tpl-01", "title": "示例小节A（含图谱）", "subsection": "示例分组", "atlas": ["atlas-tpl-01"] },
+        { "id": "sub-tpl-02", "title": "示例小节B（无图谱）", "subsection": "示例分组2" }
+      ]
+    }
+  ]
+}

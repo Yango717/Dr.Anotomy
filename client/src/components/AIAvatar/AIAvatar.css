@@ -1,12 +1,19 @@
+/* — 头像区域 + 浮动效果 — */
 .ai-avatar-section {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--space-sm);
   padding: var(--space-xl) 0 var(--space-lg);
+  animation: avatar-float 3.5s ease-in-out infinite;
 }
 
-/* — 头像按钮 — */
+@keyframes avatar-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+/* — 头像按钮 + 呼吸光晕 — */
 .ai-avatar {
   position: relative;
   width: 140px;
@@ -17,6 +24,16 @@
   padding: 0;
   outline: none;
   -webkit-tap-highlight-color: transparent;
+  animation: avatar-glow 4s ease-in-out infinite;
+}
+
+@keyframes avatar-glow {
+  0%, 100% {
+    filter: drop-shadow(0 0 8px rgba(143, 173, 154, 0.3));
+  }
+  50% {
+    filter: drop-shadow(0 0 20px rgba(143, 173, 154, 0.6));
+  }
 }
 
 /* — 旋转光环 — */
@@ -53,10 +70,14 @@
   z-index: 1;
 }
 
-.ai-avatar__placeholder {
-  width: 80%;
-  height: 80%;
-  opacity: 0.8;
+/* — 角色立绘 — */
+.ai-avatar__portrait {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 /* — 在线状态绿点 — */
@@ -102,6 +123,12 @@
   line-height: var(--leading-normal);
 }
 
+.ai-bubble__content {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-xs);
+}
+
 .ai-bubble__arrow {
   position: absolute;
   bottom: -8px;
@@ -112,4 +139,14 @@
   border-left: 8px solid transparent;
   border-right: 8px solid transparent;
   border-top: 8px solid var(--color-bg-card);
+}
+
+/* — Accessibility: 减少动画 — */
+@media (prefers-reduced-motion: reduce) {
+  .ai-avatar-section,
+  .ai-avatar,
+  .ai-avatar__ring,
+  .ai-avatar__status {
+    animation: none !important;
+  }
 }

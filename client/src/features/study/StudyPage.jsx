@@ -1,9 +1,10 @@
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import useProgressStore, { STEPS, STEP_ORDER, STEP_LABELS } from '../../stores/progressStore'
+import useProgressStore, { STEPS, STEP_ORDER, STEP_LABELS, POINTS } from '../../stores/progressStore'
 import useChatStore from '../../stores/chatStore'
 import FlashCard from '../../components/FlashCard/FlashCard'
 import ChatPanel from '../../components/ChatPanel/ChatPanel'
+import TTSButton from '../../components/TTSButton/TTSButton'
 import { contentApi, quizApi, aiApi } from '../../utils/api'
 import './StudyPage.css'
 
@@ -14,7 +15,7 @@ import './StudyPage.css'
 export default function StudyPage() {
   const { unitId, subId } = useParams()
   const navigate = useNavigate()
-  const { chapters, getSubProgress, advanceSubStep, updateSubProgress } = useProgressStore()
+  const { chapters, getSubProgress, advanceSubStep, updateSubProgress, awardPoints } = useProgressStore()
 
   const subInfo = useMemo(() => {
     const ch = chapters[unitId]
@@ -29,16 +30,22 @@ export default function StudyPage() {
   const [flashcards, setFlashcards] = useState([])
   const [atlasCards, setAtlasCards] = useState([])
   const [quizQuestions, setQuizQuestions] = useState([])
+  const [drillQuestions, setDrillQuestions] = useState([])
   const [loading, setLoading] = useState(true)
 
   // 闪卡状态
   const [fcIndex, setFcIndex] = useState(0)
   const [fcStudied, setFcStudied] = useState(new Set())
 
+  // 占位系统判定（unitId 带占位标记或数据为空时）
+  const isPlaceholder = !['bone', 'muscle'].includes(unitId)
+  const hasNoData = flashcards.length === 0 && atlasCards.length === 0 && quizQuestions.length === 0
+
   // 测验状态
   const [quizAnswers, setQuizAnswers] = useState({})
   const [quizSubmitted, setQuizSubmitted] = useState(false)
   const [quizErrors, setQuizErrors] = useState([])
+  const [quizStat, setQuizStat] = useState({ correct: 0, total: 0 }) // 客观题得分（来自服务端）
 
   // 图谱浏览状态
   const [atlasCardIndex, setAtlasCardIndex] = useState(0)
@@ -59,8 +66,9 @@ export default function StudyPage() {
     Promise.all([
       contentApi.getFlashcards(unitId).catch(() => []),
       contentApi.getAtlas(unitId).catch(() => []),
-      contentApi.getQuizQuestions(unitId).catch(() => []),
-    ]).then(([fc, at, qq]) => {
+      contentApi.getQuizQuestions(unitId, subInfo?.subsection).catch(() => []),
+      contentApi.getQuizQuestions(unitId, subInfo?.subsection).catch(() => []), // 刷题巩固用独立抽样
+    ]).then(([fc, at, qq, drill]) => {
       if (cancelled) return
 
       // 按子单元过滤闪卡：先精确匹配 subsection，再按 title 关键词匹配，最后 fallback
@@ -136,13 +144,14 @@ export default function StudyPage() {
         'sub-02-32': ['atlas-033'],                              // 腘绳肌
         'sub-02-35': ['atlas-033'],                              // 小腿三头肌
       }
-      const mappedIds = subAtlasMap[subId]
+      const mappedIds = subAtlasMap[subId] || (Array.isArray(subInfo?.atlas) && subInfo.atlas.length ? subInfo.atlas : null)
       let filteredAtlas = mappedIds
         ? at.filter(c => mappedIds.includes(c.id))
         : []  // 没有对应图谱的小节，显示空（可跳过）
       setAtlasCards(filteredAtlas)
 
       setQuizQuestions(qq)
+      setDrillQuestions(Array.isArray(drill) ? drill : [])
       setLoading(false)
 
       // 请求 AI 学习建议
@@ -178,8 +187,9 @@ export default function StudyPage() {
 
   const handleFcComplete = useCallback(() => {
     updateSubProgress(subId, { flashcardDone: flashcards.length })
+    awardPoints(subId, 'flashcard', POINTS.FLASHCARD) // A3 完成闪卡 +10
     advanceSubStep(subId)
-  }, [subId, flashcards.length, updateSubProgress, advanceSubStep])
+  }, [subId, flashcards.length, updateSubProgress, advanceSubStep, awardPoints])
 
   // ---- STEP 2: 图谱闪卡 ----
   const handleAtlasComplete = useCallback(() => {
@@ -194,16 +204,19 @@ export default function StudyPage() {
 
   const handleQuizSubmit = useCallback(async () => {
     setQuizSubmitted(true)
+    let noErrors = false // 是否全对，用于 A3 bonus
 
     // 如果有真实题库，提交到后端评分
     if (quizQuestions.length > 0) {
       try {
-        // answers 以题目 ID 为 key
-        const result = await quizApi.submitQuiz(unitId, quizAnswers)
+        // answers 以题目 ID 为 key；同时传本次展示的全部题目ID，未作答客观题计入错题
+        const result = await quizApi.submitQuiz(unitId, quizAnswers, quizQuestions.map(q => q.id))
         const errorCards = quizQuestions.filter(q =>
           result.wrong?.some(w => w.id === q.id)
         )
         setQuizErrors(errorCards)
+        setQuizStat({ correct: result.correct ?? 0, total: result.total ?? 0 })
+        noErrors = (result.total ?? 0) > 0 && (result.wrong?.length || 0) === 0
         updateSubProgress(subId, {
           quizScore: result.score ?? result.correct,
           errors: result.wrong?.map(w => w.id) || [],
@@ -220,9 +233,11 @@ export default function StudyPage() {
           })
         }
       } catch {
-        // 降级：本地简单判定
+        // 降级：本地简单判定（未作答即算错）
         const errors = quizQuestions.filter(q => !quizAnswers[q.id])
         setQuizErrors(errors)
+        setQuizStat({ correct: quizQuestions.length - errors.length, total: quizQuestions.length })
+        noErrors = errors.length === 0
         updateSubProgress(subId, {
           quizScore: quizQuestions.length - errors.length,
           errors: errors.map(e => e.id),
@@ -236,10 +251,18 @@ export default function StudyPage() {
         if (!userAns) errors.push(card)
       })
       setQuizErrors(errors)
-      updateSubProgress(subId, { quizScore: flashcards.slice(0, 5).length - errors.length, errors: errors.map(e => e.id) })
+      const fcTotal = flashcards.slice(0, 5).length
+      setQuizStat({ correct: fcTotal - errors.length, total: fcTotal })
+      noErrors = errors.length === 0
+      updateSubProgress(subId, { quizScore: fcTotal - errors.length, errors: errors.map(e => e.id) })
     }
+
+    // A3 积分：完成测验 +20，全对额外 +15
+    awardPoints(subId, 'quiz', POINTS.QUIZ)
+    if (noErrors) awardPoints(subId, 'bonus', POINTS.QUIZ_BONUS)
+
     advanceSubStep(subId)
-  }, [quizQuestions, flashcards, quizAnswers, unitId, subId, updateSubProgress, advanceSubStep])
+  }, [quizQuestions, flashcards, quizAnswers, unitId, subId, updateSubProgress, advanceSubStep, awardPoints])
 
   // ---- STEP 4: 错题复测 ----
   const [retestDone, setRetestDone] = useState(false)
@@ -337,6 +360,31 @@ export default function StudyPage() {
     )
   }
 
+  // 占位系统空数据友好页
+  if (isPlaceholder && hasNoData) {
+    return (
+      <div className="study-page">
+        <header className="study-header">
+          <button className="study-back" onClick={() => navigate('/')}>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+          </button>
+          <h2 className="study-title">{chapterTitle} · {subTitle}</h2>
+        </header>
+        <div className="study-empty-placeholder" style={{ padding: '32px 16px', textAlign: 'center' }}>
+          <div style={{ fontSize: '48px', marginBottom: '16px' }}>📚</div>
+          <h3 style={{ marginBottom: '8px', color: 'var(--color-text-primary)' }}>内容准备中</h3>
+          <p style={{ color: 'var(--color-text-secondary)', fontSize: '14px', lineHeight: '1.6' }}>
+            本系统正在紧张整理中，敬请期待！<br />
+            目前可体验「骨学」与「肌学」完整学习流程。
+          </p>
+        </div>
+        <ChatPanel />
+      </div>
+    )
+  }
+
   return (
     <div className="study-page">
       {/* 顶栏 */}
@@ -379,6 +427,7 @@ export default function StudyPage() {
             </svg>
           </div>
           <p className="study-guide__text">{stepGuide}</p>
+          <TTSButton text={stepGuide} />
         </div>
       ) : currentStep !== STEPS.COMPLETE ? (
         <div className="study-guide study-guide--loading">
@@ -683,32 +732,15 @@ export default function StudyPage() {
           </div>
         )}
 
-        {/* 测验结果 */}
+        {/* 测验结果 + ④ 错题复测（可交互重做） */}
         {currentStep === STEPS.RETEST && quizSubmitted && (
           <div className="study-quiz-result">
             <div className="study-quiz-result__header">
               <h3>测验结果</h3>
-              <p>答对 {(quizQuestions.length || flashcards.slice(0, 5).length) - quizErrors.length} / {quizQuestions.length || flashcards.slice(0, 5).length}</p>
+              <p>答对 {quizStat.total > 0 ? `${quizStat.correct} / ${quizStat.total}` : '—'}（客观题）</p>
             </div>
             {quizErrors.length > 0 ? (
               <>
-                <p className="study-quiz-result__errors">以下题目需要复测：</p>
-                {quizErrors.map(err => {
-                  // 兼容 quiz 题目（stem/answer）和闪卡（front/back）
-                  const question = err.stem || err.front || ''
-                  const correctAns = err.answer || err.back || ''
-                  // 选择题：格式化正确答案
-                  const displayAns = (err.options && err.options.length > 0)
-                    ? formatCorrectOption(err)
-                    : correctAns
-                  return (
-                    <div key={err.id} className="study-quiz-result__item card">
-                      <p className="study-quiz-result__q">{question}</p>
-                      <p className="study-quiz-result__a">{displayAns}</p>
-                    </div>
-                  )
-                })}
-
                 {/* AI 错因分析 */}
                 {analyzingErrors && (
                   <div className="study-quiz-result__analysis card">
@@ -730,6 +762,7 @@ export default function StudyPage() {
                         <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 14h.01" /><path d="M12 8v4" />
                       </svg>
                       <span>妍学姐的错因分析</span>
+                      <TTSButton text={errorAnalysis} />
                     </div>
                     <div className="study-quiz-result__analysis-content">
                       {errorAnalysis.split('\n').map((line, i) => (
@@ -739,9 +772,13 @@ export default function StudyPage() {
                   </div>
                 )}
 
-                <button className="btn btn-primary" onClick={handleRetestComplete} style={{ width: '100%' }}>
-                  我已复习，继续
-                </button>
+                {/* 错题重做 */}
+                <p className="study-quiz-result__errors">订正一下错题，重新做一遍：</p>
+                <PracticeRunner
+                  questions={quizErrors}
+                  completeLabel="完成复测，进入刷题"
+                  onComplete={handleRetestComplete}
+                />
               </>
             ) : (
               <div className="study-quiz-result__perfect">
@@ -754,20 +791,31 @@ export default function StudyPage() {
           </div>
         )}
 
-        {/* ④ 错题复测（如无错题直接跳过，已在上面处理） */}
-
-        {/* ⑤ 刷题巩固 */}
+        {/* ⑤ 刷题巩固 — 一组练习题，做完即完成本单元 */}
         {currentStep === STEPS.DRILL && (
           <div className="study-drill">
-            <p className="study-drill__intro">再次复习本单元闪卡，巩固记忆：</p>
-            {flashcards.slice(0, 3).map((card, i) => (
-              <div key={card.id} className="study-drill-card">
-                <FlashCard front={card.front} back={card.back} frontLabel="问题" backLabel="答案" />
-              </div>
-            ))}
-            <button className="btn btn-primary" onClick={handleDrillComplete} style={{ width: '100%' }}>
-              完成本单元学习
-            </button>
+            {drillQuestions.length > 0 ? (
+              <>
+                <p className="study-drill__intro">最后一步！做一组练习题巩固一下：</p>
+                <PracticeRunner
+                  questions={drillQuestions}
+                  completeLabel="完成本单元学习"
+                  onComplete={handleDrillComplete}
+                />
+              </>
+            ) : (
+              <>
+                <p className="study-drill__intro">本单元暂无练习题，再过一遍闪卡巩固记忆：</p>
+                {flashcards.slice(0, 3).map((card) => (
+                  <div key={card.id} className="study-drill-card">
+                    <FlashCard front={card.front} back={card.back} frontLabel="问题" backLabel="答案" />
+                  </div>
+                ))}
+                <button className="btn btn-primary" onClick={handleDrillComplete} style={{ width: '100%' }}>
+                  完成本单元学习
+                </button>
+              </>
+            )}
           </div>
         )}
       </div>
@@ -795,3 +843,151 @@ export default function StudyPage() {
     </div>
   )
 }
+
+/* ─────────── 通用交互练习组件（错题复测 / 刷题巩固共用） ───────────
+   - 单选：点选项即时判分
+   - 多选：勾选后点"确认"判分
+   - 填空/主观：作答后点"对照参考答案"自评
+   做完全部题目才解锁完成按钮，避免直接跳过。 */
+function normalizeKeys(answer) {
+  return String(answer || '').toUpperCase().replace(/[^A-Z]/g, '').split('').sort()
+}
+
+function PracticeRunner({ questions, onComplete, completeLabel = '完成' }) {
+  // 每题状态：{ picked, multiSel:[], revealed:true/false, correct:true/false/null }
+  const [st, setSt] = useState({})
+
+  const isObjective = (q) => q.type === 'choice' || q.type === 'multi'
+
+  const setQ = (qi, patch) => setSt(prev => ({ ...prev, [qi]: { ...prev[qi], ...patch } }))
+
+  const chooseSingle = (qi, q, key) => {
+    if (st[qi]?.revealed) return
+    const correct = key.toUpperCase() === normalizeKeys(q.answer)[0]
+    setQ(qi, { picked: key, revealed: true, correct })
+  }
+
+  const toggleMulti = (qi, key) => {
+    if (st[qi]?.revealed) return
+    const cur = st[qi]?.multiSel || []
+    const next = cur.includes(key) ? cur.filter(k => k !== key) : [...cur, key]
+    setQ(qi, { multiSel: next })
+  }
+
+  const confirmMulti = (qi, q) => {
+    const sel = (st[qi]?.multiSel || []).map(k => k.toUpperCase()).sort()
+    const correct = sel.join('') === normalizeKeys(q.answer).join('') && sel.length > 0
+    setQ(qi, { revealed: true, correct })
+  }
+
+  const reveal = (qi) => setQ(qi, { revealed: true, correct: null })
+
+  const doneCount = questions.filter((_, qi) => st[qi]?.revealed).length
+  const allDone = doneCount === questions.length
+
+  const fmtCorrect = (q) => {
+    if (q.options && q.options.length > 0) {
+      const keys = normalizeKeys(q.answer)
+      const matched = q.options.filter(o => keys.includes(String(o.key).toUpperCase()))
+      if (matched.length) return matched.map(o => `${o.key}. ${o.text}`).join('；')
+    }
+    return q.answer || ''
+  }
+
+  return (
+    <div className="practice-runner">
+      <div className="practice-runner__progress">已完成 {doneCount} / {questions.length}</div>
+
+      {questions.map((q, qi) => {
+        const s = st[qi] || {}
+        const opts = (q.options || []).map(o => typeof o === 'string' ? { key: o.charAt(0), text: o } : o)
+        const objective = isObjective(q)
+        return (
+          <div key={q.id || qi} className="practice-q card">
+            <p className="practice-q__stem">
+              <span className="practice-q__num">{qi + 1}.</span>
+              {q.type === 'fill' ? (q.stem || '').replace(/_+/g, '______') : q.stem}
+            </p>
+
+            {/* 单选 */}
+            {q.type === 'choice' && opts.map(o => {
+              let cls = 'practice-opt'
+              if (s.revealed) {
+                if (normalizeKeys(q.answer)[0] === String(o.key).toUpperCase()) cls += ' practice-opt--correct'
+                else if (s.picked === o.key) cls += ' practice-opt--wrong'
+                else cls += ' practice-opt--dim'
+              }
+              return (
+                <button key={o.key} className={cls} disabled={s.revealed} onClick={() => chooseSingle(qi, q, o.key)}>
+                  <span className="practice-opt__key">{o.key}</span>
+                  <span className="practice-opt__text">{o.text}</span>
+                </button>
+              )
+            })}
+
+            {/* 多选 */}
+            {q.type === 'multi' && (
+              <>
+                {opts.map(o => {
+                  const sel = (s.multiSel || []).includes(o.key)
+                  let cls = 'practice-opt'
+                  if (sel) cls += ' practice-opt--sel'
+                  if (s.revealed) {
+                    if (normalizeKeys(q.answer).includes(String(o.key).toUpperCase())) cls += ' practice-opt--correct'
+                    else if (sel) cls += ' practice-opt--wrong'
+                    else cls += ' practice-opt--dim'
+                  }
+                  return (
+                    <button key={o.key} className={cls} disabled={s.revealed} onClick={() => toggleMulti(qi, o.key)}>
+                      <span className="practice-opt__key">{o.key}</span>
+                      <span className="practice-opt__text">{o.text}</span>
+                    </button>
+                  )
+                })}
+                {!s.revealed && (
+                  <button className="btn btn-ghost practice-q__confirm" onClick={() => confirmMulti(qi, q)} disabled={!(s.multiSel || []).length}>
+                    确认作答
+                  </button>
+                )}
+              </>
+            )}
+
+            {/* 填空 / 主观 */}
+            {!objective && (
+              <>
+                <textarea
+                  className="practice-q__input"
+                  placeholder="写下你的答案..."
+                  value={s.input || ''}
+                  onChange={e => setQ(qi, { input: e.target.value })}
+                  disabled={s.revealed}
+                  rows={2}
+                />
+                {!s.revealed && (
+                  <button className="btn btn-ghost practice-q__confirm" onClick={() => reveal(qi)}>
+                    对照参考答案
+                  </button>
+                )}
+              </>
+            )}
+
+            {/* 判定反馈 */}
+            {s.revealed && (
+              <div className={`practice-q__fb${s.correct === true ? ' practice-q__fb--ok' : s.correct === false ? ' practice-q__fb--no' : ' practice-q__fb--ref'}`}>
+                {s.correct === true && <strong>答对啦～</strong>}
+                {s.correct === false && <strong>正确答案：{fmtCorrect(q)}</strong>}
+                {s.correct === null && <strong>参考答案：{fmtCorrect(q)}</strong>}
+                {q.explanation && <span className="practice-q__exp"> {q.explanation}</span>}
+              </div>
+            )}
+          </div>
+        )
+      })}
+
+      <button className="btn btn-primary" style={{ width: '100%' }} disabled={!allDone} onClick={onComplete}>
+        {allDone ? completeLabel : `还有 ${questions.length - doneCount} 题未作答`}
+      </button>
+    </div>
+  )
+}
+

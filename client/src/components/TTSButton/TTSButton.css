@@ -1,0 +1,54 @@
+.tts-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: none;
+  background: var(--color-primary-ghost);
+  color: var(--color-primary);
+  border-radius: 50%;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all var(--duration-fast) var(--ease-out);
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tts-btn:hover {
+  background: var(--color-primary);
+  color: var(--color-text-on-primary);
+}
+
+.tts-btn:active {
+  transform: scale(0.9);
+}
+
+.tts-btn--playing {
+  background: var(--color-primary);
+  color: var(--color-text-on-primary);
+  animation: tts-pulse 1s ease-in-out infinite;
+}
+
+.tts-btn--loading {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.tts-btn__spinner {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--color-primary);
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: tts-spin 0.6s linear infinite;
+}
+
+@keyframes tts-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+@keyframes tts-spin {
+  to { transform: rotate(360deg); }
+}
