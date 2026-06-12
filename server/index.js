@@ -43,6 +43,22 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', version: '2.0.0' })
 })
 
+// — 演示用重置：清空测验/错题/进度，恢复首次状态 ——
+app.post('/api/reset', (req, res) => {
+  try {
+    const db = req.db
+    db.run('DELETE FROM quiz_attempts')
+    db.run('DELETE FROM error_book')
+    db.run("UPDATE unit_progress SET phase='flashcard', quiz_score=NULL, error_count=0 WHERE unit_id='bone'")
+    db.run("UPDATE unit_progress SET phase='locked', quiz_score=NULL, error_count=0 WHERE unit_id='muscle'")
+    db.save()
+    res.json({ ok: true })
+  } catch (err) {
+    console.error('Reset error:', err)
+    res.status(500).json({ ok: false })
+  }
+})
+
 // — Start —
 app.listen(PORT, () => {
   console.log(`🦴 解剖智学服务启动 → http://localhost:${PORT}`)
