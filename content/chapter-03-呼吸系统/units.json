@@ -1,0 +1,171 @@
+{
+  "_comment": "呼吸系统完整章节——基于内脏学教材内容。sections 字段用于从 flashcards/quiz 中认领数据。",
+  "units": [
+    {
+      "unitId": "respiratory-overview",
+      "title": "呼吸系统总论",
+      "subtitle": "组成、鼻腔与鼻旁窦",
+      "icon": "📋",
+      "sections": [
+        "呼吸系统总论",
+        "鼻与鼻旁窦"
+      ],
+      "subsections": [
+        {
+          "id": "sub-resp-01",
+          "title": "呼吸系统的组成与功能",
+          "subsection": "呼吸系统总论",
+          "atlas": [
+            "resp-atlas-001"
+          ]
+        },
+        {
+          "id": "sub-resp-02",
+          "title": "鼻腔的分部与结构",
+          "subsection": "鼻与鼻旁窦",
+          "atlas": [
+            "resp-atlas-002"
+          ]
+        },
+        {
+          "id": "sub-resp-03",
+          "title": "鼻旁窦的位置与开口",
+          "subsection": "鼻与鼻旁窦",
+          "atlas": [
+            "resp-atlas-003",
+            "resp-atlas-004"
+          ]
+        }
+      ]
+    },
+    {
+      "unitId": "respiratory-larynx",
+      "title": "喉",
+      "subtitle": "发声与呼吸的枢纽",
+      "icon": "🔊",
+      "sections": [
+        "喉"
+      ],
+      "subsections": [
+        {
+          "id": "sub-resp-04",
+          "title": "喉的软骨与连结",
+          "subsection": "喉",
+          "atlas": [
+            "resp-atlas-005",
+            "resp-atlas-006",
+            "resp-atlas-007",
+            "resp-atlas-008",
+            "resp-atlas-009",
+            "resp-atlas-010",
+            "resp-atlas-011"
+          ]
+        },
+        {
+          "id": "sub-resp-05",
+          "title": "喉肌的作用与神经支配",
+          "subsection": "喉",
+          "atlas": [
+            "resp-atlas-012",
+            "resp-atlas-013",
+            "resp-atlas-014"
+          ]
+        },
+        {
+          "id": "sub-resp-06",
+          "title": "喉腔的形态与分部",
+          "subsection": "喉",
+          "atlas": [
+            "resp-atlas-015"
+          ]
+        }
+      ]
+    },
+    {
+      "unitId": "respiratory-trachea-lung",
+      "title": "气管与肺",
+      "subtitle": "气体运输与交换",
+      "icon": "🫧",
+      "sections": [
+        "气管与支气管",
+        "肺"
+      ],
+      "subsections": [
+        {
+          "id": "sub-resp-07",
+          "title": "气管的位置与结构",
+          "subsection": "气管与支气管",
+          "atlas": [
+            "resp-atlas-016",
+            "resp-atlas-017"
+          ]
+        },
+        {
+          "id": "sub-resp-08",
+          "title": "左、右主支气管的区别",
+          "subsection": "气管与支气管",
+          "atlas": [
+            "resp-atlas-016"
+          ]
+        },
+        {
+          "id": "sub-resp-09",
+          "title": "肺的形态与分叶",
+          "subsection": "肺",
+          "atlas": [
+            "resp-atlas-018",
+            "resp-atlas-019"
+          ]
+        },
+        {
+          "id": "sub-resp-10",
+          "title": "支气管肺段的概念",
+          "subsection": "肺",
+          "atlas": [
+            "resp-atlas-020",
+            "resp-atlas-021"
+          ]
+        }
+      ]
+    },
+    {
+      "unitId": "respiratory-pleura",
+      "title": "胸膜与纵隔",
+      "subtitle": "呼吸运动的结构基础",
+      "icon": "🫁",
+      "sections": [
+        "胸膜",
+        "纵隔"
+      ],
+      "subsections": [
+        {
+          "id": "sub-resp-11",
+          "title": "胸膜的分部与胸膜腔",
+          "subsection": "胸膜",
+          "atlas": [
+            "resp-atlas-022"
+          ]
+        },
+        {
+          "id": "sub-resp-12",
+          "title": "胸膜隐窝与体表投影",
+          "subsection": "胸膜",
+          "atlas": [
+            "resp-atlas-023"
+          ]
+        },
+        {
+          "id": "sub-resp-13",
+          "title": "纵隔的区分与内容",
+          "subsection": "纵隔",
+          "atlas": [
+            "resp-atlas-024",
+            "resp-atlas-025",
+            "resp-atlas-026",
+            "resp-atlas-027"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,610 @@
+[
+  {
+    "id": "resp-atlas-001",
+    "image": "图3-1 呼吸系统全貌",
+    "page": 2,
+    "title": "呼吸系统全貌",
+    "structures": [
+      {
+        "label": "呼吸系统全貌",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "呼吸系统"
+    ],
+    "type": "atlas",
+    "system": "呼吸系统",
+    "section": "呼吸系统总论",
+    "subsection": "呼吸系统总论",
+    "images": [
+      "resp-atlas-001.jpg"
+    ]
+  },
+  {
+    "id": "resp-atlas-002",
+    "image": "图3-2 鼻腔外侧壁（右侧面观）",
+    "page": 3,
+    "title": "鼻腔外侧壁（右侧面观）",
+    "structures": [
+      {
+        "label": "鼻腔外侧壁（右侧面观）",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "鼻腔"
+    ],
+    "type": "atlas",
+    "system": "呼吸系统",
+    "section": "鼻与鼻旁窦",
+    "subsection": "鼻与鼻旁窦",
+    "images": [
+      "resp-atlas-002.jpg"
+    ]
+  },
+  {
+    "id": "resp-atlas-003",
+    "image": "图3-3 鼻旁窦开口（上、中、下鼻甲及筛骨迷路内侧壁切除）",
+    "page": 4,
+    "title": "鼻旁窦开口（上、中、下鼻甲及筛骨迷路内侧壁切除）",
+    "structures": [
+      {
+        "label": "鼻旁窦开口（上、中、下鼻甲及筛骨迷路内侧壁切除）",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "鼻旁窦",
+      "开口"
+    ],
+    "type": "atlas",
+    "system": "呼吸系统",
+    "section": "鼻与鼻旁窦",
+    "subsection": "鼻与鼻旁窦",
+    "images": [
+      "resp-atlas-003.jpg"
+    ]
+  },
+  {
+    "id": "resp-atlas-004",
+    "image": "图3-4 鼻旁窦体表投影",
+    "page": 4,
+    "title": "鼻旁窦体表投影",
+    "structures": [
+      {
+        "label": "鼻旁窦体表投影",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "鼻旁窦",
+      "投影"
+    ],
+    "type": "atlas",
+    "system": "呼吸系统",
+    "section": "鼻与鼻旁窦",
+    "subsection": "鼻与鼻旁窦",
+    "images": [
+      "resp-atlas-004.jpg"
+    ]
+  },
+  {
+    "id": "resp-atlas-005",
+    "image": "图3-5 甲状软骨前、后面观",
+    "page": 5,
+    "title": "甲状软骨前、后面观",
+    "structures": [
+      {
+        "label": "甲状软骨前、后面观",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "甲状软骨"
+    ],
+    "type": "atlas",
+    "system": "呼吸系统",
+    "section": "喉",
+    "subsection": "喉",
+    "images": [
+      "resp-atlas-005.jpg"
+    ]
+  },
+  {
+    "id": "resp-atlas-006",
+    "image": "图3-6 环状软骨和杓状软骨（前面观）",
+    "page": 5,
+    "title": "环状软骨和杓状软骨（前面观）",
+    "structures": [
+      {
+        "label": "环状软骨和杓状软骨（前面观）",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "环状软骨",
+      "杓状软骨"
+    ],
+    "type": "atlas",
+    "system": "呼吸系统",
+    "section": "喉",
+    "subsection": "喉",
+    "images": [
+      "resp-atlas-006.jpg"
+    ]
+  },
+  {
+    "id": "resp-atlas-007",
+    "image": "图3-7 会厌软骨（后面观）",
+    "page": 5,
+    "title": "会厌软骨（后面观）",
+    "structures": [
+      {
+        "label": "会厌软骨（后面观）",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "会厌软骨"
+    ],
+    "type": "atlas",
+    "system": "呼吸系统",
+    "section": "喉",
+    "subsection": "喉",
+    "images": [
+      "resp-atlas-007.jpg"
+    ]
+  },
+  {
+    "id": "resp-atlas-008",
+    "image": "图3-8 喉软骨连结",
+    "page": 6,
+    "title": "喉软骨连结",
+    "structures": [
+      {
+        "label": "喉软骨连结",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "喉软骨",
+      "连结"
+    ],
+    "type": "atlas",
+    "system": "呼吸系统",
+    "section": "喉",
+    "subsection": "喉",
+    "images": [
+      "resp-atlas-008.jpg"
+    ]
+  },
+  {
+    "id": "resp-atlas-009",
+    "image": "图3-9 喉软骨连结（侧面观）",
+    "page": 6,
+    "title": "喉软骨连结（侧面观）",
+    "structures": [
+      {
+        "label": "喉软骨连结（侧面观）",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "喉软骨",
+      "侧面观"
+    ],
+    "type": "atlas",
+    "system": "呼吸系统",
+    "section": "喉",
+    "subsection": "喉",
+    "images": [
+      "resp-atlas-009.jpg"
+    ]
+  },
+  {
+    "id": "resp-atlas-010",
+    "image": "图3-10 方形膜和弹性圆锥（上面观）",
+    "page": 7,
+    "title": "方形膜和弹性圆锥（上面观）",
+    "structures": [
+      {
+        "label": "方形膜和弹性圆锥（上面观）",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "方形膜",
+      "弹性圆锥"
+    ],
+    "type": "atlas",
+    "system": "呼吸系统",
+    "section": "喉",
+    "subsection": "喉",
+    "images": [
+      "resp-atlas-010.jpg"
+    ]
+  },
+  {
+    "id": "resp-atlas-011",
+    "image": "图3-11 环甲动脉吻合弓与环甲正中韧带",
+    "page": 7,
+    "title": "环甲动脉吻合弓与环甲正中韧带",
+    "structures": [
+      {
+        "label": "环甲动脉吻合弓与环甲正中韧带",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "环甲韧带"
+    ],
+    "type": "atlas",
+    "system": "呼吸系统",
+    "section": "喉",
+    "subsection": "喉",
+    "images": [
+      "resp-atlas-011.jpg"
+    ]
+  },
+  {
+    "id": "resp-atlas-012",
+    "image": "图3-12 喉内肌（后面观）",
+    "page": 8,
+    "title": "喉内肌（后面观）",
+    "structures": [
+      {
+        "label": "喉内肌（后面观）",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "喉内肌"
+    ],
+    "type": "atlas",
+    "system": "呼吸系统",
+    "section": "喉",
+    "subsection": "喉",
+    "images": [
+      "resp-atlas-012.jpg"
+    ]
+  },
+  {
+    "id": "resp-atlas-013",
+    "image": "图3-13 喉内肌（侧面观）",
+    "page": 8,
+    "title": "喉内肌（侧面观）",
+    "structures": [
+      {
+        "label": "喉内肌（侧面观）",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "喉内肌"
+    ],
+    "type": "atlas",
+    "system": "呼吸系统",
+    "section": "喉",
+    "subsection": "喉",
+    "images": [
+      "resp-atlas-013.jpg"
+    ]
+  },
+  {
+    "id": "resp-atlas-014",
+    "image": "图3-14 喉内肌（通过声带水平切面）",
+    "page": 9,
+    "title": "喉内肌（通过声带水平切面）",
+    "structures": [
+      {
+        "label": "喉内肌（通过声带水平切面）",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "喉内肌",
+      "声带"
+    ],
+    "type": "atlas",
+    "system": "呼吸系统",
+    "section": "喉",
+    "subsection": "喉",
+    "images": [
+      "resp-atlas-014.jpg"
+    ]
+  },
+  {
+    "id": "resp-atlas-015",
+    "image": "图3-15 喉（后正中切开）及平静呼吸、发声时的声带变化",
+    "page": 10,
+    "title": "喉（后正中切开）及平静呼吸、发声时的声带变化",
+    "structures": [
+      {
+        "label": "喉（后正中切开）及平静呼吸、发声时的声带变化",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "喉腔",
+      "声带"
+    ],
+    "type": "atlas",
+    "system": "呼吸系统",
+    "section": "喉",
+    "subsection": "喉",
+    "images": [
+      "resp-atlas-015.jpg"
+    ]
+  },
+  {
+    "id": "resp-atlas-016",
+    "image": "图3-16 气管与支气管",
+    "page": 11,
+    "title": "气管与支气管",
+    "structures": [
+      {
+        "label": "气管与支气管",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "气管",
+      "支气管"
+    ],
+    "type": "atlas",
+    "system": "呼吸系统",
+    "section": "气管与支气管",
+    "subsection": "气管与支气管",
+    "images": [
+      "resp-atlas-016.jpg"
+    ]
+  },
+  {
+    "id": "resp-atlas-017",
+    "image": "图3-17 气管隆嵴",
+    "page": 11,
+    "title": "气管隆嵴",
+    "structures": [
+      {
+        "label": "气管隆嵴",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "气管隆嵴"
+    ],
+    "type": "atlas",
+    "system": "呼吸系统",
+    "section": "气管与支气管",
+    "subsection": "气管与支气管",
+    "images": [
+      "resp-atlas-017.jpg"
+    ]
+  },
+  {
+    "id": "resp-atlas-018",
+    "image": "图3-18 肺的形态",
+    "page": 12,
+    "title": "肺的形态",
+    "structures": [
+      {
+        "label": "肺的形态",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "肺",
+      "形态"
+    ],
+    "type": "atlas",
+    "system": "呼吸系统",
+    "section": "肺",
+    "subsection": "肺",
+    "images": [
+      "resp-atlas-018.jpg"
+    ]
+  },
+  {
+    "id": "resp-atlas-019",
+    "image": "图3-19 肺根的结构",
+    "page": 12,
+    "title": "肺根的结构",
+    "structures": [
+      {
+        "label": "肺根的结构",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "肺根"
+    ],
+    "type": "atlas",
+    "system": "呼吸系统",
+    "section": "肺",
+    "subsection": "肺",
+    "images": [
+      "resp-atlas-019.jpg"
+    ]
+  },
+  {
+    "id": "resp-atlas-020",
+    "image": "图3-20 支气管树整体观",
+    "page": 13,
+    "title": "支气管树整体观",
+    "structures": [
+      {
+        "label": "支气管树整体观",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "支气管树"
+    ],
+    "type": "atlas",
+    "system": "呼吸系统",
+    "section": "肺",
+    "subsection": "肺",
+    "images": [
+      "resp-atlas-020.jpg"
+    ]
+  },
+  {
+    "id": "resp-atlas-021",
+    "image": "图3-21 肺段支气管与支气管肺段",
+    "page": 14,
+    "title": "肺段支气管与支气管肺段",
+    "structures": [
+      {
+        "label": "肺段支气管与支气管肺段",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "支气管肺段"
+    ],
+    "type": "atlas",
+    "system": "呼吸系统",
+    "section": "肺",
+    "subsection": "肺",
+    "images": [
+      "resp-atlas-021.jpg"
+    ]
+  },
+  {
+    "id": "resp-atlas-022",
+    "image": "图3-22 胸膜顶的位置与毗邻",
+    "page": 16,
+    "title": "胸膜顶的位置与毗邻",
+    "structures": [
+      {
+        "label": "胸膜顶的位置与毗邻",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "胸膜顶"
+    ],
+    "type": "atlas",
+    "system": "呼吸系统",
+    "section": "胸膜",
+    "subsection": "胸膜",
+    "images": [
+      "resp-atlas-022.jpg"
+    ]
+  },
+  {
+    "id": "resp-atlas-023",
+    "image": "图3-23 胸膜与肺的体表投影",
+    "page": 17,
+    "title": "胸膜与肺的体表投影",
+    "structures": [
+      {
+        "label": "胸膜与肺的体表投影",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "胸膜",
+      "投影"
+    ],
+    "type": "atlas",
+    "system": "呼吸系统",
+    "section": "胸膜",
+    "subsection": "胸膜",
+    "images": [
+      "resp-atlas-023.jpg"
+    ]
+  },
+  {
+    "id": "resp-atlas-024",
+    "image": "图3-24 纵隔左侧面观",
+    "page": 18,
+    "title": "纵隔左侧面观",
+    "structures": [
+      {
+        "label": "纵隔左侧面观",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "纵隔",
+      "左侧面"
+    ],
+    "type": "atlas",
+    "system": "呼吸系统",
+    "section": "纵隔",
+    "subsection": "纵隔",
+    "images": [
+      "resp-atlas-024.jpg"
+    ]
+  },
+  {
+    "id": "resp-atlas-025",
+    "image": "图3-25 纵隔右侧面观",
+    "page": 18,
+    "title": "纵隔右侧面观",
+    "structures": [
+      {
+        "label": "纵隔右侧面观",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "纵隔",
+      "右侧面"
+    ],
+    "type": "atlas",
+    "system": "呼吸系统",
+    "section": "纵隔",
+    "subsection": "纵隔",
+    "images": [
+      "resp-atlas-025.jpg"
+    ]
+  },
+  {
+    "id": "resp-atlas-026",
+    "image": "图3-26 上纵隔各结构排列关系（水平切面观）",
+    "page": 19,
+    "title": "上纵隔各结构排列关系（水平切面观）",
+    "structures": [
+      {
+        "label": "上纵隔各结构排列关系（水平切面观）",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "上纵隔"
+    ],
+    "type": "atlas",
+    "system": "呼吸系统",
+    "section": "纵隔",
+    "subsection": "纵隔",
+    "images": [
+      "resp-atlas-026.jpg"
+    ]
+  },
+  {
+    "id": "resp-atlas-027",
+    "image": "图3-27 纵隔分部及某些病变在纵隔的好发部位",
+    "page": 19,
+    "title": "纵隔分部及某些病变在纵隔的好发部位",
+    "structures": [
+      {
+        "label": "纵隔分部及某些病变在纵隔的好发部位",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "纵隔",
+      "分部"
+    ],
+    "type": "atlas",
+    "system": "呼吸系统",
+    "section": "纵隔",
+    "subsection": "纵隔",
+    "images": [
+      "resp-atlas-027.jpg"
+    ]
+  }
+]

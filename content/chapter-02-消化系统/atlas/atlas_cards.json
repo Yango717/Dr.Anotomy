@@ -1,0 +1,747 @@
+[
+  {
+    "id": "dig-atlas-001",
+    "image": "图2-1 消化系统模式图",
+    "page": 1,
+    "title": "消化系统模式图",
+    "structures": [
+      {
+        "label": "消化系统模式图",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "消化系统",
+      "组成"
+    ],
+    "type": "atlas",
+    "system": "消化系统",
+    "section": "消化系统总论",
+    "subsection": "消化系统总论",
+    "images": [
+      "dig-atlas-001.jpg"
+    ]
+  },
+  {
+    "id": "dig-atlas-002",
+    "image": "图2-2 口腔及咽峡",
+    "page": 2,
+    "title": "口腔及咽峡",
+    "structures": [
+      {
+        "label": "口腔及咽峡",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "口腔",
+      "咽峡"
+    ],
+    "type": "atlas",
+    "system": "消化系统",
+    "section": "口腔",
+    "subsection": "口腔",
+    "images": [
+      "dig-atlas-002.jpg"
+    ]
+  },
+  {
+    "id": "dig-atlas-003",
+    "image": "图2-3 腭肌模式图",
+    "page": 3,
+    "title": "腭肌模式图",
+    "structures": [
+      {
+        "label": "腭肌模式图",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "腭"
+    ],
+    "type": "atlas",
+    "system": "消化系统",
+    "section": "口腔",
+    "subsection": "口腔",
+    "images": [
+      "dig-atlas-003.jpg"
+    ]
+  },
+  {
+    "id": "dig-atlas-004",
+    "image": "图2-4 乳牙的名称及符号",
+    "page": 4,
+    "title": "乳牙的名称及符号",
+    "structures": [
+      {
+        "label": "乳牙的名称及符号",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "乳牙"
+    ],
+    "type": "atlas",
+    "system": "消化系统",
+    "section": "口腔",
+    "subsection": "口腔",
+    "images": [
+      "dig-atlas-004.jpg"
+    ]
+  },
+  {
+    "id": "dig-atlas-005",
+    "image": "图2-5 恒牙的名称及符号",
+    "page": 4,
+    "title": "恒牙的名称及符号",
+    "structures": [
+      {
+        "label": "恒牙的名称及符号",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "恒牙"
+    ],
+    "type": "atlas",
+    "system": "消化系统",
+    "section": "口腔",
+    "subsection": "口腔",
+    "images": [
+      "dig-atlas-005.jpg"
+    ]
+  },
+  {
+    "id": "dig-atlas-006",
+    "image": "图2-6 下颌切牙（矢状切面）",
+    "page": 5,
+    "title": "下颌切牙（矢状切面）",
+    "structures": [
+      {
+        "label": "下颌切牙（矢状切面）",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "牙",
+      "矢状切面"
+    ],
+    "type": "atlas",
+    "system": "消化系统",
+    "section": "口腔",
+    "subsection": "口腔",
+    "images": [
+      "dig-atlas-006.jpg"
+    ]
+  },
+  {
+    "id": "dig-atlas-007",
+    "image": "图2-7 舌（背面）",
+    "page": 6,
+    "title": "舌（背面）",
+    "structures": [
+      {
+        "label": "舌（背面）",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "舌"
+    ],
+    "type": "atlas",
+    "system": "消化系统",
+    "section": "口腔",
+    "subsection": "口腔",
+    "images": [
+      "dig-atlas-007.jpg"
+    ]
+  },
+  {
+    "id": "dig-atlas-008",
+    "image": "图2-8 舌下面（右侧黏膜剥离，显示舌下腺等结构）",
+    "page": 6,
+    "title": "舌下面（右侧黏膜剥离，显示舌下腺等结构）",
+    "structures": [
+      {
+        "label": "舌下面（右侧黏膜剥离，显示舌下腺等结构）",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "舌下腺"
+    ],
+    "type": "atlas",
+    "system": "消化系统",
+    "section": "口腔",
+    "subsection": "口腔",
+    "images": [
+      "dig-atlas-008.jpg"
+    ]
+  },
+  {
+    "id": "dig-atlas-009",
+    "image": "图2-9 舌（矢状切面）",
+    "page": 7,
+    "title": "舌（矢状切面）",
+    "structures": [
+      {
+        "label": "舌（矢状切面）",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "舌"
+    ],
+    "type": "atlas",
+    "system": "消化系统",
+    "section": "口腔",
+    "subsection": "口腔",
+    "images": [
+      "dig-atlas-009.jpg"
+    ]
+  },
+  {
+    "id": "dig-atlas-010",
+    "image": "图2-10 舌外肌",
+    "page": 7,
+    "title": "舌外肌",
+    "structures": [
+      {
+        "label": "舌外肌",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "舌外肌"
+    ],
+    "type": "atlas",
+    "system": "消化系统",
+    "section": "口腔",
+    "subsection": "口腔",
+    "images": [
+      "dig-atlas-010.jpg"
+    ]
+  },
+  {
+    "id": "dig-atlas-011",
+    "image": "图2-11 大唾液腺",
+    "page": 8,
+    "title": "大唾液腺",
+    "structures": [
+      {
+        "label": "大唾液腺",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "大唾液腺"
+    ],
+    "type": "atlas",
+    "system": "消化系统",
+    "section": "口腔",
+    "subsection": "口腔",
+    "images": [
+      "dig-atlas-011.jpg"
+    ]
+  },
+  {
+    "id": "dig-atlas-012",
+    "image": "图2-12 头颈部正中矢状切面",
+    "page": 9,
+    "title": "头颈部正中矢状切面",
+    "structures": [
+      {
+        "label": "头颈部正中矢状切面",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "口腔",
+      "咽"
+    ],
+    "type": "atlas",
+    "system": "消化系统",
+    "section": "口腔",
+    "subsection": "口腔",
+    "images": [
+      "dig-atlas-012.jpg"
+    ]
+  },
+  {
+    "id": "dig-atlas-013",
+    "image": "图2-13 咽腔（切开咽后壁）",
+    "page": 10,
+    "title": "咽腔（切开咽后壁）",
+    "structures": [
+      {
+        "label": "咽腔（切开咽后壁）",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "咽腔"
+    ],
+    "type": "atlas",
+    "system": "消化系统",
+    "section": "咽",
+    "subsection": "咽",
+    "images": [
+      "dig-atlas-013.jpg"
+    ]
+  },
+  {
+    "id": "dig-atlas-014",
+    "image": "图2-14 咽肌（后面）",
+    "page": 10,
+    "title": "咽肌（后面）",
+    "structures": [
+      {
+        "label": "咽肌（后面）",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "咽肌"
+    ],
+    "type": "atlas",
+    "system": "消化系统",
+    "section": "咽",
+    "subsection": "咽",
+    "images": [
+      "dig-atlas-014.jpg"
+    ]
+  },
+  {
+    "id": "dig-atlas-015",
+    "image": "图2-15 食管位置及三个狭窄",
+    "page": 11,
+    "title": "食管位置及三个狭窄",
+    "structures": [
+      {
+        "label": "食管位置及三个狭窄",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "食管",
+      "狭窄"
+    ],
+    "type": "atlas",
+    "system": "消化系统",
+    "section": "食管",
+    "subsection": "食管",
+    "images": [
+      "dig-atlas-015.jpg"
+    ]
+  },
+  {
+    "id": "dig-atlas-016",
+    "image": "图2-16 胃的形态和分部",
+    "page": 12,
+    "title": "胃的形态和分部",
+    "structures": [
+      {
+        "label": "胃的形态和分部",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "胃",
+      "分部"
+    ],
+    "type": "atlas",
+    "system": "消化系统",
+    "section": "胃",
+    "subsection": "胃",
+    "images": [
+      "dig-atlas-016.jpg"
+    ]
+  },
+  {
+    "id": "dig-atlas-017",
+    "image": "图2-17 胃的X 线像",
+    "page": 12,
+    "title": "胃的X 线像",
+    "structures": [
+      {
+        "label": "胃的X 线像",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "胃",
+      "X线"
+    ],
+    "type": "atlas",
+    "system": "消化系统",
+    "section": "胃",
+    "subsection": "胃",
+    "images": [
+      "dig-atlas-017.jpg"
+    ]
+  },
+  {
+    "id": "dig-atlas-018",
+    "image": "图2-18 胃的黏膜",
+    "page": 12,
+    "title": "胃的黏膜",
+    "structures": [
+      {
+        "label": "胃的黏膜",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "胃",
+      "黏膜"
+    ],
+    "type": "atlas",
+    "system": "消化系统",
+    "section": "胃",
+    "subsection": "胃",
+    "images": [
+      "dig-atlas-018.jpg"
+    ]
+  },
+  {
+    "id": "dig-atlas-019",
+    "image": "图2-19 胃壁的肌层",
+    "page": 13,
+    "title": "胃壁的肌层",
+    "structures": [
+      {
+        "label": "胃壁的肌层",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "胃壁",
+      "肌层"
+    ],
+    "type": "atlas",
+    "system": "消化系统",
+    "section": "胃",
+    "subsection": "胃",
+    "images": [
+      "dig-atlas-019.jpg"
+    ]
+  },
+  {
+    "id": "dig-atlas-020",
+    "image": "图2-20 胆道、十二指肠和胰（前面）",
+    "page": 14,
+    "title": "胆道、十二指肠和胰（前面）",
+    "structures": [
+      {
+        "label": "胆道、十二指肠和胰（前面）",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "十二指肠",
+      "胰"
+    ],
+    "type": "atlas",
+    "system": "消化系统",
+    "section": "十二指肠",
+    "subsection": "十二指肠",
+    "images": [
+      "dig-atlas-020.jpg"
+    ]
+  },
+  {
+    "id": "dig-atlas-021",
+    "image": "图2-32 胆道、十二指肠和胰",
+    "page": 24,
+    "title": "胆道、十二指肠和胰",
+    "structures": [
+      {
+        "label": "胆道、十二指肠和胰",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "胆道",
+      "十二指肠"
+    ],
+    "type": "atlas",
+    "system": "消化系统",
+    "section": "十二指肠",
+    "subsection": "十二指肠",
+    "images": [
+      "dig-atlas-021.jpg"
+    ]
+  },
+  {
+    "id": "dig-atlas-022",
+    "image": "图2-21 空肠与回肠",
+    "page": 15,
+    "title": "空肠与回肠",
+    "structures": [
+      {
+        "label": "空肠与回肠",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "空肠",
+      "回肠"
+    ],
+    "type": "atlas",
+    "system": "消化系统",
+    "section": "空肠与回肠",
+    "subsection": "空肠与回肠",
+    "images": [
+      "dig-atlas-022.jpg"
+    ]
+  },
+  {
+    "id": "dig-atlas-023",
+    "image": "图2-24 小肠和大肠",
+    "page": 17,
+    "title": "小肠和大肠",
+    "structures": [
+      {
+        "label": "小肠和大肠",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "小肠",
+      "大肠"
+    ],
+    "type": "atlas",
+    "system": "消化系统",
+    "section": "空肠与回肠",
+    "subsection": "空肠与回肠",
+    "images": [
+      "dig-atlas-023.jpg"
+    ]
+  },
+  {
+    "id": "dig-atlas-024",
+    "image": "图2-23 盲肠和阑尾",
+    "page": 16,
+    "title": "盲肠和阑尾",
+    "structures": [
+      {
+        "label": "盲肠和阑尾",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "盲肠",
+      "阑尾"
+    ],
+    "type": "atlas",
+    "system": "消化系统",
+    "section": "盲肠与阑尾",
+    "subsection": "盲肠与阑尾",
+    "images": [
+      "dig-atlas-024.jpg"
+    ]
+  },
+  {
+    "id": "dig-atlas-025",
+    "image": "图2-22 结肠的特征性结构（横结肠）",
+    "page": 16,
+    "title": "结肠的特征性结构（横结肠）",
+    "structures": [
+      {
+        "label": "结肠的特征性结构（横结肠）",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "结肠"
+    ],
+    "type": "atlas",
+    "system": "消化系统",
+    "section": "结肠",
+    "subsection": "结肠",
+    "images": [
+      "dig-atlas-025.jpg"
+    ]
+  },
+  {
+    "id": "dig-atlas-026",
+    "image": "图2-25 直肠与肛管",
+    "page": 18,
+    "title": "直肠与肛管",
+    "structures": [
+      {
+        "label": "直肠与肛管",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "直肠",
+      "肛管"
+    ],
+    "type": "atlas",
+    "system": "消化系统",
+    "section": "直肠与肛管",
+    "subsection": "直肠与肛管",
+    "images": [
+      "dig-atlas-026.jpg"
+    ]
+  },
+  {
+    "id": "dig-atlas-027",
+    "image": "图2-26 直肠和肛管腔面的形态",
+    "page": 18,
+    "title": "直肠和肛管腔面的形态",
+    "structures": [
+      {
+        "label": "直肠和肛管腔面的形态",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "直肠",
+      "肛管"
+    ],
+    "type": "atlas",
+    "system": "消化系统",
+    "section": "直肠与肛管",
+    "subsection": "直肠与肛管",
+    "images": [
+      "dig-atlas-027.jpg"
+    ]
+  },
+  {
+    "id": "dig-atlas-028",
+    "image": "图2-27 肝（膈面）",
+    "page": 20,
+    "title": "肝（膈面）",
+    "structures": [
+      {
+        "label": "肝（膈面）",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "肝"
+    ],
+    "type": "atlas",
+    "system": "消化系统",
+    "section": "肝",
+    "subsection": "肝",
+    "images": [
+      "dig-atlas-028.jpg"
+    ]
+  },
+  {
+    "id": "dig-atlas-029",
+    "image": "图2-28 肝（脏面）",
+    "page": 20,
+    "title": "肝（脏面）",
+    "structures": [
+      {
+        "label": "肝（脏面）",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "肝",
+      "脏面"
+    ],
+    "type": "atlas",
+    "system": "消化系统",
+    "section": "肝",
+    "subsection": "肝",
+    "images": [
+      "dig-atlas-029.jpg"
+    ]
+  },
+  {
+    "id": "dig-atlas-030",
+    "image": "图2-29 肝内管道与肝裂",
+    "page": 21,
+    "title": "肝内管道与肝裂",
+    "structures": [
+      {
+        "label": "肝内管道与肝裂",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "肝内管道",
+      "肝裂"
+    ],
+    "type": "atlas",
+    "system": "消化系统",
+    "section": "肝",
+    "subsection": "肝",
+    "images": [
+      "dig-atlas-030.jpg"
+    ]
+  },
+  {
+    "id": "dig-atlas-031",
+    "image": "图2-30 肝裂与肝段",
+    "page": 22,
+    "title": "肝裂与肝段",
+    "structures": [
+      {
+        "label": "肝裂与肝段",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "肝段"
+    ],
+    "type": "atlas",
+    "system": "消化系统",
+    "section": "肝",
+    "subsection": "肝",
+    "images": [
+      "dig-atlas-031.jpg"
+    ]
+  },
+  {
+    "id": "dig-atlas-032",
+    "image": "图2-31 胆囊与输胆管道",
+    "page": 23,
+    "title": "胆囊与输胆管道",
+    "structures": [
+      {
+        "label": "胆囊与输胆管道",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "胆囊",
+      "输胆管道"
+    ],
+    "type": "atlas",
+    "system": "消化系统",
+    "section": "胆囊与输胆管道",
+    "subsection": "胆囊与输胆管道",
+    "images": [
+      "dig-atlas-032.jpg"
+    ]
+  },
+  {
+    "id": "dig-atlas-033",
+    "image": "图2-33 胰的分部和毗邻",
+    "page": 25,
+    "title": "胰的分部和毗邻",
+    "structures": [
+      {
+        "label": "胰的分部和毗邻",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "胰"
+    ],
+    "type": "atlas",
+    "system": "消化系统",
+    "section": "胰",
+    "subsection": "胰",
+    "images": [
+      "dig-atlas-033.jpg"
+    ]
+  }
+]

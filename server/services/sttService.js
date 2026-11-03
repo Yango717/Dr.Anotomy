@@ -27,9 +27,16 @@ const MSG_FULL_SERVER_RESPONSE = 0x09
 const MSG_SERVER_ACK = 0x0b
 const MSG_SERVER_ERROR = 0x0f
 
-// 消息标志
-const FLAG_NO_SEQUENCE = 0x00
-const FLAG_NEG_SEQUENCE = 0x02 // 表示最后一包
+// 消息标志（注意：flags=1/2/3 时，header 与 payload_size 之间存在 4 字节 sequence 字段）
+const FLAG_NO_SEQUENCE = 0x00   // 无序列号字段
+const FLAG_POS_SEQUENCE = 0x01  // 正序列号（含 sequence 字段）
+const FLAG_LAST_PACKET = 0x02   // 最后一包（含 sequence 字段）
+const FLAG_NEG_SEQUENCE = 0x03  // 负序列号=流结束（含 sequence 字段）
+
+// flags 含 sequence 字段的判断
+function hasSeqField(msgFlags) {
+  return (msgFlags & 0x03) !== FLAG_NO_SEQUENCE
+}
 
 // 序列化
 const SERIAL_NONE = 0x00
@@ -87,7 +94,7 @@ function buildFullClientRequest(payload) {
 function buildAudioFrame(audioData, isLast = false) {
   const header = encodeHeader(
     MSG_AUDIO_ONLY_REQUEST,
-    isLast ? FLAG_NEG_SEQUENCE : FLAG_NO_SEQUENCE,
+    isLast ? FLAG_LAST_PACKET : FLAG_NO_SEQUENCE,
     SERIAL_NONE,
     COMPRESS_NONE,
   )
@@ -112,17 +119,21 @@ function parseServerResponse(buf) {
 
   const headerBytes = header.headerSize * 4
 
+  // 关键：flags=1/2/3 时，header 与 payload_size 之间有一个 4 字节的 sequence 字段。
+  // 若不跳过，payload_size 会读错，真实识别文本被当成垃圾丢弃。
+  const seqBytes = hasSeqField(header.msgFlags) ? 4 : 0
+
   // ACK 或无 payload
-  if (buf.length < headerBytes + 4) {
+  if (buf.length < headerBytes + seqBytes + 4) {
     return { header }
   }
 
-  const payloadSize = buf.readUInt32BE(headerBytes)
+  const payloadSize = buf.readUInt32BE(headerBytes + seqBytes)
   if (payloadSize === 0) {
     return { header }
   }
 
-  const payloadStart = headerBytes + 4
+  const payloadStart = headerBytes + seqBytes + 4
   const payloadEnd = payloadStart + payloadSize
 
   if (buf.length < payloadEnd) {
@@ -142,6 +153,32 @@ function parseServerResponse(buf) {
   }
 
   return { header }
+}
+
+/**
+ * 从 ASR 响应中健壮地提取识别文本。
+ * 兼容不同返回路径：result.text / result.body.result.text / utterances 数组。
+ */
+function extractText(response) {
+  if (!response || typeof response !== 'object') return ''
+  const r = response.result
+  if (!r) return ''
+
+  const fromUtterances = (obj) => {
+    if (obj && Array.isArray(obj.utterances)) {
+      return obj.utterances.map(u => u && u.text ? u.text : '').join('')
+    }
+    return ''
+  }
+
+  const candidates = [
+    r.text,
+    r.body?.result?.text,
+    fromUtterances(r),
+    fromUtterances(r.body?.result),
+    r.body?.result?.utterances?.map(u => u.text || '').join(''),
+  ]
+  return candidates.find(c => typeof c === 'string' && c.trim().length > 0) || ''
 }
 
 /**
@@ -265,8 +302,9 @@ export async function recognize(pcmAudio, options = {}) {
         }
 
         // 提取文本
-        if (response.result?.text) {
-          fullText = response.result.text
+        const t = extractText(response)
+        if (t) {
+          fullText = t
         }
 
         // 提取时长
@@ -274,9 +312,9 @@ export async function recognize(pcmAudio, options = {}) {
           audioDuration = response.audio_info.duration
         }
 
-        // 最后一包 → 完成
-        const isLast = header.msgFlags === FLAG_NEG_SEQUENCE ||
-          header.msgFlags === 0x03
+        // 最后一包 → 完成（LastPacket=0x02 或 NegativeSequence=0x03）
+        const isLast = header.msgFlags === FLAG_LAST_PACKET ||
+          header.msgFlags === FLAG_NEG_SEQUENCE
 
         if (isLast) {
           ws.close()
@@ -375,8 +413,8 @@ export function createStreamingSession(options = {}) {
         return
       }
 
-      const text = response.result?.text || ''
-      const isLast = header.msgFlags === FLAG_NEG_SEQUENCE || header.msgFlags === 0x03
+      const text = extractText(response)
+      const isLast = header.msgFlags === FLAG_LAST_PACKET || header.msgFlags === FLAG_NEG_SEQUENCE
 
       if (isLast) {
         options.onFinal?.(text, response.audio_info?.duration)

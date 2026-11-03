@@ -1,7 +1,20 @@
 import { Router } from 'express'
 import { chatWithAI, generateSuggestion, generateGreeting, analyzeErrors, diagnoseLearning, generateQuiz } from '../services/aiService.js'
 
-const UNIT_NAMES = { bone: '骨学', muscle: '肌学' }
+const UNIT_NAMES = {
+  bone: '骨学', muscle: '肌学',
+  digestive: '消化系统', respiratory: '呼吸系统',
+  circulatory: '循环系统', urogenital: '泌尿生殖系统',
+  nervous: '神经系统', sensory: '感觉器',
+  'digestive-overview': '消化系统总论', 'digestive-esophagus-stomach': '食管与胃',
+  'digestive-small-intestine': '小肠', 'digestive-large-intestine': '大肠', 'digestive-liver-pancreas': '肝与胰',
+  'respiratory-overview': '呼吸系统总论', 'respiratory-larynx': '喉', 'respiratory-trachea-lung': '气管与肺', 'respiratory-pleura': '胸膜与纵隔',
+  'circ-overview-heart': '心血管总论与心', 'circ-conduction-vessels': '心传导与心的血管', 'circ-arteries': '动脉', 'circ-veins': '静脉', 'circ-lymphatic': '淋巴系统',
+  'urogen-urinary-kidney': '泌尿系统总论与肾', 'urogen-ureter-bladder': '输尿管与膀胱', 'urogen-male-repro': '男性生殖系统', 'urogen-female-repro': '女性生殖系统',
+  'nerv-general-spinal': '神经系统总论与脊髓', 'nerv-brain': '脑', 'nerv-peripheral': '周围神经', 'nerv-autonomic': '内脏神经', 'nerv-pathways': '传导路',
+  'sensory-eye': '视器', 'sensory-ear': '前庭蜗器',
+  'endocrine-glands': '内分泌腺', 'endocrine-pituitary': '垂体与其他内分泌腺'
+}
 
 const router = Router()
 
@@ -61,7 +74,7 @@ router.get('/suggestion/:unitId', async (req, res) => {
     const totalAttempts = attemptRows.length
     const wrongCount = attemptRows.filter(r => !r.correct).length
 
-    const chapterName = unitId === 'bone' ? '骨学与关节学' : '肌学'
+    const chapterName = unitId === 'bone' ? '骨学与关节学' : (UNIT_NAMES[unitId] || '解剖学')
     const accuracy = totalAttempts > 0 ? Math.round(((totalAttempts - wrongCount) / totalAttempts) * 100) : null
 
     let contextHint = ''
@@ -118,7 +131,7 @@ router.post('/daily-plan', async (req, res) => {
     const daysLeft = Math.ceil(remaining / 4)
     const todayCount = Math.min(4, remaining)
 
-    const prompt = `你是解剖学AI导师"妍学姐"。学生正在学习运动系统（骨学+肌学），共${totalUnits}个子单元，已完成${completedUnits}个，剩余${remaining}个。
+    const prompt = `你是解剖学AI导师"妍学姐"。学生正在学习人体解剖学课程，共${totalUnits}个子单元，已完成${completedUnits}个，剩余${remaining}个。
 按每天约${todayCount}个子单元的节奏，大约还需${daysLeft}天完成全部学习。
 
 请用以下格式制定今日学习计划（不超过150字）：
@@ -185,7 +198,7 @@ router.post('/step-guide', async (req, res) => {
       return res.status(400).json({ message: '缺少参数' })
     }
 
-    const chapterName = unitId === 'bone' ? '骨学' : unitId === 'muscle' ? '肌学' : '运动系统'
+    const chapterName = unitId === 'bone' ? '骨学' : unitId === 'muscle' ? '肌学' : (UNIT_NAMES[unitId] || '解剖学')
     const stepGuideMap = {
       flashcard: `学生正在学习「${chapterName}·${subTitle}」的知识闪卡步骤。请用1-2句话引导：告诉学生看闪卡时重点记什么，怎么高效记忆（不超过60字）。`,
       atlas: `学生正在看「${subTitle}」的解剖图谱。请用1句话引导：告诉学生看图时注意哪些结构标注（不超过50字）。`,

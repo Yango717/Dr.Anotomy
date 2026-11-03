@@ -1,0 +1,265 @@
+{
+  "_comment": "神经系统完整章节——基于周围神经/内脏/脊髓/脑/传导路五章教材。",
+  "units": [
+    {
+      "unitId": "nerv-general-spinal",
+      "title": "神经系统总论与脊髓",
+      "subtitle": "概述、神经元、反射与脊髓",
+      "icon": "📋",
+      "sections": [
+        "神经系统总论",
+        "脊髓"
+      ],
+      "subsections": [
+        {
+          "id": "sub-nerv-01",
+          "title": "神经系统的区分与常用术语",
+          "subsection": "神经系统总论",
+          "atlas": [
+            "nerv-atlas-001",
+            "nerv-atlas-002"
+          ]
+        },
+        {
+          "id": "sub-nerv-02",
+          "title": "神经元与突触的结构",
+          "subsection": "神经系统总论",
+          "atlas": [
+            "nerv-atlas-003",
+            "nerv-atlas-004",
+            "nerv-atlas-005",
+            "nerv-atlas-006",
+            "nerv-atlas-007",
+            "nerv-atlas-008",
+            "nerv-atlas-009",
+            "nerv-atlas-010"
+          ]
+        },
+        {
+          "id": "sub-nerv-03",
+          "title": "脊髓的位置与外形",
+          "subsection": "脊髓",
+          "atlas": [
+            "nerv-atlas-011",
+            "nerv-atlas-012"
+          ]
+        },
+        {
+          "id": "sub-nerv-04",
+          "title": "脊髓的内部结构",
+          "subsection": "脊髓",
+          "atlas": [
+            "nerv-atlas-013",
+            "nerv-atlas-014",
+            "nerv-atlas-015"
+          ]
+        }
+      ]
+    },
+    {
+      "unitId": "nerv-brain",
+      "title": "脑",
+      "subtitle": "脑干、小脑、间脑与端脑",
+      "icon": "🧠",
+      "sections": [
+        "脑干",
+        "小脑与间脑",
+        "端脑"
+      ],
+      "subsections": [
+        {
+          "id": "sub-nerv-05",
+          "title": "脑干的组成与外形",
+          "subsection": "脑干",
+          "atlas": [
+            "nerv-atlas-016",
+            "nerv-atlas-017",
+            "nerv-atlas-018",
+            "nerv-atlas-019",
+            "nerv-atlas-020",
+            "nerv-atlas-021",
+            "nerv-atlas-022",
+            "nerv-atlas-023",
+            "nerv-atlas-024"
+          ]
+        },
+        {
+          "id": "sub-nerv-06",
+          "title": "小脑的位置与功能",
+          "subsection": "小脑与间脑",
+          "atlas": [
+            "nerv-atlas-025",
+            "nerv-atlas-026",
+            "nerv-atlas-027",
+            "nerv-atlas-028"
+          ]
+        },
+        {
+          "id": "sub-nerv-07",
+          "title": "间脑的分部与功能",
+          "subsection": "小脑与间脑",
+          "atlas": [
+            "nerv-atlas-029",
+            "nerv-atlas-030",
+            "nerv-atlas-031",
+            "nerv-atlas-032"
+          ]
+        },
+        {
+          "id": "sub-nerv-08",
+          "title": "端脑的外形与分叶",
+          "subsection": "端脑",
+          "atlas": [
+            "nerv-atlas-033",
+            "nerv-atlas-034",
+            "nerv-atlas-035",
+            "nerv-atlas-036",
+            "nerv-atlas-037",
+            "nerv-atlas-038",
+            "nerv-atlas-039",
+            "nerv-atlas-040"
+          ]
+        },
+        {
+          "id": "sub-nerv-09",
+          "title": "大脑皮质功能区",
+          "subsection": "端脑",
+          "atlas": [
+            "nerv-atlas-041",
+            "nerv-atlas-042",
+            "nerv-atlas-043",
+            "nerv-atlas-044",
+            "nerv-atlas-045",
+            "nerv-atlas-046"
+          ]
+        }
+      ]
+    },
+    {
+      "unitId": "nerv-peripheral",
+      "title": "周围神经",
+      "subtitle": "脊神经与脑神经",
+      "icon": "🔌",
+      "sections": [
+        "脊神经",
+        "脑神经"
+      ],
+      "subsections": [
+        {
+          "id": "sub-nerv-10",
+          "title": "脊神经的组成与分支",
+          "subsection": "脊神经",
+          "atlas": [
+            "nerv-atlas-047",
+            "nerv-atlas-057"
+          ]
+        },
+        {
+          "id": "sub-nerv-11",
+          "title": "颈丛与臂丛",
+          "subsection": "脊神经",
+          "atlas": [
+            "nerv-atlas-048",
+            "nerv-atlas-049",
+            "nerv-atlas-050",
+            "nerv-atlas-051",
+            "nerv-atlas-052"
+          ]
+        },
+        {
+          "id": "sub-nerv-12",
+          "title": "胸神经与腰骶丛",
+          "subsection": "脊神经",
+          "atlas": [
+            "nerv-atlas-053",
+            "nerv-atlas-054",
+            "nerv-atlas-055",
+            "nerv-atlas-056"
+          ]
+        },
+        {
+          "id": "sub-nerv-13",
+          "title": "十二对脑神经概览",
+          "subsection": "脑神经",
+          "atlas": [
+            "nerv-atlas-058",
+            "nerv-atlas-059",
+            "nerv-atlas-060",
+            "nerv-atlas-061"
+          ]
+        }
+      ]
+    },
+    {
+      "unitId": "nerv-autonomic",
+      "title": "内脏神经",
+      "subtitle": "交感与副交感",
+      "icon": "🔄",
+      "sections": [
+        "内脏神经"
+      ],
+      "subsections": [
+        {
+          "id": "sub-nerv-14",
+          "title": "交感神经的结构与分布",
+          "subsection": "内脏神经",
+          "atlas": [
+            "nerv-atlas-062",
+            "nerv-atlas-063",
+            "nerv-atlas-064"
+          ]
+        },
+        {
+          "id": "sub-nerv-15",
+          "title": "副交感神经的结构与分布",
+          "subsection": "内脏神经",
+          "atlas": [
+            "nerv-atlas-065",
+            "nerv-atlas-066"
+          ]
+        }
+      ]
+    },
+    {
+      "unitId": "nerv-pathways",
+      "title": "传导路",
+      "subtitle": "感觉与运动的神经通路",
+      "icon": "🛤️",
+      "sections": [
+        "感觉传导路",
+        "运动传导路"
+      ],
+      "subsections": [
+        {
+          "id": "sub-nerv-16",
+          "title": "躯干四肢意识性本体感觉传导路",
+          "subsection": "感觉传导路",
+          "atlas": [
+            "nerv-atlas-067",
+            "nerv-atlas-068"
+          ]
+        },
+        {
+          "id": "sub-nerv-17",
+          "title": "痛温觉与粗触觉传导路",
+          "subsection": "感觉传导路",
+          "atlas": [
+            "nerv-atlas-069",
+            "nerv-atlas-070",
+            "nerv-atlas-071"
+          ]
+        },
+        {
+          "id": "sub-nerv-18",
+          "title": "锥体系与锥体外系",
+          "subsection": "运动传导路",
+          "atlas": [
+            "nerv-atlas-072",
+            "nerv-atlas-073",
+            "nerv-atlas-074"
+          ]
+        }
+      ]
+    }
+  ]
+}

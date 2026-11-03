@@ -33,13 +33,16 @@ export async function synthesize(text, options = {}) {
     throw new Error('火山引擎 TTS 未配置，请设置 VOLCANO_TTS_TOKEN')
   }
 
-  // TTS 2.0 音色列表
-  const voiceType = options.speaker || 'ICL_zh_female_tianmei_v1_tob'
+  // 默认音色：小何（台湾甜美女生，可传 speaker 覆盖）
+  const voiceType = options.speaker || 'zh_female_xiaohe_uranus_bigtts'
   const speed = options.speed ?? 1.0
   const volume = options.volume ?? 1.0
   const encoding = options.encoding || 'mp3'
 
-  // cluster 选择：ICL_ 开头用 volcano_tts，S_ 开头用 volcano_icl
+  // cluster 选择：
+  //  - S_ 开头    → 大模型音色 → volcano_icl
+  //  - 其他（TTS2.0 ICL_ 音色 + 旧版 bigtts 音色如 zh_female_vv_uranus_bigtts）→ volcano_tts
+  //    （实测 volcano_tts 对 zh_female_vv_uranus_bigtts 可用，volcano_mega 不可用）
   const cluster = options.cluster || (
     voiceType.startsWith('S_') ? 'volcano_icl' : 'volcano_tts'
   )

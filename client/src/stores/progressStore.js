@@ -153,43 +153,7 @@ const useProgressStore = create((set, get) => ({
       subsections: MUSCLE_SUBSECTIONS,
     },
 
-    // —— 以下为占位系统（撑场面用，后续填数据时替换真实 subsections）——
-    digestive: {
-      id: 'digestive',
-      title: '消化系统',
-      subtitle: '消化管与消化腺',
-      subsections: makePlaceholderSubs('sub-dig', 6),
-    },
-    respiratory: {
-      id: 'respiratory',
-      title: '呼吸系统',
-      subtitle: '鼻、咽、喉、气管、支气管、肺',
-      subsections: makePlaceholderSubs('sub-res', 5),
-    },
-    circulatory: {
-      id: 'circulatory',
-      title: '循环系统',
-      subtitle: '心与血管',
-      subsections: makePlaceholderSubs('sub-cir', 5),
-    },
-    nervous: {
-      id: 'nervous',
-      title: '神经系统',
-      subtitle: '中枢与周围神经',
-      subsections: makePlaceholderSubs('sub-nrv', 7),
-    },
-    urogenital: {
-      id: 'urogenital',
-      title: '泌尿生殖系统',
-      subtitle: '肾、输尿管、膀胱、尿道与生殖器官',
-      subsections: makePlaceholderSubs('sub-uro', 5),
-    },
-    sensory: {
-      id: 'sensory',
-      title: '感觉器',
-      subtitle: '眼、耳与皮肤',
-      subsections: makePlaceholderSubs('sub-sen', 4),
-    },
+    // —— 以下系统通过 /api/content/units 动态加载（loadUnits），无需在此硬编码 ——
   },
 
   // 子单元级别进度 { [subId]: { step, flashcardDone, quizScore, errors } }
@@ -200,6 +164,9 @@ const useProgressStore = create((set, get) => ({
 
   // 整体进度
   overallProgress: 0,
+
+  // 新系统单元是否已从服务端加载完成（防止问候语/计划用错的单元总数）
+  unitsLoaded: false,
 
   // AI 建议
   aiSuggestion: '欢迎开始学习运动系统！点击骨学下的第一个小单元开始吧。',
@@ -351,12 +318,19 @@ const useProgressStore = create((set, get) => ({
     let units
     try {
       const res = await fetch('/api/content/units')
-      if (!res.ok) return
+      if (!res.ok) {
+        set({ unitsLoaded: true })
+        return
+      }
       units = await res.json()
     } catch {
+      set({ unitsLoaded: true })
       return
     }
-    if (!Array.isArray(units) || units.length === 0) return
+    if (!Array.isArray(units) || units.length === 0) {
+      set({ unitsLoaded: true })
+      return
+    }
 
     set((state) => {
       const chapters = { ...state.chapters }
@@ -381,6 +355,7 @@ const useProgressStore = create((set, get) => ({
       if (!changed) return state
       return { chapters, subProgress, overallProgress: calcOverall(chapters, subProgress) }
     })
+    set({ unitsLoaded: true })
   },
 }))
 

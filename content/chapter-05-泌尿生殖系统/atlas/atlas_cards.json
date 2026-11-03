@@ -1,0 +1,725 @@
+[
+  {
+    "id": "urog-atlas-001",
+    "image": "图4-1 男性泌尿生殖系统全貌",
+    "page": 1,
+    "title": "男性泌尿生殖系统全貌",
+    "structures": [
+      {
+        "label": "男性泌尿生殖系统全貌",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "泌尿系统",
+      "生殖系统"
+    ],
+    "type": "atlas",
+    "system": "泌尿生殖系统",
+    "section": "泌尿系统总论",
+    "subsection": "泌尿系统总论",
+    "images": [
+      "urog-atlas-001.jpg"
+    ]
+  },
+  {
+    "id": "urog-atlas-002",
+    "image": "图4-2 肾与输尿管（前面）",
+    "page": 2,
+    "title": "肾与输尿管（前面）",
+    "structures": [
+      {
+        "label": "肾与输尿管（前面）",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "肾",
+      "输尿管"
+    ],
+    "type": "atlas",
+    "system": "泌尿生殖系统",
+    "section": "肾",
+    "subsection": "肾",
+    "images": [
+      "urog-atlas-002.jpg"
+    ]
+  },
+  {
+    "id": "urog-atlas-003",
+    "image": "图4-4 肾的位置",
+    "page": 3,
+    "title": "肾的位置",
+    "structures": [
+      {
+        "label": "肾的位置",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "肾",
+      "位置"
+    ],
+    "type": "atlas",
+    "system": "泌尿生殖系统",
+    "section": "肾",
+    "subsection": "肾",
+    "images": [
+      "urog-atlas-003.jpg"
+    ]
+  },
+  {
+    "id": "urog-atlas-004",
+    "image": "图4-5 肾的体表投影",
+    "page": 3,
+    "title": "肾的体表投影",
+    "structures": [
+      {
+        "label": "肾的体表投影",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "肾",
+      "体表投影"
+    ],
+    "type": "atlas",
+    "system": "泌尿生殖系统",
+    "section": "肾",
+    "subsection": "肾",
+    "images": [
+      "urog-atlas-004.jpg"
+    ]
+  },
+  {
+    "id": "urog-atlas-005",
+    "image": "图4-6 肾的毗邻",
+    "page": 3,
+    "title": "肾的毗邻",
+    "structures": [
+      {
+        "label": "肾的毗邻",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "肾",
+      "毗邻"
+    ],
+    "type": "atlas",
+    "system": "泌尿生殖系统",
+    "section": "肾",
+    "subsection": "肾",
+    "images": [
+      "urog-atlas-005.jpg"
+    ]
+  },
+  {
+    "id": "urog-atlas-006",
+    "image": "图4-7 肾的结构",
+    "page": 4,
+    "title": "肾的结构",
+    "structures": [
+      {
+        "label": "肾的结构",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "肾",
+      "结构"
+    ],
+    "type": "atlas",
+    "system": "泌尿生殖系统",
+    "section": "肾",
+    "subsection": "肾",
+    "images": [
+      "urog-atlas-006.jpg"
+    ]
+  },
+  {
+    "id": "urog-atlas-007",
+    "image": "图4-8 肾的被膜（水平切面）",
+    "page": 4,
+    "title": "肾的被膜（水平切面）",
+    "structures": [
+      {
+        "label": "肾的被膜（水平切面）",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "肾被膜"
+    ],
+    "type": "atlas",
+    "system": "泌尿生殖系统",
+    "section": "肾",
+    "subsection": "肾",
+    "images": [
+      "urog-atlas-007.jpg"
+    ]
+  },
+  {
+    "id": "urog-atlas-008",
+    "image": "图4-10 肾的血管与肾段",
+    "page": 5,
+    "title": "肾的血管与肾段",
+    "structures": [
+      {
+        "label": "肾的血管与肾段",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "肾血管",
+      "肾段"
+    ],
+    "type": "atlas",
+    "system": "泌尿生殖系统",
+    "section": "肾",
+    "subsection": "肾",
+    "images": [
+      "urog-atlas-008.jpg"
+    ]
+  },
+  {
+    "id": "urog-atlas-009",
+    "image": "图4-11 肾与输尿管造影模式图",
+    "page": 6,
+    "title": "肾与输尿管造影模式图",
+    "structures": [
+      {
+        "label": "肾与输尿管造影模式图",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "输尿管",
+      "造影"
+    ],
+    "type": "atlas",
+    "system": "泌尿生殖系统",
+    "section": "输尿管与膀胱",
+    "subsection": "输尿管与膀胱",
+    "images": [
+      "urog-atlas-009.jpg"
+    ]
+  },
+  {
+    "id": "urog-atlas-010",
+    "image": "图4-12 男性输尿管走行",
+    "page": 6,
+    "title": "男性输尿管走行",
+    "structures": [
+      {
+        "label": "男性输尿管走行",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "输尿管",
+      "男性"
+    ],
+    "type": "atlas",
+    "system": "泌尿生殖系统",
+    "section": "输尿管与膀胱",
+    "subsection": "输尿管与膀胱",
+    "images": [
+      "urog-atlas-010.jpg"
+    ]
+  },
+  {
+    "id": "urog-atlas-011",
+    "image": "图4-13 女性输尿管走行",
+    "page": 6,
+    "title": "女性输尿管走行",
+    "structures": [
+      {
+        "label": "女性输尿管走行",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "输尿管",
+      "女性"
+    ],
+    "type": "atlas",
+    "system": "泌尿生殖系统",
+    "section": "输尿管与膀胱",
+    "subsection": "输尿管与膀胱",
+    "images": [
+      "urog-atlas-011.jpg"
+    ]
+  },
+  {
+    "id": "urog-atlas-012",
+    "image": "图4-14 膀胱侧面观",
+    "page": 7,
+    "title": "膀胱侧面观",
+    "structures": [
+      {
+        "label": "膀胱侧面观",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "膀胱"
+    ],
+    "type": "atlas",
+    "system": "泌尿生殖系统",
+    "section": "输尿管与膀胱",
+    "subsection": "输尿管与膀胱",
+    "images": [
+      "urog-atlas-012.jpg"
+    ]
+  },
+  {
+    "id": "urog-atlas-013",
+    "image": "图4-16 膀胱（男性盆腔正中矢状切面）",
+    "page": 8,
+    "title": "膀胱（男性盆腔正中矢状切面）",
+    "structures": [
+      {
+        "label": "膀胱（男性盆腔正中矢状切面）",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "膀胱",
+      "矢状切面"
+    ],
+    "type": "atlas",
+    "system": "泌尿生殖系统",
+    "section": "输尿管与膀胱",
+    "subsection": "输尿管与膀胱",
+    "images": [
+      "urog-atlas-013.jpg"
+    ]
+  },
+  {
+    "id": "urog-atlas-014",
+    "image": "图4-17 女性尿道",
+    "page": 8,
+    "title": "女性尿道",
+    "structures": [
+      {
+        "label": "女性尿道",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "女性尿道"
+    ],
+    "type": "atlas",
+    "system": "泌尿生殖系统",
+    "section": "输尿管与膀胱",
+    "subsection": "输尿管与膀胱",
+    "images": [
+      "urog-atlas-014.jpg"
+    ]
+  },
+  {
+    "id": "urog-atlas-015",
+    "image": "图5-1 男性盆腔矢状切面",
+    "page": 1,
+    "title": "男性盆腔矢状切面",
+    "structures": [
+      {
+        "label": "男性盆腔矢状切面",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "男性盆腔"
+    ],
+    "type": "atlas",
+    "system": "泌尿生殖系统",
+    "section": "男性生殖器",
+    "subsection": "男性生殖器",
+    "images": [
+      "urog-atlas-015.jpg"
+    ]
+  },
+  {
+    "id": "urog-atlas-016",
+    "image": "图5-2 睾丸及附睾（右侧）",
+    "page": 2,
+    "title": "睾丸及附睾（右侧）",
+    "structures": [
+      {
+        "label": "睾丸及附睾（右侧）",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "睾丸",
+      "附睾"
+    ],
+    "type": "atlas",
+    "system": "泌尿生殖系统",
+    "section": "男性生殖器",
+    "subsection": "男性生殖器",
+    "images": [
+      "urog-atlas-016.jpg"
+    ]
+  },
+  {
+    "id": "urog-atlas-017",
+    "image": "图5-3 睾丸、附睾的结构及排精径路",
+    "page": 2,
+    "title": "睾丸、附睾的结构及排精径路",
+    "structures": [
+      {
+        "label": "睾丸、附睾的结构及排精径路",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "睾丸",
+      "排精径路"
+    ],
+    "type": "atlas",
+    "system": "泌尿生殖系统",
+    "section": "男性生殖器",
+    "subsection": "男性生殖器",
+    "images": [
+      "urog-atlas-017.jpg"
+    ]
+  },
+  {
+    "id": "urog-atlas-018",
+    "image": "图5-4 膀胱、前列腺、精囊和尿道球腺（后面）",
+    "page": 3,
+    "title": "膀胱、前列腺、精囊和尿道球腺（后面）",
+    "structures": [
+      {
+        "label": "膀胱、前列腺、精囊和尿道球腺（后面）",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "前列腺",
+      "精囊"
+    ],
+    "type": "atlas",
+    "system": "泌尿生殖系统",
+    "section": "男性生殖器",
+    "subsection": "男性生殖器",
+    "images": [
+      "urog-atlas-018.jpg"
+    ]
+  },
+  {
+    "id": "urog-atlas-019",
+    "image": "图5-5 前列腺和射精管（纵切面）",
+    "page": 4,
+    "title": "前列腺和射精管（纵切面）",
+    "structures": [
+      {
+        "label": "前列腺和射精管（纵切面）",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "前列腺",
+      "射精管"
+    ],
+    "type": "atlas",
+    "system": "泌尿生殖系统",
+    "section": "男性生殖器",
+    "subsection": "男性生殖器",
+    "images": [
+      "urog-atlas-019.jpg"
+    ]
+  },
+  {
+    "id": "urog-atlas-020",
+    "image": "图5-6 前列腺分叶",
+    "page": 4,
+    "title": "前列腺分叶",
+    "structures": [
+      {
+        "label": "前列腺分叶",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "前列腺"
+    ],
+    "type": "atlas",
+    "system": "泌尿生殖系统",
+    "section": "男性生殖器",
+    "subsection": "男性生殖器",
+    "images": [
+      "urog-atlas-020.jpg"
+    ]
+  },
+  {
+    "id": "urog-atlas-021",
+    "image": "图5-7 阴囊结构及其内容模式图",
+    "page": 5,
+    "title": "阴囊结构及其内容模式图",
+    "structures": [
+      {
+        "label": "阴囊结构及其内容模式图",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "阴囊"
+    ],
+    "type": "atlas",
+    "system": "泌尿生殖系统",
+    "section": "男性生殖器",
+    "subsection": "男性生殖器",
+    "images": [
+      "urog-atlas-021.jpg"
+    ]
+  },
+  {
+    "id": "urog-atlas-022",
+    "image": "图5-8 阴茎的海绵体",
+    "page": 6,
+    "title": "阴茎的海绵体",
+    "structures": [
+      {
+        "label": "阴茎的海绵体",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "阴茎",
+      "海绵体"
+    ],
+    "type": "atlas",
+    "system": "泌尿生殖系统",
+    "section": "男性生殖器",
+    "subsection": "男性生殖器",
+    "images": [
+      "urog-atlas-022.jpg"
+    ]
+  },
+  {
+    "id": "urog-atlas-023",
+    "image": "图5-9 阴茎中部水平切面",
+    "page": 6,
+    "title": "阴茎中部水平切面",
+    "structures": [
+      {
+        "label": "阴茎中部水平切面",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "阴茎"
+    ],
+    "type": "atlas",
+    "system": "泌尿生殖系统",
+    "section": "男性生殖器",
+    "subsection": "男性生殖器",
+    "images": [
+      "urog-atlas-023.jpg"
+    ]
+  },
+  {
+    "id": "urog-atlas-024",
+    "image": "图5-10 膀胱和男性尿道（前面）",
+    "page": 7,
+    "title": "膀胱和男性尿道（前面）",
+    "structures": [
+      {
+        "label": "膀胱和男性尿道（前面）",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "男性尿道"
+    ],
+    "type": "atlas",
+    "system": "泌尿生殖系统",
+    "section": "男性生殖器",
+    "subsection": "男性生殖器",
+    "images": [
+      "urog-atlas-024.jpg"
+    ]
+  },
+  {
+    "id": "urog-atlas-025",
+    "image": "图5-11 女性生殖系统概观",
+    "page": 8,
+    "title": "女性生殖系统概观",
+    "structures": [
+      {
+        "label": "女性生殖系统概观",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "女性生殖系统"
+    ],
+    "type": "atlas",
+    "system": "泌尿生殖系统",
+    "section": "女性生殖器",
+    "subsection": "女性生殖器",
+    "images": [
+      "urog-atlas-025.jpg"
+    ]
+  },
+  {
+    "id": "urog-atlas-026",
+    "image": "图5-12 女性内生殖器（冠状面）",
+    "page": 8,
+    "title": "女性内生殖器（冠状面）",
+    "structures": [
+      {
+        "label": "女性内生殖器（冠状面）",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "内生殖器"
+    ],
+    "type": "atlas",
+    "system": "泌尿生殖系统",
+    "section": "女性生殖器",
+    "subsection": "女性生殖器",
+    "images": [
+      "urog-atlas-026.jpg"
+    ]
+  },
+  {
+    "id": "urog-atlas-027",
+    "image": "图5-13 妊娠和分娩期的子宫",
+    "page": 9,
+    "title": "妊娠和分娩期的子宫",
+    "structures": [
+      {
+        "label": "妊娠和分娩期的子宫",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "子宫"
+    ],
+    "type": "atlas",
+    "system": "泌尿生殖系统",
+    "section": "女性生殖器",
+    "subsection": "女性生殖器",
+    "images": [
+      "urog-atlas-027.jpg"
+    ]
+  },
+  {
+    "id": "urog-atlas-028",
+    "image": "图5-14 子宫的固定装置",
+    "page": 10,
+    "title": "子宫的固定装置",
+    "structures": [
+      {
+        "label": "子宫的固定装置",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "子宫",
+      "固定"
+    ],
+    "type": "atlas",
+    "system": "泌尿生殖系统",
+    "section": "女性生殖器",
+    "subsection": "女性生殖器",
+    "images": [
+      "urog-atlas-028.jpg"
+    ]
+  },
+  {
+    "id": "urog-atlas-029",
+    "image": "图5-16 阴蒂、前庭球和前庭大腺",
+    "page": 11,
+    "title": "阴蒂、前庭球和前庭大腺",
+    "structures": [
+      {
+        "label": "阴蒂、前庭球和前庭大腺",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "阴蒂",
+      "前庭大腺"
+    ],
+    "type": "atlas",
+    "system": "泌尿生殖系统",
+    "section": "女性生殖器",
+    "subsection": "女性生殖器",
+    "images": [
+      "urog-atlas-029.jpg"
+    ]
+  },
+  {
+    "id": "urog-atlas-030",
+    "image": "图5-17 女性外生殖器",
+    "page": 12,
+    "title": "女性外生殖器",
+    "structures": [
+      {
+        "label": "女性外生殖器",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "外生殖器"
+    ],
+    "type": "atlas",
+    "system": "泌尿生殖系统",
+    "section": "女性生殖器",
+    "subsection": "女性生殖器",
+    "images": [
+      "urog-atlas-030.jpg"
+    ]
+  },
+  {
+    "id": "urog-atlas-031",
+    "image": "图5-18 成年女性乳房",
+    "page": 13,
+    "title": "成年女性乳房",
+    "structures": [
+      {
+        "label": "成年女性乳房",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "乳房"
+    ],
+    "type": "atlas",
+    "system": "泌尿生殖系统",
+    "section": "女性生殖器",
+    "subsection": "女性生殖器",
+    "images": [
+      "urog-atlas-031.jpg"
+    ]
+  },
+  {
+    "id": "urog-atlas-032",
+    "image": "图5-19 女性乳房矢状切面",
+    "page": 13,
+    "title": "女性乳房矢状切面",
+    "structures": [
+      {
+        "label": "女性乳房矢状切面",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "乳房",
+      "矢状切面"
+    ],
+    "type": "atlas",
+    "system": "泌尿生殖系统",
+    "section": "女性生殖器",
+    "subsection": "女性生殖器",
+    "images": [
+      "urog-atlas-032.jpg"
+    ]
+  }
+]

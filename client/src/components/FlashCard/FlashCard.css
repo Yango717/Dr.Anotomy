@@ -6,6 +6,19 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   margin: 0 auto;
+  transition: height var(--duration-slow) var(--ease-out);
+}
+
+/* 翻转后卡片更高，露出完整答案；内容超出则内部滚动 */
+.flashcard--flipped {
+  height: 420px;
+  max-height: 65vh;
+}
+
+@media (max-height: 700px) {
+  .flashcard--flipped {
+    height: 320px;
+  }
 }
 
 .flashcard__inner {
@@ -36,6 +49,12 @@
   text-align: center;
 }
 
+/* 背面内容区允许滚动，确保长答案不超出卡片 */
+.flashcard__face.flashcard__back {
+  justify-content: flex-start;
+  padding: var(--space-md) var(--space-lg);
+}
+
 .flashcard__back {
   transform: rotateY(180deg);
 }
@@ -47,13 +66,26 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin-bottom: var(--space-sm);
+  flex-shrink: 0;
 }
 
 .flashcard__text {
-  font-size: var(--text-lg);
-  font-weight: var(--weight-semibold);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
   color: var(--color-text-primary);
   line-height: var(--leading-normal);
+  overflow-y: auto;
+  flex: 1;
+  width: 100%;
+  padding-right: 2px;
+  /* 平滑滚动触感 */
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* 背面闪卡文字与正面保持一致字号和粗细，仅改左对齐以利阅读 */
+.flashcard__back .flashcard__text {
+  text-align: left;
 }
 
 .flashcard__hint {
@@ -61,4 +93,38 @@
   color: var(--color-text-secondary);
   margin-top: var(--space-md);
   opacity: 0.6;
+  flex-shrink: 0;
+}
+
+/* ——— 自定义滚动条（细、不抢眼）——— */
+.flashcard__text::-webkit-scrollbar {
+  width: 4px;
+}
+
+.flashcard__text::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: 2px;
+}
+
+.flashcard__text::-webkit-scrollbar-thumb {
+  background: var(--color-border-light, #d4d4d4);
+  border-radius: 2px;
+}
+
+.flashcard__text::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-secondary);
+}
+
+/* 当文字超出时，底部给一点渐变暗示还有内容 */
+.flashcard__text--overflow::after {
+  content: '';
+  position: sticky;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: block;
+  height: 20px;
+  background: linear-gradient(to top, var(--color-bg-card), transparent);
+  pointer-events: none;
+  flex-shrink: 0;
 }

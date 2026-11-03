@@ -205,6 +205,93 @@
   font-weight: var(--weight-medium);
 }
 
+/* 完整计划展开栏 */
+.home-plan__toggle {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 6px 0 10px;
+  font-size: var(--text-xs);
+  color: var(--color-primary-dark);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.home-plan__detail {
+  background: rgba(143, 173, 154, 0.08);
+  border: 1px solid rgba(143, 173, 154, 0.2);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+
+.home-plan__days {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-sm);
+}
+
+.home-plan__fulltext {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.7;
+  margin-bottom: var(--space-md);
+  white-space: pre-wrap;
+}
+
+.home-plan__target-title {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+  margin-bottom: var(--space-sm);
+}
+
+.home-plan__target-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.home-plan__target-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.home-plan__target-item--done .home-plan__target-text {
+  color: var(--color-text-secondary);
+  opacity: 0.6;
+  text-decoration: line-through;
+}
+
+.home-plan__target-status {
+  width: 16px;
+  color: var(--color-primary);
+  font-weight: var(--weight-semibold);
+}
+
+.home-plan__target-item--done .home-plan__target-status {
+  color: var(--color-success);
+}
+
+.home-plan__target-flag {
+  margin-left: auto;
+  font-size: var(--text-xs);
+  color: var(--color-success);
+  background: rgba(46, 160, 108, 0.12);
+  padding: 1px 8px;
+  border-radius: var(--radius-full);
+}
+
 .home-plan__loading {
   display: flex;
   gap: 6px;
@@ -222,6 +309,24 @@
 
 .home-plan__loading .typing-dot:nth-child(2) { animation-delay: 0.2s; }
 .home-plan__loading .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+/* 演示数据提示 */
+.home-demo-hint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  margin-bottom: var(--space-sm);
+  background: rgba(143, 173, 154, 0.08);
+  border: 1px dashed rgba(143, 173, 154, 0.5);
+}
+
+.home-demo-hint__text {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  text-align: center;
+}
 
 /* 进度详情 */
 .home-progress__detail {

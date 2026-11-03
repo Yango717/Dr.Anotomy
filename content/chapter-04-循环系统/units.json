@@ -1,0 +1,204 @@
+{
+  "_comment": "循环系统（脉管系统）完整章节——基于脉管系统教材内容。包含心血管系统+淋巴系统。",
+  "units": [
+    {
+      "unitId": "circ-overview-heart",
+      "title": "心血管总论与心",
+      "subtitle": "组成、心的位置与外形",
+      "icon": "📋",
+      "sections": [
+        "心血管系统总论",
+        "心"
+      ],
+      "subsections": [
+        {
+          "id": "sub-circ-01",
+          "title": "心血管系统的组成与循环",
+          "subsection": "心血管系统总论",
+          "atlas": [
+            "circ-atlas-001",
+            "circ-atlas-002"
+          ]
+        },
+        {
+          "id": "sub-circ-02",
+          "title": "心的位置与外形",
+          "subsection": "心",
+          "atlas": [
+            "circ-atlas-003",
+            "circ-atlas-004",
+            "circ-atlas-005"
+          ]
+        },
+        {
+          "id": "sub-circ-03",
+          "title": "心的各腔结构",
+          "subsection": "心",
+          "atlas": [
+            "circ-atlas-006",
+            "circ-atlas-007",
+            "circ-atlas-008",
+            "circ-atlas-009",
+            "circ-atlas-010",
+            "circ-atlas-011"
+          ]
+        }
+      ]
+    },
+    {
+      "unitId": "circ-conduction-vessels",
+      "title": "心传导与心的血管",
+      "subtitle": "传导系统、冠状动脉与心包",
+      "icon": "⚡",
+      "sections": [
+        "心的血管与心包",
+        "心"
+      ],
+      "subsections": [
+        {
+          "id": "sub-circ-04",
+          "title": "心传导系统",
+          "subsection": "心",
+          "atlas": [
+            "circ-atlas-012",
+            "circ-atlas-013"
+          ]
+        },
+        {
+          "id": "sub-circ-05",
+          "title": "心的动脉与静脉",
+          "subsection": "心的血管与心包",
+          "atlas": [
+            "circ-atlas-014",
+            "circ-atlas-015",
+            "circ-atlas-016"
+          ]
+        },
+        {
+          "id": "sub-circ-06",
+          "title": "心包的结构",
+          "subsection": "心的血管与心包",
+          "atlas": [
+            "circ-atlas-017",
+            "circ-atlas-018"
+          ]
+        }
+      ]
+    },
+    {
+      "unitId": "circ-arteries",
+      "title": "动脉",
+      "subtitle": "体循环的输送管道",
+      "icon": "🔴",
+      "sections": [
+        "动脉"
+      ],
+      "subsections": [
+        {
+          "id": "sub-circ-07",
+          "title": "主动脉及其分支",
+          "subsection": "动脉",
+          "atlas": [
+            "circ-atlas-019",
+            "circ-atlas-020",
+            "circ-atlas-021"
+          ]
+        },
+        {
+          "id": "sub-circ-08",
+          "title": "头颈与上肢的动脉",
+          "subsection": "动脉",
+          "atlas": [
+            "circ-atlas-022",
+            "circ-atlas-023",
+            "circ-atlas-024",
+            "circ-atlas-025",
+            "circ-atlas-026"
+          ]
+        },
+        {
+          "id": "sub-circ-09",
+          "title": "胸腹与下肢的动脉",
+          "subsection": "动脉",
+          "atlas": [
+            "circ-atlas-027",
+            "circ-atlas-028",
+            "circ-atlas-029",
+            "circ-atlas-030",
+            "circ-atlas-031"
+          ]
+        }
+      ]
+    },
+    {
+      "unitId": "circ-veins",
+      "title": "静脉",
+      "subtitle": "体循环的回流通道",
+      "icon": "🔵",
+      "sections": [
+        "静脉"
+      ],
+      "subsections": [
+        {
+          "id": "sub-circ-10",
+          "title": "上腔静脉系",
+          "subsection": "静脉",
+          "atlas": [
+            "circ-atlas-032",
+            "circ-atlas-033",
+            "circ-atlas-034"
+          ]
+        },
+        {
+          "id": "sub-circ-11",
+          "title": "下腔静脉系",
+          "subsection": "静脉",
+          "atlas": [
+            "circ-atlas-035",
+            "circ-atlas-036"
+          ]
+        },
+        {
+          "id": "sub-circ-12",
+          "title": "肝门静脉系",
+          "subsection": "静脉",
+          "atlas": [
+            "circ-atlas-037",
+            "circ-atlas-038"
+          ]
+        }
+      ]
+    },
+    {
+      "unitId": "circ-lymphatic",
+      "title": "淋巴系统",
+      "subtitle": "免疫防御与体液回流",
+      "icon": "🛡️",
+      "sections": [
+        "淋巴系统"
+      ],
+      "subsections": [
+        {
+          "id": "sub-circ-13",
+          "title": "淋巴管道与淋巴器官",
+          "subsection": "淋巴系统",
+          "atlas": [
+            "circ-atlas-039",
+            "circ-atlas-040",
+            "circ-atlas-041",
+            "circ-atlas-042",
+            "circ-atlas-043"
+          ]
+        },
+        {
+          "id": "sub-circ-14",
+          "title": "脾的位置与功能",
+          "subsection": "淋巴系统",
+          "atlas": [
+            "circ-atlas-044"
+          ]
+        }
+      ]
+    }
+  ]
+}

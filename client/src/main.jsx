@@ -2,6 +2,7 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App'
+import { hasDemoData, applyDemoData } from './utils/demoSeed'
 import './styles/tokens.css'
 import './styles/global.css'
 
@@ -17,6 +18,14 @@ if (new URLSearchParams(window.location.search).get('reset') === '1') {
     localStorage.clear()
     window.location.replace('/')
   })()
+}
+
+// 演示用：访问 http://localhost:5173/?demo=1 自动种好画像数据（检测到数据缺失就种，已种则跳过）
+if (new URLSearchParams(window.location.search).get('demo') === '1') {
+  if (!hasDemoData()) {
+    try { applyDemoData() } catch { /* 忽略 */ }
+    window.location.replace('/') // 去掉 ?demo=1 并重载，让 store 初始化时读到种子
+  }
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(

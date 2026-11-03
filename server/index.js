@@ -15,7 +15,8 @@ const PORT = process.env.PORT || 3001
 
 // — Middleware —
 app.use(cors())
-app.use(express.json())
+// 全局 body 上限提到 5mb：语音识别音频(base64)可达数MB，默认100kb会被413拒绝
+app.use(express.json({ limit: '5mb' }))
 
 // — Init DB & attach to req —
 const db = await initDB()
@@ -31,12 +32,8 @@ app.use('/api/quiz', quizRoutes)
 app.use('/api/errorbook', errorBookRoutes)
 app.use('/api/content', contentRoutes)
 app.use('/api/tts', ttsRoutes)
-// STT 路由需要更大的 body 限制（音频 base64 可达数 MB），
-// 用独立的 JSON parser 替换全局的 100kb 限制
-app.use('/api/stt', (req, _res, next) => {
-  // 跳过全局 parser 已解析的 body，让路由自己处理
-  express.json({ limit: '5mb' })(req, _res, next)
-}, sttRoutes)
+// STT 音频 base64 可达数 MB，全局 body 上限已提升（见上方 middleware）
+app.use('/api/stt', sttRoutes)
 
 // — Health —
 app.get('/api/health', (req, res) => {

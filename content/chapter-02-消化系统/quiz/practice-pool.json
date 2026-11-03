@@ -1,0 +1,621 @@
+{
+  "questions": [
+    {
+      "id": "dig-q-001",
+      "type": "fill_blank",
+      "section": "消化系统总论",
+      "subsection": "消化系统总论",
+      "stem": "消化系统是由___和___两大部分组成的。临床上常把___、___、___、___和___称为上消化道。",
+      "answer": "消化管、消化腺、口腔、咽、食管、胃、十二指肠",
+      "blanks": [
+        { "index": 0, "answer": "消化管" },
+        { "index": 1, "answer": "消化腺" },
+        { "index": 2, "answer": "口腔" },
+        { "index": 3, "answer": "咽" },
+        { "index": 4, "answer": "食管" },
+        { "index": 5, "answer": "胃" },
+        { "index": 6, "answer": "十二指肠" }
+      ],
+      "explanation": "消化系统由消化管和消化腺组成。上消化道：口腔→十二指肠；下消化道：空肠以下。"
+    },
+    {
+      "id": "dig-q-002",
+      "type": "multiple_choice",
+      "section": "消化系统总论",
+      "subsection": "消化系统总论",
+      "stem": "关于消化系统的叙述，何者不正确？",
+      "options": [
+        { "key": "A", "text": "由消化管道和消化腺组成" },
+        { "key": "B", "text": "通常称口腔到咽的一段为上消化道" },
+        { "key": "C", "text": "通常称口腔到十二指肠为上消化道" },
+        { "key": "D", "text": "肝、胰为消化腺" },
+        { "key": "E", "text": "结肠和直肠为下消化道的一部分" }
+      ],
+      "answer": "B",
+      "explanation": "上消化道是从口腔到十二指肠，不是口腔到咽。B选项表述错误。"
+    },
+    {
+      "id": "dig-q-003",
+      "type": "fill_blank",
+      "section": "口腔",
+      "subsection": "口腔",
+      "stem": "咽峡是由___、两侧___和___共同围成的狭窄部，是___与___的分界线。",
+      "answer": "腭垂、腭舌弓、舌根、口腔、咽",
+      "blanks": [
+        { "index": 0, "answer": "腭垂" },
+        { "index": 1, "answer": "腭舌弓" },
+        { "index": 2, "answer": "舌根" },
+        { "index": 3, "answer": "口腔" },
+        { "index": 4, "answer": "咽" }
+      ],
+      "explanation": "咽峡是口腔与咽的界线，由腭垂、两侧腭舌弓和舌根围成。"
+    },
+    {
+      "id": "dig-q-004",
+      "type": "fill_blank",
+      "section": "口腔",
+      "subsection": "口腔",
+      "stem": "口腔前庭是指___与___和___之间的狭窄间隙。当上下牙关紧闭不能进食时，可借___后方的间隙与固有口腔相通。",
+      "answer": "牙弓、口唇、颊、磨牙",
+      "blanks": [
+        { "index": 0, "answer": "牙弓" },
+        { "index": 1, "answer": "口唇" },
+        { "index": 2, "answer": "颊" },
+        { "index": 3, "answer": "磨牙" }
+      ],
+      "explanation": "口腔前庭借磨牙后方的间隙与固有口腔相通，临床上可由此插入胃管。"
+    },
+    {
+      "id": "dig-q-005",
+      "type": "multiple_choice",
+      "section": "口腔",
+      "subsection": "口腔",
+      "stem": "关于牙的叙述，正确的是？",
+      "options": [
+        { "key": "A", "text": "牙质外面均覆有釉质" },
+        { "key": "B", "text": "牙根部外面才覆有釉质" },
+        { "key": "C", "text": "牙冠的牙质外面覆有釉质" },
+        { "key": "D", "text": "牙的中央有腔，称牙髓" },
+        { "key": "E", "text": "牙包括牙质、牙龈、牙髓和牙釉质四种成分" }
+      ],
+      "answer": "C",
+      "explanation": "牙冠的牙质外面覆有釉质（最硬的组织），牙根的牙质外面覆有牙骨质。牙中央的空腔称牙髓腔，内含牙髓。"
+    },
+    {
+      "id": "dig-q-006",
+      "type": "fill_blank",
+      "section": "口腔",
+      "subsection": "口腔",
+      "stem": "乳牙的数目是___个，恒牙的数目是___个。l6表示___牙，5d表示___。",
+      "answer": "20、32、左上颌第一磨、下颌左侧第二乳磨牙",
+      "blanks": [
+        { "index": 0, "answer": "20" },
+        { "index": 1, "answer": "32" },
+        { "index": 2, "answer": "左上颌第一磨" },
+        { "index": 3, "answer": "下颌左侧第二乳磨牙" }
+      ],
+      "explanation": "乳牙20个，恒牙28~32个。牙式：恒牙用阿拉伯数字1-8，乳牙用罗马数字Ⅰ~Ⅴ，d表示deciduous（乳牙）。"
+    },
+    {
+      "id": "dig-q-007",
+      "type": "multiple_choice",
+      "section": "口腔",
+      "subsection": "口腔",
+      "stem": "舌肌单侧收缩使舌尖伸向对侧的一对舌外肌是？",
+      "options": [
+        { "key": "A", "text": "上、下纵肌" },
+        { "key": "B", "text": "颏舌肌" },
+        { "key": "C", "text": "颏舌骨肌" },
+        { "key": "D", "text": "二腹肌" },
+        { "key": "E", "text": "舌横肌" }
+      ],
+      "answer": "B",
+      "explanation": "颏舌肌起于下颌骨颏棘，止于舌中线两侧。双侧收缩伸舌，单侧收缩使舌尖伸向对侧。"
+    },
+    {
+      "id": "dig-q-008",
+      "type": "fill_blank",
+      "section": "口腔",
+      "subsection": "口腔",
+      "stem": "腮腺导管开口于平对___的颊黏膜处。下颌下腺导管开口于___。舌下腺大管开口于___，小管直接开口于___。",
+      "answer": "上颌第二磨牙、舌下阜、舌下阜、舌下襞",
+      "blanks": [
+        { "index": 0, "answer": "上颌第二磨牙" },
+        { "index": 1, "answer": "舌下阜" },
+        { "index": 2, "answer": "舌下阜" },
+        { "index": 3, "answer": "舌下襞" }
+      ],
+      "explanation": "三对唾液腺的开口：腮腺→上颌第二磨牙颊黏膜；下颌下腺→舌下阜；舌下腺大管→舌下阜，小管→舌下襞。"
+    },
+    {
+      "id": "dig-q-009",
+      "type": "fill_blank",
+      "section": "口腔",
+      "subsection": "口腔",
+      "stem": "舌表面有许多黏膜乳头，排列在界沟前方的是___，遍布于舌体呈小丘状和丝绒状的分别是___和___，前两者分布有味觉感受器___。",
+      "answer": "轮廓乳头、菌状乳头、丝状乳头、味蕾",
+      "blanks": [
+        { "index": 0, "answer": "轮廓乳头" },
+        { "index": 1, "answer": "菌状乳头" },
+        { "index": 2, "answer": "丝状乳头" },
+        { "index": 3, "answer": "味蕾" }
+      ],
+      "explanation": "轮廓乳头和菌状乳头含味蕾，丝状乳头不含味蕾，为一般感觉。"
+    },
+    {
+      "id": "dig-q-010",
+      "type": "multiple_choice",
+      "section": "口腔",
+      "subsection": "口腔",
+      "stem": "关于舌下阜正确的是？",
+      "options": [
+        { "key": "A", "text": "是颌下腺导管的开口" },
+        { "key": "B", "text": "只是舌下腺导管的开口" },
+        { "key": "C", "text": "也有腮腺导管的开口" },
+        { "key": "D", "text": "是颌下腺和舌下腺大管的开口" },
+        { "key": "E", "text": "是颌下腺、舌下腺大管和腮腺小管的共同开口" }
+      ],
+      "answer": "D",
+      "explanation": "舌下阜是下颌下腺导管和舌下腺大管的共同开口处。腮腺导管开口于上颌第二磨牙颊黏膜处。"
+    },
+    {
+      "id": "dig-q-011",
+      "type": "fill_blank",
+      "section": "咽",
+      "subsection": "咽",
+      "stem": "Waldeyer环（咽淋巴环）由___、___、___和___共同组成。",
+      "answer": "咽扁桃体、腭扁桃体、舌扁桃体、咽鼓管扁桃体",
+      "blanks": [
+        { "index": 0, "answer": "咽扁桃体" },
+        { "index": 1, "answer": "腭扁桃体" },
+        { "index": 2, "answer": "舌扁桃体" },
+        { "index": 3, "answer": "咽鼓管扁桃体" }
+      ],
+      "explanation": "咽淋巴环由四种扁桃体组成，是消化道和呼吸道入口的重要防御结构。"
+    },
+    {
+      "id": "dig-q-012",
+      "type": "multiple_choice",
+      "section": "咽",
+      "subsection": "咽",
+      "stem": "咽侧壁处有咽鼓管咽口，它的位置在？",
+      "options": [
+        { "key": "A", "text": "上鼻甲后方" },
+        { "key": "B", "text": "中鼻甲后方" },
+        { "key": "C", "text": "下鼻甲后方" },
+        { "key": "D", "text": "腭扁桃体后方" },
+        { "key": "E", "text": "蝶筛隐窝前方" }
+      ],
+      "answer": "C",
+      "explanation": "咽鼓管咽口位于鼻咽侧壁上，在下鼻甲后方约1cm处，呈三角形开口。"
+    },
+    {
+      "id": "dig-q-013",
+      "type": "multi_select",
+      "section": "咽",
+      "subsection": "咽",
+      "stem": "关于咽，以下正确的有？",
+      "options": [
+        { "key": "A", "text": "位于颈椎前方" },
+        { "key": "B", "text": "上端附着于颅底、下端在第6颈椎的下缘平面续食管" },
+        { "key": "C", "text": "为一个前后略扁的漏斗状肌性管道" },
+        { "key": "D", "text": "分为鼻咽、口咽和喉咽三部分" },
+        { "key": "E", "text": "是呼吸道和消化道的共同通道" }
+      ],
+      "answer": "ABCDE",
+      "explanation": "以上全部正确。咽是位于颈椎前方的肌性管道，分鼻咽、口咽、喉咽三部分，是呼吸道和消化道共同通道。"
+    },
+    {
+      "id": "dig-q-014",
+      "type": "fill_blank",
+      "section": "食管",
+      "subsection": "食管",
+      "stem": "食管起始于___的下缘，在第___胸椎水平穿过膈肌的___后，终止于胃的___。其全长有三处狭窄，第一个狭窄位于___，距门齿约___cm，第二个狭窄位于食管与___交叉处，距门齿约___cm，第三个狭窄位于食管通过___处，距门齿约___cm。",
+      "answer": "环状软骨、10、食管裂孔、贲门、咽与食管移行处、15、左主支气管、25、膈食管裂孔、40",
+      "blanks": [
+        { "index": 0, "answer": "环状软骨" },
+        { "index": 1, "answer": "10" },
+        { "index": 2, "answer": "食管裂孔" },
+        { "index": 3, "answer": "贲门" },
+        { "index": 4, "answer": "咽与食管移行处" },
+        { "index": 5, "answer": "15" },
+        { "index": 6, "answer": "左主支气管" },
+        { "index": 7, "answer": "25" },
+        { "index": 8, "answer": "膈食管裂孔" },
+        { "index": 9, "answer": "40" }
+      ],
+      "explanation": "食管三个狭窄是临床重点：15cm（起始）/ 25cm（左主支气管交叉）/ 40cm（穿膈）。"
+    },
+    {
+      "id": "dig-q-015",
+      "type": "multiple_choice",
+      "section": "食管",
+      "subsection": "食管",
+      "stem": "成人食管全长约为？",
+      "options": [
+        { "key": "A", "text": "10cm" },
+        { "key": "B", "text": "15cm" },
+        { "key": "C", "text": "25cm" },
+        { "key": "D", "text": "35cm" },
+        { "key": "E", "text": "45cm" }
+      ],
+      "answer": "C",
+      "explanation": "成人食管全长约25cm。这是一道高频考点。"
+    },
+    {
+      "id": "dig-q-016",
+      "type": "multiple_choice",
+      "section": "胃",
+      "subsection": "胃",
+      "stem": "当胃中等充盈时，胃的前壁在剑突下有未被肋弓遮掩的部分，可直接接触的结构是？",
+      "options": [
+        { "key": "A", "text": "膈" },
+        { "key": "B", "text": "肝右叶" },
+        { "key": "C", "text": "肝左叶" },
+        { "key": "D", "text": "腹前壁" },
+        { "key": "E", "text": "胰" }
+      ],
+      "answer": "D",
+      "explanation": "胃中等充盈时，剑突下方未被肋弓遮掩的胃前壁直接与腹前壁接触，临床称此区为胃触诊区。"
+    },
+    {
+      "id": "dig-q-017",
+      "type": "fill_blank",
+      "section": "胃",
+      "subsection": "胃",
+      "stem": "胃可分为___、___、___和___四部，临床上所称的胃窦是指___，它又可分为左侧的___和右侧的___两部分。",
+      "answer": "贲门部、胃底、胃体、幽门部、幽门部、幽门窦、幽门管",
+      "blanks": [
+        { "index": 0, "answer": "贲门部" },
+        { "index": 1, "answer": "胃底" },
+        { "index": 2, "answer": "胃体" },
+        { "index": 3, "answer": "幽门部" },
+        { "index": 4, "answer": "幽门部" },
+        { "index": 5, "answer": "幽门窦" },
+        { "index": 6, "answer": "幽门管" }
+      ],
+      "explanation": "幽门部（胃窦）被中间沟分为幽门窦和幽门管。幽门窦近胃小弯侧为溃疡好发部位。"
+    },
+    {
+      "id": "dig-q-018",
+      "type": "multiple_choice",
+      "section": "十二指肠",
+      "subsection": "十二指肠",
+      "stem": "男性，42岁，阵发性上腹痛伴嗳气、反酸，进食后疼痛缓解，诊断为十二指肠溃疡。该溃疡最可能发生于十二指肠的何部？",
+      "options": [
+        { "key": "A", "text": "十二指肠下部" },
+        { "key": "B", "text": "十二指肠降部" },
+        { "key": "C", "text": "十二指肠球" },
+        { "key": "D", "text": "十二指肠空肠曲" },
+        { "key": "E", "text": "十二指肠升部" }
+      ],
+      "answer": "C",
+      "explanation": "十二指肠球为上部近幽门约2.5cm的一段，是十二指肠溃疡最常见的部位。"
+    },
+    {
+      "id": "dig-q-019",
+      "type": "fill_blank",
+      "section": "十二指肠",
+      "subsection": "十二指肠",
+      "stem": "十二指肠呈「C」型包绕___，可分为___、___、___和___四部。十二指肠降部的左后内侧壁上有一纵行的皱襞叫做___，其下端为___，是___和___的共同开口处。",
+      "answer": "胰头、上部、降部、水平部、升部、十二指肠纵襞、十二指肠大乳头、胆总管、胰管",
+      "blanks": [
+        { "index": 0, "answer": "胰头" },
+        { "index": 1, "answer": "上部" },
+        { "index": 2, "answer": "降部" },
+        { "index": 3, "answer": "水平部" },
+        { "index": 4, "answer": "升部" },
+        { "index": 5, "answer": "十二指肠纵襞" },
+        { "index": 6, "answer": "十二指肠大乳头" },
+        { "index": 7, "answer": "胆总管" },
+        { "index": 8, "answer": "胰管" }
+      ],
+      "explanation": "十二指肠呈C形包绕胰头。十二指肠大乳头位于降部后内侧壁，为胆总管和胰管的共同开口。"
+    },
+    {
+      "id": "dig-q-020",
+      "type": "multiple_choice",
+      "section": "十二指肠",
+      "subsection": "十二指肠",
+      "stem": "十二指肠悬韧带（Treitz韧带）可作为什么的重要标志？",
+      "options": [
+        { "key": "A", "text": "十二指肠起始部的标志" },
+        { "key": "B", "text": "空肠起始的标志" },
+        { "key": "C", "text": "回肠起始的标志" },
+        { "key": "D", "text": "十二指肠降部起始的标志" },
+        { "key": "E", "text": "以上都不对" }
+      ],
+      "answer": "B",
+      "explanation": "Treitz韧带将十二指肠空肠曲固定于腹后壁，是临床上确认空肠起始部的标志。"
+    },
+    {
+      "id": "dig-q-021",
+      "type": "fill_blank",
+      "section": "空肠与回肠",
+      "subsection": "空肠与回肠",
+      "stem": "空、回肠在腹腔主要占据：空肠在___腹部，回肠在___腹部。空肠占空回肠全长近侧的___，回肠占远侧的___。",
+      "answer": "左上、右下、2/5、3/5",
+      "blanks": [
+        { "index": 0, "answer": "左上" },
+        { "index": 1, "answer": "右下" },
+        { "index": 2, "answer": "2/5" },
+        { "index": 3, "answer": "3/5" }
+      ],
+      "explanation": "空肠主要位于左上腹部（近侧2/5），回肠位于右下腹部（远侧3/5）。"
+    },
+    {
+      "id": "dig-q-022",
+      "type": "multi_select",
+      "section": "空肠与回肠",
+      "subsection": "空肠与回肠",
+      "stem": "与回肠比较，空肠的特点是？",
+      "options": [
+        { "key": "A", "text": "主要位于左上腹部，约占空回肠全长近侧的2/5" },
+        { "key": "B", "text": "管径细、肠壁较薄" },
+        { "key": "C", "text": "血供丰富而颜色较红润" },
+        { "key": "D", "text": "环状黏膜皱襞高而致密" },
+        { "key": "E", "text": "黏膜内只含有孤立淋巴滤泡" }
+      ],
+      "answer": "ACDE",
+      "explanation": "空肠管径粗、肠壁厚、血供丰富颜色红润、皱襞高而密、仅含孤立淋巴滤泡。回肠则相反，管径细、壁薄、颜色较苍白、皱襞低而稀疏、含集合淋巴滤泡。"
+    },
+    {
+      "id": "dig-q-023",
+      "type": "multiple_choice",
+      "section": "盲肠与阑尾",
+      "subsection": "盲肠与阑尾",
+      "stem": "阑尾炎手术时寻找阑尾最可靠的方法是？",
+      "options": [
+        { "key": "A", "text": "沿结肠旁沟寻找" },
+        { "key": "B", "text": "打开网膜囊找" },
+        { "key": "C", "text": "沿小肠系膜寻找" },
+        { "key": "D", "text": "沿回肠动脉寻找" },
+        { "key": "E", "text": "沿结肠带向盲肠端寻找" }
+      ],
+      "answer": "E",
+      "explanation": "三条结肠带均汇集于阑尾根部，沿结肠带向盲肠端寻找是术中定位阑尾最可靠的方法。"
+    },
+    {
+      "id": "dig-q-024",
+      "type": "multiple_choice",
+      "section": "盲肠与阑尾",
+      "subsection": "盲肠与阑尾",
+      "stem": "阑尾多见的位置是？",
+      "options": [
+        { "key": "A", "text": "盆位和盲肠后位" },
+        { "key": "B", "text": "左下腹位" },
+        { "key": "C", "text": "盲肠下位和肝下位" },
+        { "key": "D", "text": "回肠前位" },
+        { "key": "E", "text": "回肠后位" }
+      ],
+      "answer": "A",
+      "explanation": "国人阑尾以回肠前位、盆位和盲肠后位多见。阑尾根部的体表投影为McBurney点。"
+    },
+    {
+      "id": "dig-q-025",
+      "type": "fill_blank",
+      "section": "结肠",
+      "subsection": "结肠",
+      "stem": "结肠分___、___、___和___四部分，其外形特征是具有三条___、___和___。结肠中有系膜的为___和___。",
+      "answer": "升结肠、横结肠、降结肠、乙状结肠、结肠带、结肠袋、肠脂垂、横结肠、乙状结肠",
+      "blanks": [
+        { "index": 0, "answer": "升结肠" },
+        { "index": 1, "answer": "横结肠" },
+        { "index": 2, "answer": "降结肠" },
+        { "index": 3, "answer": "乙状结肠" },
+        { "index": 4, "answer": "结肠带" },
+        { "index": 5, "answer": "结肠袋" },
+        { "index": 6, "answer": "肠脂垂" },
+        { "index": 7, "answer": "横结肠" },
+        { "index": 8, "answer": "乙状结肠" }
+      ],
+      "explanation": "结肠三大特征：结肠带、结肠袋、肠脂垂。横结肠和乙状结肠有系膜，升结肠和降结肠无系膜。"
+    },
+    {
+      "id": "dig-q-026",
+      "type": "multiple_choice",
+      "section": "直肠与肛管",
+      "subsection": "直肠与肛管",
+      "stem": "直肠全长有骶曲和会阴曲，其弯曲的方向为？",
+      "options": [
+        { "key": "A", "text": "骶曲凸向后，会阴曲凸向前" },
+        { "key": "B", "text": "骶曲凸向前，会阴曲凸向后" },
+        { "key": "C", "text": "骶曲凸向前，会阴曲凸向前" },
+        { "key": "D", "text": "骶曲凸向后，会阴曲凸向后" },
+        { "key": "E", "text": "以上都错" }
+      ],
+      "answer": "A",
+      "explanation": "骶曲凸向后（随骶骨弯曲），会阴曲凸向前（绕过尾骨尖）。行直肠镜检时应注意这两个弯曲。"
+    },
+    {
+      "id": "dig-q-027",
+      "type": "fill_blank",
+      "section": "直肠与肛管",
+      "subsection": "直肠与肛管",
+      "stem": "齿状线（Hilton线）位于___下端，相当于___与___的分界。此线以上形成的痔称___，而线以下形成的痔称___。",
+      "answer": "肛柱、黏膜、皮肤、内痔、外痔",
+      "blanks": [
+        { "index": 0, "answer": "肛柱" },
+        { "index": 1, "answer": "黏膜" },
+        { "index": 2, "answer": "皮肤" },
+        { "index": 3, "answer": "内痔" },
+        { "index": 4, "answer": "外痔" }
+      ],
+      "explanation": "齿状线是黏膜与皮肤的分界，也是内痔（无痛）和外痔（痛）的解剖分界线。"
+    },
+    {
+      "id": "dig-q-028",
+      "type": "multiple_choice",
+      "section": "肝",
+      "subsection": "肝",
+      "stem": "关于肝脏，下列哪项叙述是错的？",
+      "options": [
+        { "key": "A", "text": "其上面与膈肌相贴，故肝脓肿可穿破膈肌进入胸腔" },
+        { "key": "B", "text": "第一肝门位于肝脏面的横沟处" },
+        { "key": "C", "text": "第一肝门处有肝管与肝动、静脉" },
+        { "key": "D", "text": "脏面的右纵沟前部是胆囊窝" },
+        { "key": "E", "text": "脏面的左纵沟前部是肝圆韧带" }
+      ],
+      "answer": "C",
+      "explanation": "第一肝门处有肝管、肝固有动脉和肝门静脉，没有肝静脉——肝静脉经第二肝门出肝注入下腔静脉。"
+    },
+    {
+      "id": "dig-q-029",
+      "type": "fill_blank",
+      "section": "肝",
+      "subsection": "肝",
+      "stem": "出入肝门的诸结构被结缔组织包成一束，叫做___，其内有___、___、___及神经、淋巴管等通过。第二肝门位于___。",
+      "answer": "肝蒂、肝管、肝固有动脉、肝门静脉、腔静脉沟上端",
+      "blanks": [
+        { "index": 0, "answer": "肝蒂" },
+        { "index": 1, "answer": "肝管" },
+        { "index": 2, "answer": "肝固有动脉" },
+        { "index": 3, "answer": "肝门静脉" },
+        { "index": 4, "answer": "腔静脉沟上端" }
+      ],
+      "explanation": "肝蒂内结构排列：肝管在前、肝固有动脉在中、肝门静脉在后。第二肝门为肝静脉注入下腔静脉处。"
+    },
+    {
+      "id": "dig-q-030",
+      "type": "multiple_choice",
+      "section": "胆囊与输胆管道",
+      "subsection": "胆囊与输胆管道",
+      "stem": "胆囊三角（Calot三角）的境界是？",
+      "options": [
+        { "key": "A", "text": "胆囊管、肝总动脉及肝脏下面" },
+        { "key": "B", "text": "胆囊管、肝总管和肝脏下面" },
+        { "key": "C", "text": "肝左动脉、肝总管及肝脏下面" },
+        { "key": "D", "text": "胆总管、十二指肠及肝固有动脉" },
+        { "key": "E", "text": "肝固有动脉、胆囊管及十二指肠上部" }
+      ],
+      "answer": "B",
+      "explanation": "Calot三角由胆囊管、肝总管和肝脏下面围成，是胆囊切除术中寻找和结扎胆囊动脉的关键区域。"
+    },
+    {
+      "id": "dig-q-031",
+      "type": "multiple_choice",
+      "section": "胆囊与输胆管道",
+      "subsection": "胆囊与输胆管道",
+      "stem": "胆总管与胰管汇合共同开口在？",
+      "options": [
+        { "key": "A", "text": "十二指肠上部" },
+        { "key": "B", "text": "十二指肠降部" },
+        { "key": "C", "text": "十二指肠纵襞上端" },
+        { "key": "D", "text": "十二指肠大乳头" },
+        { "key": "E", "text": "十二指肠纵襞中部" }
+      ],
+      "answer": "D",
+      "explanation": "胆总管和胰管汇合后（形成肝胰壶腹/Vater壶腹）开口于十二指肠降部的十二指肠大乳头。"
+    },
+    {
+      "id": "dig-q-032",
+      "type": "fill_blank",
+      "section": "胆囊与输胆管道",
+      "subsection": "胆囊与输胆管道",
+      "stem": "胆汁由肝细胞分泌后进入毛细胆管，经肝内各级输胆管道出肝门，汇集成___和___，两者合并成___，又与胆囊管合并形成___，走行于十二指肠降部与胰头之间，最后又与___汇合，共同开口于___。",
+      "answer": "肝左管、肝右管、肝总管、胆总管、胰管、十二指肠大乳头",
+      "blanks": [
+        { "index": 0, "answer": "肝左管" },
+        { "index": 1, "answer": "肝右管" },
+        { "index": 2, "answer": "肝总管" },
+        { "index": 3, "answer": "胆总管" },
+        { "index": 4, "answer": "胰管" },
+        { "index": 5, "answer": "十二指肠大乳头" }
+      ],
+      "explanation": "肝外胆道：肝左、右管→肝总管+胆囊管→胆总管+胰管→肝胰壶腹→十二指肠大乳头。"
+    },
+    {
+      "id": "dig-q-033",
+      "type": "multiple_choice",
+      "section": "胰",
+      "subsection": "胰",
+      "stem": "关于胰的叙述，正确的是？",
+      "options": [
+        { "key": "A", "text": "位于小网膜囊内" },
+        { "key": "B", "text": "胰尾位于胃结肠韧带内" },
+        { "key": "C", "text": "在胰颈后方有肝门静脉起始部" },
+        { "key": "D", "text": "胰腺前面隔腹膜与十二指肠相贴" },
+        { "key": "E", "text": "由肠系膜下动脉的分支供血" }
+      ],
+      "answer": "C",
+      "explanation": "胰颈后方有肝门静脉起始部（由肠系膜上静脉和脾静脉汇合而成）。胰为主要腹膜外位器官。"
+    },
+    {
+      "id": "dig-q-034",
+      "type": "multiple_choice",
+      "section": "胰",
+      "subsection": "胰",
+      "stem": "胰头肿大可压迫哪些结构产生相应症状？",
+      "options": [
+        { "key": "A", "text": "仅压迫胆总管产生阻塞性黄疸" },
+        { "key": "B", "text": "仅压迫门静脉产生门静脉高压" },
+        { "key": "C", "text": "可压迫胆总管及门静脉，导致阻塞性黄疸和门静脉高压" },
+        { "key": "D", "text": "压迫十二指肠产生肠梗阻" },
+        { "key": "E", "text": "以上都不对" }
+      ],
+      "answer": "C",
+      "explanation": "胰头位于十二指肠C形曲内，后方有胆总管和门静脉通过，胰头肿大时可压迫两者。"
+    },
+    {
+      "id": "dig-q-035",
+      "type": "multi_select",
+      "section": "胃",
+      "subsection": "胃",
+      "stem": "有关胃的结构，正确的是？",
+      "options": [
+        { "key": "A", "text": "大部分位于左季肋区，小部分在腹上区" },
+        { "key": "B", "text": "入口称贲门，位于第11胸椎的左侧" },
+        { "key": "C", "text": "出口称幽门，位于第1腰椎的右侧附近" },
+        { "key": "D", "text": "幽门窦近胃小弯侧为溃疡和肿瘤的好发部位" },
+        { "key": "E", "text": "幽门瓣可控制胃内容物的排空并防止肠内容物逆流至胃" }
+      ],
+      "answer": "ABCDE",
+      "explanation": "以上全部正确。胃的入口贲门平T11左，出口幽门平L1右。幽门窦近胃小弯侧为病理好发部位。"
+    },
+    {
+      "id": "dig-q-036",
+      "type": "term_explanation",
+      "section": "消化系统总论",
+      "subsection": "消化系统总论",
+      "stem": "名词解释：咽峡",
+      "answer": "咽峡由腭垂（悬雍垂）、两侧腭舌弓和舌根共同围成，是口腔与咽的分界线。",
+      "explanation": "咽峡是口腔通向咽的门户，具有重要的吞咽和发音功能。"
+    },
+    {
+      "id": "dig-q-037",
+      "type": "term_explanation",
+      "section": "十二指肠",
+      "subsection": "十二指肠",
+      "stem": "名词解释：十二指肠悬肌（Treitz韧带）",
+      "answer": "十二指肠悬肌为起于膈肌右脚、止于十二指肠空肠曲的一束平滑肌和纤维结缔组织。其作用是将十二指肠空肠曲固定于腹后壁，是临床上确认空肠起始部的标志，也是区分上、下消化道出血的解剖学标志。",
+      "explanation": "Treitz韧带是腹部外科手术中的重要解剖标志。"
+    },
+    {
+      "id": "dig-q-038",
+      "type": "term_explanation",
+      "section": "胆囊与输胆管道",
+      "subsection": "胆囊与输胆管道",
+      "stem": "名词解释：Calot三角（胆囊三角）",
+      "answer": "由胆囊管、肝总管和肝脏下面围成的三角形区域。胆囊动脉多在此三角内从肝右动脉发出，是胆囊切除术中寻找和结扎胆囊动脉的重要解剖标志。",
+      "explanation": "胆囊切除术中必须准确辨认Calot三角，避免损伤胆管和血管。"
+    },
+    {
+      "id": "dig-q-039",
+      "type": "term_explanation",
+      "section": "直肠与肛管",
+      "subsection": "直肠与肛管",
+      "stem": "名词解释：齿状线（Hilton线）",
+      "answer": "齿状线位于肛管下端，由肛柱下端和肛瓣连成的锯齿状环形线。1.黏膜与皮肤的分界线（以上黏膜来源于内胚层，以下皮肤来源于外胚层）；2.内痔与外痔的分界线（以上的痔称内痔/无痛，以下的痔称外痔/痛）；3.淋巴引流的分界（以上至直肠上淋巴结，以下至腹股沟浅淋巴结）；4.动脉供血的分界。",
+      "explanation": "齿状线是肛管中最重要的解剖标识线，具有重要的临床意义。"
+    },
+    {
+      "id": "dig-q-040",
+      "type": "term_explanation",
+      "section": "胆囊与输胆管道",
+      "subsection": "胆囊与输胆管道",
+      "stem": "名词解释：肝胰壶腹（Vater壶腹）",
+      "answer": "胆总管末端与胰管汇合后形成的膨大结构，穿过十二指肠降部后内侧壁，开口于十二指肠大乳头。周围有Oddi括约肌环绕，控制胆汁和胰液的排出。",
+      "explanation": "Vater壶腹是胆汁和胰液进入十二指肠的共同通道，结石嵌顿于此可致胆胰液逆流。"
+    }
+  ]
+}

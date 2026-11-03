@@ -1,0 +1,91 @@
+{
+  "_comment": "感觉器完整章节——基于感觉器教材内容。含视器、前庭蜗器。",
+  "units": [
+    {
+      "unitId": "sensory-eye",
+      "title": "视器",
+      "subtitle": "眼球与眼的附属结构",
+      "icon": "👁️",
+      "sections": [
+        "视器"
+      ],
+      "subsections": [
+        {
+          "id": "sub-sens-01",
+          "title": "眼球壁的三层结构",
+          "subsection": "视器",
+          "atlas": [
+            "sens-atlas-001",
+            "sens-atlas-002",
+            "sens-atlas-003",
+            "sens-atlas-004",
+            "sens-atlas-006",
+            "sens-atlas-007"
+          ]
+        },
+        {
+          "id": "sub-sens-02",
+          "title": "眼球内容物与折光装置",
+          "subsection": "视器",
+          "atlas": [
+            "sens-atlas-005",
+            "sens-atlas-008"
+          ]
+        },
+        {
+          "id": "sub-sens-03",
+          "title": "眼的附属结构",
+          "subsection": "视器",
+          "atlas": [
+            "sens-atlas-009",
+            "sens-atlas-010",
+            "sens-atlas-011",
+            "sens-atlas-012"
+          ]
+        }
+      ]
+    },
+    {
+      "unitId": "sensory-ear",
+      "title": "前庭蜗器",
+      "subtitle": "听觉与平衡器官",
+      "icon": "👂",
+      "sections": [
+        "前庭蜗器"
+      ],
+      "subsections": [
+        {
+          "id": "sub-sens-04",
+          "title": "外耳与中耳的结构",
+          "subsection": "前庭蜗器",
+          "atlas": [
+            "sens-atlas-013",
+            "sens-atlas-014",
+            "sens-atlas-015",
+            "sens-atlas-016",
+            "sens-atlas-017"
+          ]
+        },
+        {
+          "id": "sub-sens-05",
+          "title": "内耳——骨迷路与膜迷路",
+          "subsection": "前庭蜗器",
+          "atlas": [
+            "sens-atlas-018",
+            "sens-atlas-019",
+            "sens-atlas-020",
+            "sens-atlas-021"
+          ]
+        },
+        {
+          "id": "sub-sens-06",
+          "title": "听觉与平衡的感受器",
+          "subsection": "前庭蜗器",
+          "atlas": [
+            "sens-atlas-022"
+          ]
+        }
+      ]
+    }
+  ]
+}

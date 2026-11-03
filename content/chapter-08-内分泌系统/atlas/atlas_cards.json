@@ -1,0 +1,159 @@
+[
+  {
+    "id": "endo-atlas-001",
+    "image": "图6-1 内分泌系统概观",
+    "page": 1,
+    "title": "内分泌系统概观",
+    "structures": [
+      {
+        "label": "内分泌系统概观",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "内分泌系统",
+      "概观"
+    ],
+    "type": "atlas",
+    "system": "内分泌系统",
+    "section": "内分泌系统总论",
+    "subsection": "内分泌系统总论",
+    "images": [
+      "endo-atlas-001.jpg"
+    ]
+  },
+  {
+    "id": "endo-atlas-002",
+    "image": "图6-6 胸腺",
+    "page": 4,
+    "title": "胸腺",
+    "structures": [
+      {
+        "label": "胸腺",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "胸腺"
+    ],
+    "type": "atlas",
+    "system": "内分泌系统",
+    "section": "内分泌系统总论",
+    "subsection": "内分泌系统总论",
+    "images": [
+      "endo-atlas-002.jpg"
+    ]
+  },
+  {
+    "id": "endo-atlas-003",
+    "image": "图6-3 甲状腺（前面观）",
+    "page": 3,
+    "title": "甲状腺（前面观）",
+    "structures": [
+      {
+        "label": "甲状腺（前面观）",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "甲状腺"
+    ],
+    "type": "atlas",
+    "system": "内分泌系统",
+    "section": "甲状腺与甲状旁腺",
+    "subsection": "甲状腺与甲状旁腺",
+    "images": [
+      "endo-atlas-003.jpg"
+    ]
+  },
+  {
+    "id": "endo-atlas-004",
+    "image": "图6-4 甲状腺和甲状旁腺（后面观）",
+    "page": 3,
+    "title": "甲状腺和甲状旁腺（后面观）",
+    "structures": [
+      {
+        "label": "甲状腺和甲状旁腺（后面观）",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "甲状旁腺"
+    ],
+    "type": "atlas",
+    "system": "内分泌系统",
+    "section": "甲状腺与甲状旁腺",
+    "subsection": "甲状腺与甲状旁腺",
+    "images": [
+      "endo-atlas-004.jpg"
+    ]
+  },
+  {
+    "id": "endo-atlas-005",
+    "image": "图6-5 肾上腺",
+    "page": 4,
+    "title": "肾上腺",
+    "structures": [
+      {
+        "label": "肾上腺",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "肾上腺"
+    ],
+    "type": "atlas",
+    "system": "内分泌系统",
+    "section": "肾上腺",
+    "subsection": "肾上腺",
+    "images": [
+      "endo-atlas-005.jpg"
+    ]
+  },
+  {
+    "id": "endo-atlas-006",
+    "image": "图6-2 垂体和松果体",
+    "page": 2,
+    "title": "垂体和松果体",
+    "structures": [
+      {
+        "label": "垂体和松果体",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "垂体",
+      "松果体"
+    ],
+    "type": "atlas",
+    "system": "内分泌系统",
+    "section": "垂体",
+    "subsection": "垂体",
+    "images": [
+      "endo-atlas-006.jpg"
+    ]
+  },
+  {
+    "id": "endo-atlas-007",
+    "image": "图6-7 胰岛",
+    "page": 5,
+    "title": "胰岛",
+    "structures": [
+      {
+        "label": "胰岛",
+        "desc": ""
+      }
+    ],
+    "tags": [
+      "胰岛",
+      "胰腺"
+    ],
+    "type": "atlas",
+    "system": "内分泌系统",
+    "section": "松果体与胰岛",
+    "subsection": "松果体与胰岛",
+    "images": [
+      "endo-atlas-007.jpg"
+    ]
+  }
+]

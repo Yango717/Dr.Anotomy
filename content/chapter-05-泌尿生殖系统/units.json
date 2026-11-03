@@ -1,0 +1,179 @@
+{
+  "_comment": "泌尿生殖系统完整章节——基于内脏学教材。含泌尿系统+男性生殖+女性生殖。",
+  "units": [
+    {
+      "unitId": "urogen-urinary-kidney",
+      "title": "泌尿系统总论与肾",
+      "subtitle": "组成、肾的形态位置构造",
+      "icon": "📋",
+      "sections": [
+        "泌尿系统总论",
+        "肾"
+      ],
+      "subsections": [
+        {
+          "id": "sub-urog-01",
+          "title": "泌尿系统的组成与功能",
+          "subsection": "泌尿系统总论",
+          "atlas": [
+            "urog-atlas-001"
+          ]
+        },
+        {
+          "id": "sub-urog-02",
+          "title": "肾的形态与位置",
+          "subsection": "肾",
+          "atlas": [
+            "urog-atlas-002",
+            "urog-atlas-003",
+            "urog-atlas-004"
+          ]
+        },
+        {
+          "id": "sub-urog-03",
+          "title": "肾的构造与被膜",
+          "subsection": "肾",
+          "atlas": [
+            "urog-atlas-005",
+            "urog-atlas-006",
+            "urog-atlas-007",
+            "urog-atlas-008"
+          ]
+        }
+      ]
+    },
+    {
+      "unitId": "urogen-ureter-bladder",
+      "title": "输尿管与膀胱",
+      "subtitle": "尿液运输与储存",
+      "icon": "💧",
+      "sections": [
+        "输尿管与膀胱"
+      ],
+      "subsections": [
+        {
+          "id": "sub-urog-04",
+          "title": "输尿管的行程与狭窄",
+          "subsection": "输尿管与膀胱",
+          "atlas": [
+            "urog-atlas-009",
+            "urog-atlas-010",
+            "urog-atlas-011"
+          ]
+        },
+        {
+          "id": "sub-urog-05",
+          "title": "膀胱的形态与位置",
+          "subsection": "输尿管与膀胱",
+          "atlas": [
+            "urog-atlas-012",
+            "urog-atlas-013"
+          ]
+        },
+        {
+          "id": "sub-urog-06",
+          "title": "膀胱三角与尿道",
+          "subsection": "输尿管与膀胱",
+          "atlas": [
+            "urog-atlas-014"
+          ]
+        }
+      ]
+    },
+    {
+      "unitId": "urogen-male-repro",
+      "title": "男性生殖系统",
+      "subtitle": "睾丸、附睾、输精管与前列腺",
+      "icon": "♂️",
+      "sections": [
+        "男性生殖器"
+      ],
+      "subsections": [
+        {
+          "id": "sub-urog-07",
+          "title": "睾丸与附睾的结构",
+          "subsection": "男性生殖器",
+          "atlas": [
+            "urog-atlas-015",
+            "urog-atlas-016",
+            "urog-atlas-017"
+          ]
+        },
+        {
+          "id": "sub-urog-08",
+          "title": "输精管与射精管",
+          "subsection": "男性生殖器",
+          "atlas": [
+            "urog-atlas-018",
+            "urog-atlas-019"
+          ]
+        },
+        {
+          "id": "sub-urog-09",
+          "title": "前列腺与阴茎",
+          "subsection": "男性生殖器",
+          "atlas": [
+            "urog-atlas-020",
+            "urog-atlas-021",
+            "urog-atlas-022",
+            "urog-atlas-023"
+          ]
+        },
+        {
+          "id": "sub-urog-10",
+          "title": "男性尿道",
+          "subsection": "男性生殖器",
+          "atlas": [
+            "urog-atlas-024"
+          ]
+        }
+      ]
+    },
+    {
+      "unitId": "urogen-female-repro",
+      "title": "女性生殖系统",
+      "subtitle": "卵巢、输卵管、子宫与阴道",
+      "icon": "♀️",
+      "sections": [
+        "女性生殖器"
+      ],
+      "subsections": [
+        {
+          "id": "sub-urog-11",
+          "title": "卵巢的位置与固定装置",
+          "subsection": "女性生殖器",
+          "atlas": [
+            "urog-atlas-025",
+            "urog-atlas-026",
+            "urog-atlas-029",
+            "urog-atlas-030"
+          ]
+        },
+        {
+          "id": "sub-urog-12",
+          "title": "输卵管的分部与功能",
+          "subsection": "女性生殖器",
+          "atlas": [
+            "urog-atlas-026"
+          ]
+        },
+        {
+          "id": "sub-urog-13",
+          "title": "子宫的形态与位置",
+          "subsection": "女性生殖器",
+          "atlas": [
+            "urog-atlas-027"
+          ]
+        },
+        {
+          "id": "sub-urog-14",
+          "title": "子宫的固定装置",
+          "subsection": "女性生殖器",
+          "atlas": [
+            "urog-atlas-028"
+          ]
+        }
+      ]
+    }
+  ]
+}

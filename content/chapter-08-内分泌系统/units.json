@@ -1,0 +1,87 @@
+{
+  "_comment": "内分泌系统完整章节——基于内分泌系统教材。以小而精的体量覆盖核心内分泌腺。",
+  "units": [
+    {
+      "unitId": "endocrine-glands",
+      "title": "内分泌腺",
+      "subtitle": "甲状腺、甲状旁腺与肾上腺",
+      "icon": "🦋",
+      "sections": [
+        "内分泌系统总论",
+        "甲状腺与甲状旁腺",
+        "肾上腺"
+      ],
+      "subsections": [
+        {
+          "id": "sub-endo-01",
+          "title": "内分泌系统的组成与特点",
+          "subsection": "内分泌系统总论",
+          "atlas": [
+            "endo-atlas-001",
+            "endo-atlas-002"
+          ]
+        },
+        {
+          "id": "sub-endo-02",
+          "title": "甲状腺的形态与功能",
+          "subsection": "甲状腺与甲状旁腺",
+          "atlas": [
+            "endo-atlas-003"
+          ]
+        },
+        {
+          "id": "sub-endo-03",
+          "title": "甲状旁腺的位置与功能",
+          "subsection": "甲状腺与甲状旁腺",
+          "atlas": [
+            "endo-atlas-004"
+          ]
+        },
+        {
+          "id": "sub-endo-04",
+          "title": "肾上腺的结构与功能",
+          "subsection": "肾上腺",
+          "atlas": [
+            "endo-atlas-005"
+          ]
+        }
+      ]
+    },
+    {
+      "unitId": "endocrine-pituitary",
+      "title": "垂体与其他内分泌腺",
+      "subtitle": "垂体、松果体与胰岛",
+      "icon": "🧠",
+      "sections": [
+        "垂体",
+        "松果体与胰岛"
+      ],
+      "subsections": [
+        {
+          "id": "sub-endo-05",
+          "title": "垂体的位置与分部",
+          "subsection": "垂体",
+          "atlas": [
+            "endo-atlas-006"
+          ]
+        },
+        {
+          "id": "sub-endo-06",
+          "title": "垂体分泌的激素",
+          "subsection": "垂体",
+          "atlas": [
+            "endo-atlas-006"
+          ]
+        },
+        {
+          "id": "sub-endo-07",
+          "title": "松果体与胰岛",
+          "subsection": "松果体与胰岛",
+          "atlas": [
+            "endo-atlas-007"
+          ]
+        }
+      ]
+    }
+  ]
+}

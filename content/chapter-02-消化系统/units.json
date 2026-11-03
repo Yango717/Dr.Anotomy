@@ -1,0 +1,220 @@
+{
+  "_comment": "消化系统完整章节——基于内脏学教材内容。sections 字段用于从 flashcards/quiz 中认领数据。",
+  "units": [
+    {
+      "unitId": "digestive-overview",
+      "title": "消化系统总论",
+      "subtitle": "组成、功能与口腔咽",
+      "icon": "📋",
+      "sections": [
+        "消化系统总论",
+        "口腔",
+        "咽"
+      ],
+      "subsections": [
+        {
+          "id": "sub-dig-01",
+          "title": "消化系统的组成与功能",
+          "subsection": "消化系统总论",
+          "atlas": [
+            "dig-atlas-001"
+          ]
+        },
+        {
+          "id": "sub-dig-02",
+          "title": "口腔的分部与结构",
+          "subsection": "口腔",
+          "atlas": [
+            "dig-atlas-002",
+            "dig-atlas-003"
+          ]
+        },
+        {
+          "id": "sub-dig-03",
+          "title": "牙的形态与分类",
+          "subsection": "口腔",
+          "atlas": [
+            "dig-atlas-004",
+            "dig-atlas-005",
+            "dig-atlas-006"
+          ]
+        },
+        {
+          "id": "sub-dig-04",
+          "title": "舌的形态与舌肌",
+          "subsection": "口腔",
+          "atlas": [
+            "dig-atlas-007",
+            "dig-atlas-009",
+            "dig-atlas-010"
+          ]
+        },
+        {
+          "id": "sub-dig-05",
+          "title": "唾液腺的位置与开口",
+          "subsection": "口腔",
+          "atlas": [
+            "dig-atlas-008",
+            "dig-atlas-011"
+          ]
+        },
+        {
+          "id": "sub-dig-06",
+          "title": "咽的形态、位置与分部",
+          "subsection": "咽",
+          "atlas": [
+            "dig-atlas-012",
+            "dig-atlas-013",
+            "dig-atlas-014"
+          ]
+        }
+      ]
+    },
+    {
+      "unitId": "digestive-esophagus-stomach",
+      "title": "食管与胃",
+      "subtitle": "上消化道核心器官",
+      "icon": "🔽",
+      "sections": [
+        "食管",
+        "胃"
+      ],
+      "subsections": [
+        {
+          "id": "sub-dig-07",
+          "title": "食管的位置与三个狭窄",
+          "subsection": "食管",
+          "atlas": [
+            "dig-atlas-015"
+          ]
+        },
+        {
+          "id": "sub-dig-08",
+          "title": "胃的形态与分部",
+          "subsection": "胃",
+          "atlas": [
+            "dig-atlas-016",
+            "dig-atlas-017"
+          ]
+        },
+        {
+          "id": "sub-dig-09",
+          "title": "胃的位置与毗邻",
+          "subsection": "胃",
+          "atlas": [
+            "dig-atlas-018",
+            "dig-atlas-019"
+          ]
+        }
+      ]
+    },
+    {
+      "unitId": "digestive-small-intestine",
+      "title": "小肠",
+      "subtitle": "消化吸收的主要场所",
+      "icon": "🌀",
+      "sections": [
+        "十二指肠",
+        "空肠与回肠"
+      ],
+      "subsections": [
+        {
+          "id": "sub-dig-10",
+          "title": "十二指肠的形态与分部",
+          "subsection": "十二指肠",
+          "atlas": [
+            "dig-atlas-020",
+            "dig-atlas-021"
+          ]
+        },
+        {
+          "id": "sub-dig-11",
+          "title": "空肠与回肠的比较",
+          "subsection": "空肠与回肠",
+          "atlas": [
+            "dig-atlas-022",
+            "dig-atlas-023"
+          ]
+        }
+      ]
+    },
+    {
+      "unitId": "digestive-large-intestine",
+      "title": "大肠",
+      "subtitle": "水分吸收与粪便形成",
+      "icon": "🔁",
+      "sections": [
+        "盲肠与阑尾",
+        "结肠",
+        "直肠与肛管"
+      ],
+      "subsections": [
+        {
+          "id": "sub-dig-12",
+          "title": "盲肠与阑尾的位置",
+          "subsection": "盲肠与阑尾",
+          "atlas": [
+            "dig-atlas-024"
+          ]
+        },
+        {
+          "id": "sub-dig-13",
+          "title": "结肠的分部与特征",
+          "subsection": "结肠",
+          "atlas": [
+            "dig-atlas-025"
+          ]
+        },
+        {
+          "id": "sub-dig-14",
+          "title": "直肠与肛管的构造",
+          "subsection": "直肠与肛管",
+          "atlas": [
+            "dig-atlas-026",
+            "dig-atlas-027"
+          ]
+        }
+      ]
+    },
+    {
+      "unitId": "digestive-liver-pancreas",
+      "title": "肝与胰",
+      "subtitle": "消化腺与代谢中枢",
+      "icon": "🧬",
+      "sections": [
+        "肝",
+        "胆囊与输胆管道",
+        "胰"
+      ],
+      "subsections": [
+        {
+          "id": "sub-dig-15",
+          "title": "肝的形态与位置",
+          "subsection": "肝",
+          "atlas": [
+            "dig-atlas-028",
+            "dig-atlas-029",
+            "dig-atlas-030",
+            "dig-atlas-031"
+          ]
+        },
+        {
+          "id": "sub-dig-16",
+          "title": "胆囊与输胆管道",
+          "subsection": "胆囊与输胆管道",
+          "atlas": [
+            "dig-atlas-032"
+          ]
+        },
+        {
+          "id": "sub-dig-17",
+          "title": "胰的形态与功能",
+          "subsection": "胰",
+          "atlas": [
+            "dig-atlas-033"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import AIAvatar from '../../components/AIAvatar/AIAvatar'
 import ProgressRing from '../../components/ProgressRing/ProgressRing'
@@ -7,6 +7,7 @@ import useProgressStore, { STEPS, STEP_LABELS } from '../../stores/progressStore
 import useChatStore from '../../stores/chatStore'
 import useUserStore from '../../stores/userStore'
 import { aiApi } from '../../utils/api'
+import { hasDemoData, applyDemoData } from '../../utils/demoSeed'
 import './HomePage.css'
 
 export default function HomePage() {
@@ -14,12 +15,13 @@ export default function HomePage() {
   const {
     chapters, subProgress, overallProgress, aiSuggestion,
     dailyPlan, setDailyPlan, setAiSuggestion, getNextPlanItem, todayStats,
-    streakDays, points,
+    streakDays, points, unitsLoaded,
   } = useProgressStore()
   const { hasIntroduced, markIntroduced, addAssistantMessage, openChat } = useChatStore()
   const { name, hasName, setName } = useUserStore()
   const [expandedChapter, setExpandedChapter] = useState(null)
   const [planLoading, setPlanLoading] = useState(false)
+  const [planExpanded, setPlanExpanded] = useState(false)
 
   // A1 名字弹窗
   const [showNameModal, setShowNameModal] = useState(!hasName)
@@ -47,7 +49,7 @@ export default function HomePage() {
 
   // === Effect 1: 获取问候语 + 每日计划（纯数据获取，不操作 Zustand/聊天） ===
   useEffect(() => {
-    if (!nameResolved) return // 等用户填完名字再问候，确保称呼个性化
+    if (!nameResolved || !unitsLoaded) return // 等名字 + 全部单元加载完，确保总数/进度准确
     let cancelled = false
     const uName = useUserStore.getState().name
 
@@ -109,7 +111,7 @@ export default function HomePage() {
 
     init()
     return () => { cancelled = true }
-  }, [nameResolved]) // 名字确定后执行一次
+  }, [nameResolved, unitsLoaded]) // 名字确定 + 单元加载完成后执行一次
 
   // === Effect 2: 收到问候语后，打开聊天面板并展示 ===
   useEffect(() => {
@@ -146,6 +148,32 @@ export default function HomePage() {
     subProgress[id]?.step === STEPS.COMPLETE
   ).length
   const todayTotal = dailyPlan?.todayTarget?.length || 0
+
+  // 检测演示数据是否缺失（用于显示"载入演示数据"按钮）
+  const missingDemoData = useMemo(() => !hasDemoData(), [subProgress, chapters])
+
+  // 完整计划清单：把今日目标 subId 解析为 {章节, 小节, 完成状态}
+  const todayPlanItems = useMemo(() => {
+    const list = []
+    const targets = dailyPlan?.todayTarget || []
+    Object.entries(chapters).forEach(([chId, ch]) => {
+      ch.subsections.forEach(sub => {
+        if (targets.includes(sub.id)) {
+          list.push({
+            id: sub.id,
+            title: sub.title,
+            chapterTitle: ch.title,
+            done: subProgress[sub.id]?.step === STEPS.COMPLETE,
+          })
+        }
+      })
+    })
+    // 若个别目标没解析到，按 id 兜底显示
+    targets.forEach(id => {
+      if (!list.some(i => i.id === id)) list.push({ id, title: id, chapterTitle: '', done: subProgress[id]?.step === STEPS.COMPLETE })
+    })
+    return list
+  }, [dailyPlan, chapters, subProgress])
 
   // A1 名字处理
   const submitName = () => {
@@ -224,6 +252,19 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* 演示数据缺失提示（点一下即种好） */}
+      {missingDemoData && (
+        <section className="home-demo-hint card">
+          <p className="home-demo-hint__text">🎬 当前为空白演示环境，可一键载入演示数据（画像/进度/计划）</p>
+          <button
+            className="btn btn-primary"
+            onClick={() => { try { applyDemoData() } catch {} location.reload() }}
+          >
+            载入演示数据
+          </button>
+        </section>
+      )}
+
       {/* 妍学姐的今日计划 */}
       {dailyPlan && (
         <section className="home-plan card">
@@ -243,6 +284,40 @@ export default function HomePage() {
 
           {dailyPlan.planText && (
             <p className="home-plan__text">{dailyPlan.planText}</p>
+          )}
+
+          {/* 完整计划展开栏 */}
+          <button
+            className="home-plan__toggle"
+            onClick={() => setPlanExpanded(v => !v)}
+            aria-expanded={planExpanded}
+          >
+            {planExpanded ? '收起完整计划 ▲' : '查看完整计划 ▼'}
+          </button>
+
+          {planExpanded && (
+            <div className="home-plan__detail">
+              <div className="home-plan__days">
+                第 {dailyPlan.dayNumber || 1} 天 / 共 {dailyPlan.totalDays || 1} 天
+              </div>
+              {dailyPlan.planText && (
+                <p className="home-plan__fulltext">{dailyPlan.planText}</p>
+              )}
+              <div className="home-plan__target">
+                <h4 className="home-plan__target-title">今日目标 · {todayPlanItems.length} 个小节</h4>
+                <ul className="home-plan__target-list">
+                  {todayPlanItems.map(item => (
+                    <li key={item.id} className={`home-plan__target-item${item.done ? ' home-plan__target-item--done' : ''}`}>
+                      <span className="home-plan__target-status">{item.done ? '✓' : '○'}</span>
+                      <span className="home-plan__target-text">
+                        {item.chapterTitle ? `${item.chapterTitle} · ` : ''}{item.title}
+                      </span>
+                      {item.done && <span className="home-plan__target-flag">已完成</span>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
           )}
 
           {nextPlanItem ? (
@@ -290,7 +365,7 @@ export default function HomePage() {
 
       {/* 章节列表 */}
       <section className="home-chapters">
-        <h2 className="home-section-title">运动系统</h2>
+        <h2 className="home-section-title">学习章节</h2>
             {chapterIds.map(chId => {
               const ch = chapters[chId]
               const stats = getChapterStats(chId)
