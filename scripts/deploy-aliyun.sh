@@ -14,6 +14,28 @@ PORT="${PORT:-3001}"
 DATA_DIR="${DATA_DIR:-/opt/anatomy-data}"
 DB_PATH="${DB_PATH:-$DATA_DIR/anatomy.db}"
 
+# 1G 内存自动加 2G swap，避免 npm build 被杀
+MEM_MB=$(free -m | awk '/Mem:/{print $2}')
+if [ "${MEM_MB:-0}" -lt 2048 ] && ! swapon --show 2>/dev/null | grep -q .; then
+  echo "内存较小（${MEM_MB}MB），创建 2G swap ..."
+  if ! fallocate -l 2G /swapfile 2>/dev/null; then
+    dd if=/dev/zero of=/swapfile bs=1M count=2048 status=none
+  fi
+  chmod 600 /swapfile
+  mkswap /swapfile >/dev/null
+  swapon /swapfile
+  grep -q '/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
+fi
+
+# 端口被占用时自动顺延，避免和服务器上旧服务冲突
+if command -v ss >/dev/null 2>&1; then
+  while ss -ltn 2>/dev/null | awk '{print $4}' | grep -qE "[:.]${PORT}$"; do
+    echo "端口 ${PORT} 已被占用，改用 $((PORT + 1))"
+    PORT=$((PORT + 1))
+  done
+fi
+echo "将使用端口: $PORT"
+
 echo "[1/7] 安装基础工具"
 if command -v apt-get >/dev/null 2>&1; then
   apt-get update -y
@@ -75,7 +97,12 @@ mkdir -p "$DATA_DIR"
 chmod 700 "$DATA_DIR"
 
 if [ -f "$REPO_DIR/server/.env" ]; then
-  echo "已存在 server/.env，保留原配置（如需更换 key 请手动编辑）"
+  echo "已存在 server/.env，保留原配置（更新 PORT=$PORT）"
+  if grep -q '^PORT=' "$REPO_DIR/server/.env"; then
+    sed -i "s/^PORT=.*/PORT=$PORT/" "$REPO_DIR/server/.env"
+  else
+    echo "PORT=$PORT" >> "$REPO_DIR/server/.env"
+  fi
 else
   read -rsp "请输入 DEEPSEEK_API_KEY（输入不回显）: " DEEPSEEK_KEY
   echo
