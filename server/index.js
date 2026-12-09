@@ -25,6 +25,9 @@ app.use(express.json({ limit: '1mb' }))
 const db = await initDB()
 app.use((req, res, next) => {
   req.db = db
+  // 浏览器匿名学习 ID：隔离答题/错题/诊断数据
+  const raw = String(req.get('x-learner-id') || '').trim()
+  req.learnerId = /^[A-Za-z0-9_-]{1,64}$/.test(raw) ? raw : 'anonymous'
   next()
 })
 
@@ -48,8 +51,8 @@ app.post('/api/reset', (req, res) => {
       return res.status(403).json({ ok: false, message: '重置未启用或令牌错误' })
     }
     const db = req.db
-    db.run('DELETE FROM quiz_attempts')
-    db.run('DELETE FROM error_book')
+    db.run('DELETE FROM quiz_attempts WHERE learner_id = ?', [req.learnerId])
+    db.run('DELETE FROM error_book WHERE learner_id = ?', [req.learnerId])
     db.run('DELETE FROM chat_history')
     db.run('DELETE FROM unit_progress')
     db.run("INSERT INTO unit_progress (unit_id, phase) VALUES ('bone', 'flashcard')")

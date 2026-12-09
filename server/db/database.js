@@ -43,6 +43,7 @@ export async function initDB() {
   db.run(`
     CREATE TABLE IF NOT EXISTS quiz_attempts (
       id         INTEGER PRIMARY KEY AUTOINCREMENT,
+      learner_id TEXT NOT NULL DEFAULT 'anonymous',
       unit_id    TEXT NOT NULL,
       question_id TEXT NOT NULL,
       user_answer  TEXT,
@@ -54,6 +55,7 @@ export async function initDB() {
   db.run(`
     CREATE TABLE IF NOT EXISTS error_book (
       id           INTEGER PRIMARY KEY AUTOINCREMENT,
+      learner_id   TEXT NOT NULL DEFAULT 'anonymous',
       unit_id      TEXT NOT NULL,
       question_id  TEXT NOT NULL,
       question     TEXT NOT NULL,
@@ -81,6 +83,20 @@ export async function initDB() {
       created_at TEXT DEFAULT (datetime('now'))
     )
   `)
+
+  // 旧数据库迁移：补 learner_id 列；老数据归到 anonymous，不会串给新浏览器
+  function ensureColumn(table, column, definition) {
+    const info = db.exec(`PRAGMA table_info(${table})`)
+    const columns = info[0]?.values?.map(row => row[1]) || []
+    if (!columns.includes(column)) {
+      db.run(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`)
+      console.log(`[db] migrated ${table}.${column}`)
+    }
+  }
+  ensureColumn('quiz_attempts', 'learner_id', "TEXT NOT NULL DEFAULT 'anonymous'")
+  ensureColumn('error_book', 'learner_id', "TEXT NOT NULL DEFAULT 'anonymous'")
+  db.run('CREATE INDEX IF NOT EXISTS idx_quiz_attempts_learner ON quiz_attempts(learner_id, unit_id)')
+  db.run('CREATE INDEX IF NOT EXISTS idx_error_book_learner ON error_book(learner_id, created_at)')
 
   // 初始化默认进度数据
   const existing = db.exec("SELECT COUNT(*) as cnt FROM unit_progress")

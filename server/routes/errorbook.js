@@ -6,28 +6,30 @@ const router = Router()
 router.get('/', (req, res) => {
   try {
     const db = req.db
-    const rows = db.exec(`
+    const stmt = db.prepare(`
       SELECT id, unit_id, question_id, question, user_answer, correct_answer, review_count, next_review, created_at
       FROM error_book
+      WHERE learner_id = ?
       ORDER BY created_at DESC
     `)
+    stmt.bind([req.learnerId])
 
     const errors = []
-    if (rows.length) {
-      for (const row of rows[0].values) {
-        errors.push({
-          id: row[0],
-          unitId: row[1],
-          questionId: row[2],
-          question: row[3],
-          userAnswer: row[4],
-          correctAnswer: row[5],
-          reviewCount: row[6],
-          nextReview: row[7],
-          createdAt: row[8],
-        })
-      }
+    while (stmt.step()) {
+      const row = stmt.getAsObject()
+      errors.push({
+        id: row.id,
+        unitId: row.unit_id,
+        questionId: row.question_id,
+        question: row.question,
+        userAnswer: row.user_answer,
+        correctAnswer: row.correct_answer,
+        reviewCount: row.review_count,
+        nextReview: row.next_review,
+        createdAt: row.created_at,
+      })
     }
+    stmt.free()
 
     res.json(errors)
   } catch (err) {
@@ -47,8 +49,8 @@ router.put('/:errorId/review', (req, res) => {
       UPDATE error_book
       SET review_count = review_count + 1,
           next_review = datetime('now', '+' || (review_count + 1) || ' days')
-      WHERE id = ?
-    `, [errorId])
+      WHERE id = ? AND learner_id = ?
+    `, [errorId, req.learnerId])
     db.save()
 
     res.json({ success: true })

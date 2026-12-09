@@ -8,6 +8,7 @@
  * 运行：node scripts/features.e2e.mjs
  */
 import { chromium } from 'playwright'
+import { setLearner, seedErrors } from './e2e-helpers.mjs'
 
 const BASE = 'http://localhost:5173'
 let failed = 0
@@ -83,6 +84,9 @@ try {
   // 3. 错题本按单元分组
   {
     const page = await ctx.newPage()
+    const learnerId = `e2e-features-${Date.now()}`
+    await setLearner(page, learnerId)
+    await seedErrors(BASE, page.request, learnerId)
     await page.goto(`${BASE}/errorbook`, { waitUntil: 'networkidle' })
     await page.waitForTimeout(1200)
     const text = await page.locator('body').innerText()

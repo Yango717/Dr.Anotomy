@@ -10,6 +10,7 @@
  * 运行：node scripts/grounded-ui.e2e.mjs
  */
 import { chromium } from 'playwright'
+import { setLearner, seedErrors } from './e2e-helpers.mjs'
 
 const BASE = 'http://localhost:5173'
 let failed = 0
@@ -95,6 +96,9 @@ try {
   {
     const page = await ctx.newPage()
     await resetChatStorage(page)
+    const learnerId = `e2e-grounded-${Date.now()}`
+    await setLearner(page, learnerId)
+    await seedErrors(BASE, page.request, learnerId)
     await mockChat(page, '这道题应选梨状肌 [K1]。')
     await page.goto(`${BASE}/errorbook`, { waitUntil: 'networkidle' })
     await page.waitForTimeout(800)

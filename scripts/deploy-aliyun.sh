@@ -14,6 +14,15 @@ PORT="${PORT:-3001}"
 DATA_DIR="${DATA_DIR:-/opt/anatomy-data}"
 DB_PATH="${DB_PATH:-$DATA_DIR/anatomy.db}"
 
+# 更新部署时沿用已有端口，并先停掉自己的 PM2 程序，避免把它当成“端口占用”
+if [ -f "$REPO_DIR/server/.env" ]; then
+  EXISTING_PORT=$(grep '^PORT=' "$REPO_DIR/server/.env" | head -1 | cut -d= -f2 | tr -d '[:space:]')
+  if [ -n "${EXISTING_PORT:-}" ]; then PORT="$EXISTING_PORT"; fi
+fi
+if command -v pm2 >/dev/null 2>&1 && pm2 describe anatomy >/dev/null 2>&1; then
+  pm2 stop anatomy >/dev/null 2>&1 || true
+fi
+
 # 1G 内存自动加 2G swap，避免 npm build 被杀
 MEM_MB=$(free -m | awk '/Mem:/{print $2}')
 if [ "${MEM_MB:-0}" -lt 2048 ] && ! swapon --show 2>/dev/null | grep -q .; then

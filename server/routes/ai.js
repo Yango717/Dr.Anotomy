@@ -205,10 +205,10 @@ router.get('/suggestion/:unitId', async (req, res) => {
     // sql.js 的 exec() 不支持参数绑定，需用 prepare().bind()
     const stmt = db.prepare(`
       SELECT question_id, correct FROM quiz_attempts
-      WHERE unit_id = ?
+      WHERE unit_id = ? AND learner_id = ?
       ORDER BY created_at DESC LIMIT 20
     `)
-    stmt.bind([unitId])
+    stmt.bind([unitId, req.learnerId])
     const attemptRows = []
     while (stmt.step()) {
       attemptRows.push(stmt.getAsObject())
@@ -399,32 +399,40 @@ router.post('/diagnose', async (req, res) => {
     // 1) 按章节聚合答题正确率
     const units = []
     let totalAll = 0, correctAll = 0
-    const aggRows = db.exec(`
+    const aggStmt = db.prepare(`
       SELECT unit_id, COUNT(*) AS total, SUM(correct) AS correct
-      FROM quiz_attempts GROUP BY unit_id
+      FROM quiz_attempts
+      WHERE learner_id = ?
+      GROUP BY unit_id
     `)
-    if (aggRows.length) {
-      for (const row of aggRows[0].values) {
-        const [unitId, total, correct] = row
-        const acc = total > 0 ? Math.round((correct / total) * 100) : 0
-        totalAll += total
-        correctAll += correct || 0
-        units.push({ id: unitId, name: UNIT_NAMES[unitId] || unitId, attempts: total, accuracy: acc })
-      }
+    aggStmt.bind([req.learnerId])
+    while (aggStmt.step()) {
+      const row = aggStmt.getAsObject()
+      const unitId = row.unit_id
+      const total = row.total
+      const correct = row.correct
+      const acc = total > 0 ? Math.round((correct / total) * 100) : 0
+      totalAll += total
+      correctAll += correct || 0
+      units.push({ id: unitId, name: UNIT_NAMES[unitId] || unitId, attempts: total, accuracy: acc })
     }
+    aggStmt.free()
     const overallAccuracy = totalAll > 0 ? Math.round((correctAll / totalAll) * 100) : null
 
     // 2) 近期错题
     const recentWrong = []
-    const wrongRows = db.exec(`
+    const wrongStmt = db.prepare(`
       SELECT question, user_answer, correct_answer
-      FROM error_book ORDER BY created_at DESC LIMIT 8
+      FROM error_book
+      WHERE learner_id = ?
+      ORDER BY created_at DESC LIMIT 8
     `)
-    if (wrongRows.length) {
-      for (const row of wrongRows[0].values) {
-        recentWrong.push({ question: row[0], userAnswer: row[1], correctAnswer: row[2] })
-      }
+    wrongStmt.bind([req.learnerId])
+    while (wrongStmt.step()) {
+      const row = wrongStmt.getAsObject()
+      recentWrong.push({ question: row.question, userAnswer: row.user_answer, correctAnswer: row.correct_answer })
     }
+    wrongStmt.free()
 
     // 3) AI 诊断
     const diag = await diagnoseLearning({ units, overallAccuracy, recentWrong })

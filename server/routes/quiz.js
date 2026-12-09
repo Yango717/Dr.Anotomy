@@ -267,9 +267,9 @@ router.post('/:unitId/submit', (req, res) => {
 
         try {
           db.run(`
-            INSERT INTO error_book (unit_id, question_id, question, user_answer, correct_answer)
-            VALUES (?, ?, ?, ?, ?)
-          `, [unitId, question.id, question.stem, userDisplay, correctDisplay])
+            INSERT INTO error_book (learner_id, unit_id, question_id, question, user_answer, correct_answer)
+            VALUES (?, ?, ?, ?, ?, ?)
+          `, [req.learnerId, unitId, question.id, question.stem, userDisplay, correctDisplay])
         } catch (dbErr) {
           console.error('Error book insert failed:', dbErr.message)
         }
@@ -277,9 +277,9 @@ router.post('/:unitId/submit', (req, res) => {
 
       try {
         db.run(`
-          INSERT INTO quiz_attempts (unit_id, question_id, user_answer, correct)
-          VALUES (?, ?, ?, ?)
-        `, [unitId, question.id, String(userAnswer || ''), checkResult ? 1 : 0])
+          INSERT INTO quiz_attempts (learner_id, unit_id, question_id, user_answer, correct)
+          VALUES (?, ?, ?, ?, ?)
+        `, [req.learnerId, unitId, question.id, String(userAnswer || ''), checkResult ? 1 : 0])
       } catch (dbErr) {
         console.error('Quiz attempt insert failed:', dbErr.message)
       }

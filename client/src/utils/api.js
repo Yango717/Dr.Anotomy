@@ -6,6 +6,7 @@
  * 超时后抛出「请求超时」，由调用方展示降级文案，避免界面无限等待。
  */
 import { fetchWithTimeout } from './http'
+import { getLearnerId } from './learner'
 
 // 本地开发用相对路径（Vite 代理到 3001）；
 // Cloudflare Pages 若直连独立后端，可在构建时设置 VITE_API_BASE=https://xxx/api
@@ -21,8 +22,12 @@ async function request(path, options = {}) {
   const url = `${BASE}${path}`
   const { timeout = DEFAULT_TIMEOUT, ...fetchOptions } = options
   const res = await fetchWithTimeout(url, {
-    headers: { 'Content-Type': 'application/json' },
     ...fetchOptions,
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Learner-Id': getLearnerId(),
+      ...(fetchOptions.headers || {}),
+    },
   }, timeout)
   if (!res.ok) {
     const err = await res.json().catch(() => ({ message: res.statusText }))
