@@ -7,7 +7,7 @@
     "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
     "dev:client": "cd client && npm run dev",
     "dev:server": "cd server && npm run dev",
-    "build": "cd client && npm run build",
+    "build": "node scripts/ensure-client-deps.mjs && cd client && npm run build",
     "install:all": "npm install && cd client && npm install && cd ../server && npm install",
     "test": "node --test client/src/utils/http.test.mjs client/src/utils/sourceLinks.test.mjs client/src/utils/text.test.mjs client/src/utils/plan.test.mjs client/src/utils/errorbook.test.mjs client/src/utils/learnerProfile.test.mjs server/services/aiService.test.mjs server/services/knowledgeBase.test.mjs server/services/grounding.test.mjs scripts/api-integrity.test.mjs scripts/content-quality.test.mjs && node scripts/validate-content.mjs && node scripts/validate-atlas-mapping.mjs",
     "test:e2e": "node scripts/retest-reload.e2e.mjs && node scripts/grounded-ui.e2e.mjs && node scripts/features.e2e.mjs && node scripts/memory.e2e.mjs"
