@@ -144,7 +144,33 @@ curl -X POST https://你的后端域名/api/reset \
 
 ---
 
-## 六、上线前检查清单
+## 六、常见失败排查
+
+### 1. `vite: not found`
+已修复：根目录 `npm run build` 会检查 `client/node_modules`，缺失时自动在 `client/` 执行 `npm ci --include=dev`。
+
+### 2. `Executing user deploy command: npx wrangler deploy` + `Missing entry-point`
+
+说明当前项目在用 **Worker 的方式部署**，而本应用需要的是 **Pages 项目**。
+
+- **首选**：在 Cloudflare 控制台：
+  `Workers & Pages → Create → Pages → Connect to Git`，选择 `Dr.Anotomy`。
+  - Build command：`npm run build`
+  - Build output directory：`client/dist`
+  - **不要填写 Deploy command**
+- 如果确认当前已经是 **Pages 项目**，但设置了自定义 Deploy command：
+  - 把 `npx wrangler deploy` 清空；或改成：
+    ```bash
+    npx wrangler pages deploy client/dist
+    ```
+- 如果项目是 Worker（地址是 `*.workers.dev`），建议新建 Pages 项目；Workers 模式不会使用 `functions/api` 和 Pages 的 `_redirects`。
+
+### 3. 页面能打开但所有数据为空/接口报错
+说明前端部署成功，但 API 后端还没配置：
+- 部署 Node 后端，然后设置 `VITE_API_BASE=https://后端域名/api`（推荐），或 `BACKEND_URL=https://后端域名`（Pages Function 代理）。
+- 没有后端时，内容、测验、AI 都没有数据。
+
+## 七、上线前检查清单
 
 - [ ] `server/.env` 没有进 Git
 - [ ] `server/db/anatomy.db` 没有进 Git
