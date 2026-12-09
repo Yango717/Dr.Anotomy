@@ -1,0 +1,14 @@
+.git
+node_modules
+client/node_modules
+server/node_modules
+client/dist
+server/db/anatomy.db
+.env
+server/.env
+.dev.vars
+_screenshots
+_*_raw.txt
+_track3_desc.pdf
+first-visit.png
+home-after-intro.png

@@ -8,10 +8,55 @@
 
 | 方案 | 组成 | 可靠性 | 工作量 |
 |---|---|---|---|
-| **A. 推荐** | Cloudflare Pages（前端）+ Render/Railway/Fly/VPS（Node 后端） | 高，现有代码直接可用 | 小 |
+| **0. 单服务（最稳）** | 一个 Node 服务同时托管前端 `client/dist` + API | 最高：同源、无 CORS、无 Pages Function、无构建时 API 地址 | 小 |
+| A. 前后端分离 | Cloudflare Pages（前端）+ Render/Railway/Fly/VPS（Node 后端） | 高，但多两个配置点（CORS / VITE_API_BASE） | 中 |
 | B. 全 Cloudflare | Pages + Workers/Pages Functions + D1/R2 重写后端 | 需要重写 | 大 |
 
-本仓库已经为 **方案 A** 做好配置，并附带一个可选的 Pages Function 反向代理（`functions/api/[[path]].js`）。
+**推荐方案 0**：一个服务、一个域名，最接近传统网站，评委打开不会遇到跨域或冷启动配置问题（前提是实例常驻）。
+
+---
+
+## 方案 0：单服务（推荐，最省心）
+
+`server/index.js` 已经支持同时托管 `client/dist` 和 `/api/*`。部署一个 Node 进程即可。
+
+### 本地/服务器直接跑
+
+```bash
+npm run install:all
+npm run build
+npm start
+# 打开 http://localhost:3001
+```
+
+### Docker / VPS（推荐）
+
+```bash
+cp server/.env.example server/.env
+# 编辑 server/.env，填入 DEEPSEEK_API_KEY
+docker compose up -d --build
+# 打开 http://服务器IP:3001
+```
+
+- 数据库持久化在 `./data/anatomy.db`（compose 已挂载）
+- `restart: unless-stopped`，服务器重启会自动拉起
+- 有域名时用 Caddy/Nginx 反代到 3001；Cloudflare 只做 DNS/代理即可，不是必须
+
+### Render / Railway 单服务
+
+- Root Directory：**仓库根目录**（不是 `server`）
+- Build Command：`npm run install:all && npm run build`
+- Start Command：`npm start`
+- 环境变量：`DEEPSEEK_API_KEY`、`RESET_TOKEN`、`DB_PATH`（持久磁盘路径）
+- 选择**常驻实例**（Render 免费会休眠；评委会遇到冷启动）
+
+单服务模式下**不需要** Cloudflare Pages、`VITE_API_BASE`、`CORS_ORIGIN` 或 `functions/api` 代理。
+
+---
+
+## 方案 A：前后端分离（Cloudflare Pages + Node 后端）
+
+本仓库也为该方案准备了配置，并附带可选的 Pages Function 反向代理（`functions/api/[[path]].js`）。
 
 ---
 

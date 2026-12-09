@@ -1,4 +1,7 @@
 import 'dotenv/config'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import express from 'express'
 import cors from 'cors'
 import { initDB } from './db/database.js'
@@ -58,6 +61,19 @@ app.post('/api/reset', (req, res) => {
     res.status(500).json({ ok: false })
   }
 })
+
+// — 单服务模式：同时托管前端构建产物 client/dist —
+// 这样部署一个 Node 服务即可，前端和 API 同源，不需要 Cloudflare Pages/CORS。
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const CLIENT_DIST = path.resolve(__dirname, '..', 'client', 'dist')
+if (fs.existsSync(path.join(CLIENT_DIST, 'index.html'))) {
+  app.use(express.static(CLIENT_DIST, { index: false, maxAge: '1h' }))
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api/')) return next()
+    res.sendFile(path.join(CLIENT_DIST, 'index.html'))
+  })
+  console.log(`🖥️ 单服务模式：前端静态文件 → ${CLIENT_DIST}`)
+}
 
 // — Start —
 app.listen(PORT, () => {
