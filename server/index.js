@@ -7,16 +7,16 @@ import progressRoutes from './routes/progress.js'
 import quizRoutes from './routes/quiz.js'
 import errorBookRoutes from './routes/errorbook.js'
 import contentRoutes from './routes/content.js'
-import ttsRoutes from './routes/tts.js'
-import sttRoutes from './routes/stt.js'
 
 const app = express()
 const PORT = process.env.PORT || 3001
 
 // — Middleware —
-app.use(cors())
-// 全局 body 上限提到 5mb：语音识别音频(base64)可达数MB，默认100kb会被413拒绝
-app.use(express.json({ limit: '5mb' }))
+// 部署到公网时用 CORS_ORIGIN 限制来源（逗号分隔）；本地/代理模式不设置则放开
+const corsOrigin = process.env.CORS_ORIGIN
+app.use(cors(corsOrigin ? { origin: corsOrigin.split(',').map(s => s.trim()) } : {}))
+// JSON body 上限 1mb（语音功能已移除）
+app.use(express.json({ limit: '1mb' }))
 
 // — Init DB & attach to req —
 const db = await initDB()
@@ -31,23 +31,26 @@ app.use('/api/progress', progressRoutes)
 app.use('/api/quiz', quizRoutes)
 app.use('/api/errorbook', errorBookRoutes)
 app.use('/api/content', contentRoutes)
-app.use('/api/tts', ttsRoutes)
-// STT 音频 base64 可达数 MB，全局 body 上限已提升（见上方 middleware）
-app.use('/api/stt', sttRoutes)
 
 // — Health —
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', version: '2.0.0' })
 })
 
-// — 演示用重置：清空测验/错题/进度，恢复首次状态 ——
+// — 管理用重置：需要 RESET_TOKEN，避免公网任何人清库 ——
 app.post('/api/reset', (req, res) => {
   try {
+    const expected = process.env.RESET_TOKEN
+    if (!expected || req.get('x-reset-token') !== expected) {
+      return res.status(403).json({ ok: false, message: '重置未启用或令牌错误' })
+    }
     const db = req.db
     db.run('DELETE FROM quiz_attempts')
     db.run('DELETE FROM error_book')
-    db.run("UPDATE unit_progress SET phase='flashcard', quiz_score=NULL, error_count=0 WHERE unit_id='bone'")
-    db.run("UPDATE unit_progress SET phase='locked', quiz_score=NULL, error_count=0 WHERE unit_id='muscle'")
+    db.run('DELETE FROM chat_history')
+    db.run('DELETE FROM unit_progress')
+    db.run("INSERT INTO unit_progress (unit_id, phase) VALUES ('bone', 'flashcard')")
+    db.run("INSERT INTO unit_progress (unit_id, phase) VALUES ('muscle', 'locked')")
     db.save()
     res.json({ ok: true })
   } catch (err) {

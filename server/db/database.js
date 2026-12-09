@@ -4,7 +4,10 @@ import path from 'path'
 import { fileURLToPath } from 'url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const DB_PATH = path.join(__dirname, 'anatomy.db')
+// 本地默认 server/db/anatomy.db；云主机可把持久磁盘挂到任意路径并设置 DB_PATH
+const DB_PATH = process.env.DB_PATH
+  ? path.resolve(process.env.DB_PATH)
+  : path.join(__dirname, 'anatomy.db')
 
 /**
  * 初始化 sql.js 数据库
@@ -12,6 +15,9 @@ const DB_PATH = path.join(__dirname, 'anatomy.db')
  */
 export async function initDB() {
   const SQL = await initSqlJs()
+
+  // 确保数据库所在目录存在（云主机挂载磁盘/首次启动）
+  fs.mkdirSync(path.dirname(DB_PATH), { recursive: true })
 
   let db
   if (fs.existsSync(DB_PATH)) {

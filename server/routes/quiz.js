@@ -59,9 +59,19 @@ router.get('/:unitId', (req, res) => {
     if (regUnit) {
       const pool = poolForUnit(unitId)
       let questions = Array.isArray(pool) ? pool.filter((q) => regUnit.sections.includes(q.section)) : []
-      if (subsection) questions = questions.filter((q) => q.subsection === subsection)
+
+      // 优先按 subsectionTags 精准过滤；不足 2 道时回退到共享池
+      if (subId) {
+        const tagged = questions.filter((q) => Array.isArray(q.subsectionTags) && q.subsectionTags.includes(subId))
+        questions = tagged.length >= 2
+          ? tagged
+          : (subsection ? questions.filter((q) => q.subsection === subsection) : questions)
+      } else if (subsection) {
+        questions = questions.filter((q) => q.subsection === subsection)
+      }
       const result = sampleSimple(questions).map((q) => ({
         id: q.id, type: mapType(q.type), stem: q.stem, options: q.options, answer: q.answer, blanks: q.blanks,
+        explanation: q.explanation || '',
       }))
       return res.json({ unitId, questions: result, total: questions.length })
     }
@@ -196,6 +206,7 @@ router.get('/:unitId', (req, res) => {
       options: q.options,
       answer: q.answer,
       blanks: q.blanks,
+      explanation: q.explanation || '',
     }))
 
     res.json({ unitId, questions: result, total: questions.length })

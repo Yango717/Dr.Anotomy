@@ -2,5 +2,18 @@ node_modules/
 dist/
 .env
 server/.env
+.dev.vars
 *.local
 .DS_Store
+*.log
+
+# 运行数据：数据库由后端首次启动自动创建
+server/db/anatomy.db
+
+# 原始素材/截图/教材文件，不进入公开仓库
+_screenshots/
+_*_raw.txt
+_track3_desc.pdf
+first-visit.png
+home-after-intro.png
+庆祝-终端工作页.html

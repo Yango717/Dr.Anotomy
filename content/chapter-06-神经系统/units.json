@@ -50,7 +50,6 @@
           "subsection": "脊髓",
           "atlas": [
             "nerv-atlas-013",
-            "nerv-atlas-014",
             "nerv-atlas-015"
           ]
         }
@@ -89,7 +88,6 @@
           "subsection": "小脑与间脑",
           "atlas": [
             "nerv-atlas-025",
-            "nerv-atlas-026",
             "nerv-atlas-027",
             "nerv-atlas-028"
           ]
@@ -126,7 +124,6 @@
           "subsection": "端脑",
           "atlas": [
             "nerv-atlas-041",
-            "nerv-atlas-042",
             "nerv-atlas-043",
             "nerv-atlas-044",
             "nerv-atlas-045",
@@ -202,7 +199,7 @@
         {
           "id": "sub-nerv-14",
           "title": "交感神经的结构与分布",
-          "subsection": "内脏神经",
+          "subsection": "交感神经",
           "atlas": [
             "nerv-atlas-062",
             "nerv-atlas-063",
@@ -212,7 +209,7 @@
         {
           "id": "sub-nerv-15",
           "title": "副交感神经的结构与分布",
-          "subsection": "内脏神经",
+          "subsection": "副交感神经",
           "atlas": [
             "nerv-atlas-065",
             "nerv-atlas-066"

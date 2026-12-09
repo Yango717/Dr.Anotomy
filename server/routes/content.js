@@ -28,12 +28,21 @@ router.get('/units', (req, res) => {
 router.get('/atlas-images/:filename', (req, res) => {
   try {
     const { filename } = req.params
+    // 只允许 atlas 目录下的纯文件名，拒绝 ../、..\、绝对路径等路径穿越
+    const safeName = path.basename(String(filename || '').replace(/\\/g, '/'))
+    if (!safeName || safeName !== filename || safeName.startsWith('.')) {
+      return res.status(400).send('Invalid filename')
+    }
+
     const dirs = []
     const lg = legacyDir()
     if (lg) dirs.push(lg)
     buildRegistry().units.forEach((u) => { if (!dirs.includes(u.chapterDir)) dirs.push(u.chapterDir) })
     for (const d of dirs) {
-      const imgPath = path.join(d, 'atlas', filename)
+      const atlasDir = path.join(d, 'atlas')
+      const imgPath = path.join(atlasDir, safeName)
+      const rel = path.relative(atlasDir, imgPath)
+      if (rel.startsWith('..') || path.isAbsolute(rel)) continue
       if (fs.existsSync(imgPath)) return res.sendFile(imgPath)
     }
     res.status(404).send('Not found')

@@ -1,7 +1,6 @@
 import './AIAvatar.css'
 import useChatStore from '../../stores/chatStore'
 import useProgressStore from '../../stores/progressStore'
-import TTSButton from '../TTSButton/TTSButton'
 
 /**
  * 妍学姐 AI 智能体头像组件
@@ -17,7 +16,6 @@ export default function AIAvatar() {
       <div className="ai-bubble">
         <div className="ai-bubble__content">
           <p className="ai-bubble__text">{aiSuggestion}</p>
-          <TTSButton text={aiSuggestion} />
         </div>
         <div className="ai-bubble__arrow" />
       </div>

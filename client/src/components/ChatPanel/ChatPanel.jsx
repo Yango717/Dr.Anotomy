@@ -5,15 +5,16 @@ import useChatStore from '../../stores/chatStore'
 import useProgressStore, { STEPS, STEP_LABELS } from '../../stores/progressStore'
 import useUserStore from '../../stores/userStore'
 import { aiApi, errorBookApi } from '../../utils/api'
-import TTSButton from '../TTSButton/TTSButton'
-import useSTT from '../../hooks/useSTT'
-import useTTS from '../../hooks/useTTS'
+import { resolveSourceLink } from '../../utils/sourceLinks'
+import { stripMarkdown } from '../../utils/text'
+import { buildLearnerProfile, formatLearnerProfileText } from '../../utils/learnerProfile'
+import { localDateStr } from '../../utils/plan'
 
 /**
  * AI 对话面板
  * 从底部滑出，不跳转路由
  * 自动注入当前学习上下文（正在学哪个小节、进度到哪一步）
- * 支持文字输入和语音输入，支持自动朗读 AI 回复
+ * 支持文字输入
  *
  * 妍学姐智能体升级（B组）：
  * B1 智能诊断卡片 · B2 AI自主出题 · B3 一键启动学习 · B4 主动错题提醒
@@ -22,53 +23,27 @@ export default function ChatPanel() {
   const {
     isOpen, messages, isGenerating, closeChat,
     addUserMessage, addAssistantMessage, addRichMessage, setGenerating,
+    pendingAsk, clearPendingAsk,
   } = useChatStore()
   const [input, setInput] = useState('')
   const messagesEndRef = useRef(null)
   const navigate = useNavigate()
 
-  // 语音识别
-  const {
-    startRecording, stopRecording, isRecording, isRecognizing,
-    transcript, error: sttError, resetTranscript,
-  } = useSTT()
-
-  // TTS 自动朗读
-  const { autoPlay, toggleAutoPlay, play: ttsPlay, stop: ttsStop } = useTTS()
-
   // 获取当前学习上下文
   const params = useParams()
-  const { chapters, subProgress } = useProgressStore()
+  const { chapters, subProgress, points, streakDays, dailyPlan, lastDiagnosis, setLastDiagnosis } = useProgressStore()
   const userName = useUserStore(s => s.name)
+  const [errorSnapshot, setErrorSnapshot] = useState({ count: 0, recent: [] })
   const unitId = params.unitId
   const subId = params.subId
+  const subInfo = unitId && subId
+    ? chapters[unitId]?.subsections.find(s => s.id === subId)
+    : null
+  const chapterTitle = unitId ? chapters[unitId]?.title : ''
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages])
-
-  // 语音识别完成后自动填入输入框
-  useEffect(() => {
-    if (transcript) {
-      setInput(prev => prev ? prev + transcript : transcript)
-      resetTranscript()
-    }
-  }, [transcript, resetTranscript])
-
-  // 自动朗读：当有新的 AI 回复时自动播放（仅朗读纯文本消息）
-  const lastMsgRef = useRef(null)
-  const ttsPlayRef = useRef(ttsPlay)
-  ttsPlayRef.current = ttsPlay
-
-  useEffect(() => {
-    if (autoPlay && messages.length > 0) {
-      const lastMsg = messages[messages.length - 1]
-      if (lastMsg.role === 'assistant' && !lastMsg.type && lastMsg.content && lastMsg !== lastMsgRef.current) {
-        lastMsgRef.current = lastMsg
-        ttsPlayRef.current(lastMsg.content)
-      }
-    }
-  }, [messages, autoPlay])
 
   // === B4 主动错题提醒：打开面板时检查未复习错题，自动推送提醒（每次打开仅一次） ===
   const remindedRef = useRef(false)
@@ -87,7 +62,16 @@ export default function ChatPanel() {
         if (cancelled || !Array.isArray(errors)) return
         // 未复习（review_count === 0）的错题
         const unreviewed = errors.filter(e => !e.reviewCount)
+        setErrorSnapshot({ count: unreviewed.length, recent: unreviewed.slice(0, 3) })
         if (unreviewed.length > 0) {
+          // 同一天、同样数量只提醒一次，避免每次打开面板都重复推送
+          const today = localDateStr()
+          try {
+            const key = 'anatomy-flashback-last-reminder'
+            const last = JSON.parse(localStorage.getItem(key) || 'null')
+            if (last?.date === today && last?.count === unreviewed.length) return
+            localStorage.setItem(key, JSON.stringify({ date: today, count: unreviewed.length }))
+          } catch { /* 忽略 */ }
           addRichMessage('reminder', {
             count: unreviewed.length,
             text: `我看到你还有 ${unreviewed.length} 道错题没复习哦～趁热打铁，现在去攻克它们吧！`,
@@ -117,13 +101,24 @@ export default function ChatPanel() {
     return context
   }
 
+  const buildProfileText = () => formatLearnerProfileText(buildLearnerProfile({
+    name: userName,
+    chapters,
+    subProgress,
+    points,
+    streakDays,
+    dailyPlan,
+    lastDiagnosis,
+    messages,
+    recentErrors: errorSnapshot.recent,
+  }))
+
   const handleSend = async () => {
     const text = input.trim()
     if (!text || isGenerating) return
 
     setInput('')
     addUserMessage(text)
-    ttsStop() // 停止当前朗读
 
     try {
       const contextMsg = buildContextMessage()
@@ -132,15 +127,47 @@ export default function ChatPanel() {
         history.push({ role: 'user', content: contextMsg })
         history.push({ role: 'assistant', content: '好的，我了解了你当前的学习情况，请问吧！' })
       }
-      history.push(...messages.filter(m => !m.type && m.content).map(m => ({ role: m.role, content: m.content })))
+      history.push(
+        ...messages
+          .filter(m => !m.type && m.content)
+          .slice(-20)
+          .map(m => ({ role: m.role, content: m.content }))
+      )
       history.push({ role: 'user', content: text })
 
-      const res = await aiApi.chat(history, userName)
-      addAssistantMessage(res.reply)
+      const res = await aiApi.chat(history, userName, {
+        focusUnitId: unitId,
+        focusSubId: subId,
+        focusSubsection: subInfo?.subsection,
+        focusContext: [chapterTitle, subInfo?.title].filter(Boolean),
+        learnerProfileText: buildProfileText(),
+      })
+      addAssistantMessage(res.reply, res.sources)
     } catch {
       addAssistantMessage('抱歉，我暂时无法回答，请稍后再试。')
     }
   }
+
+  // 错题本「问这道题」：打开面板后自动带着题目上下文发问
+  const askRef = useRef(null)
+  useEffect(() => {
+    if (!pendingAsk || askRef.current === pendingAsk) return
+    askRef.current = pendingAsk
+    const ask = pendingAsk
+    clearPendingAsk()
+
+    const userText = `这道题怎么理解：「${ask.question || ''}」${ask.userAnswer ? `\n我的答案：${ask.userAnswer}` : ''}`
+    addUserMessage(userText)
+
+    aiApi.chat([{ role: 'user', content: userText }], userName, {
+      focusQuestionId: ask.questionId,
+      focusUnitId: ask.unitId,
+      focusQuestion: ask,
+      learnerProfileText: buildProfileText(),
+    })
+      .then(res => addAssistantMessage(res.reply, res.sources))
+      .catch(() => addAssistantMessage('抱歉，这道题的知识库解释暂时取不到，请稍后再试。'))
+  }, [pendingAsk, clearPendingAsk, addUserMessage, addAssistantMessage, userName])
 
   const handleKeyDown = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -149,20 +176,16 @@ export default function ChatPanel() {
     }
   }
 
-  // 语音按钮点击：开始/停止录音
-  const handleMicClick = async () => {
-    if (isRecording) {
-      await stopRecording()
-    } else {
-      await startRecording()
-    }
-  }
-
   // === B3 一键导航 ===
   const goTo = (path) => {
-    ttsStop()
     closeChat()
     navigate(path)
+  }
+
+  const sourceLink = (source) => resolveSourceLink(source, chapters)
+  const openSource = (source) => {
+    const link = sourceLink(source)
+    if (link) goTo(link)
   }
 
   // 找到某章节内第一个未完成的小节
@@ -189,6 +212,7 @@ export default function ChatPanel() {
     addUserMessage('帮我看看我学得怎么样～')
     try {
       const data = await aiApi.diagnose()
+      setLastDiagnosis(data)
       addRichMessage('diagnosis', data)
     } catch {
       addAssistantMessage('诊断暂时失败了，先去做几道题再来找我吧～')
@@ -201,8 +225,16 @@ export default function ChatPanel() {
     const t = topic || (unitId ? chapters[unitId]?.title : null) || '运动系统'
     addUserMessage(`给我出几道「${t}」的题练练～`)
     try {
-      const res = await aiApi.generateQuiz(t, weakPoints || [], 3)
-      addRichMessage('quiz', { topic: res.topic || t, questions: res.questions })
+      const res = await aiApi.generateQuiz(t, weakPoints || [], 3, unitId)
+      if (!res.questions?.length) {
+        addAssistantMessage(res.message || '知识库里没有找到可出题的内容。')
+        return
+      }
+      addRichMessage('quiz', {
+        topic: res.topic || t,
+        questions: res.questions,
+        mode: res.mode,
+      })
     } catch {
       addAssistantMessage('出题失败了，稍等一下再试试吧～')
     }
@@ -228,18 +260,6 @@ export default function ChatPanel() {
           <h3 className="chat-panel__title">妍学姐</h3>
         </div>
         <div className="chat-panel__header-actions">
-          <button
-            className={`chat-panel__auto-play${autoPlay ? ' chat-panel__auto-play--on' : ''}`}
-            onClick={toggleAutoPlay}
-            aria-label={autoPlay ? '关闭自动朗读' : '开启自动朗读'}
-            title={autoPlay ? '关闭自动朗读' : '自动朗读AI回复'}
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill={autoPlay ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-              {autoPlay ? null : <line x1="23" y1="9" x2="17" y2="15" />}
-              {autoPlay ? null : <line x1="17" y1="9" x2="23" y2="15" />}
-            </svg>
-          </button>
           <button className="chat-panel__close" onClick={closeChat} aria-label="关闭对话">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <line x1="18" y1="6" x2="6" y2="18" />
@@ -254,7 +274,7 @@ export default function ChatPanel() {
         {messages.length === 0 && (
           <div className="chat-panel__empty">
             <p>有什么解剖学问题，尽管问我吧！</p>
-            <p className="chat-panel__hint">💡 试试下方的「智能诊断」「出题练习」，或🎤语音提问</p>
+            <p className="chat-panel__hint">💡 试试下方的「智能诊断」「出题练习」，或直接输入问题</p>
           </div>
         )}
         {messages.map((msg, i) => {
@@ -264,7 +284,15 @@ export default function ChatPanel() {
           }
           // 富消息：出题卡
           if (msg.type === 'quiz') {
-            return <QuizCard key={i} data={msg.data} onMore={() => handleGenerateQuiz(msg.data?.topic)} />
+            return (
+              <QuizCard
+                key={i}
+                data={msg.data}
+                onMore={() => handleGenerateQuiz(msg.data?.topic)}
+                resolveLink={sourceLink}
+                onOpen={openSource}
+              />
+            )
           }
           // 富消息：错题提醒
           if (msg.type === 'reminder') {
@@ -284,12 +312,15 @@ export default function ChatPanel() {
             )
           }
           // 普通文本
+          const displayText = msg.role === 'assistant' ? stripMarkdown(msg.content) : msg.content
           return (
             <div key={i} className={`chat-msg chat-msg--${msg.role}`}>
               <div className="chat-msg__bubble">
-                <span>{msg.content}</span>
-                {msg.role === 'assistant' && <TTSButton text={msg.content} />}
+                <span>{displayText}</span>
               </div>
+              {msg.role === 'assistant' && msg.sources?.length > 0 && (
+                <SourceChips sources={msg.sources} resolveLink={sourceLink} onOpen={openSource} />
+              )}
             </div>
           )
         })}
@@ -321,31 +352,6 @@ export default function ChatPanel() {
         </button>
       </div>
 
-      {/* 语音识别状态提示 */}
-      {(isRecording || isRecognizing) && (
-        <div className="chat-panel__voice-status">
-          {isRecording ? (
-            <>
-              <span className="chat-panel__voice-pulse" />
-              <span>正在录音，点击🎤停止...</span>
-            </>
-          ) : isRecognizing ? (
-            <>
-              <span className="chat-panel__voice-spinner" />
-              <span>识别中...</span>
-            </>
-          ) : null}
-        </div>
-      )}
-
-      {/* STT 错误提示 */}
-      {sttError && (
-        <div className="chat-panel__voice-error">
-          <span>{sttError}</span>
-          <button onClick={() => resetTranscript()}>✕</button>
-        </div>
-      )}
-
       {/* 输入框 */}
       <div className="chat-panel__input-area">
         <input
@@ -353,33 +359,13 @@ export default function ChatPanel() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder={isRecording ? '录音中...' : '输入你的问题...'}
-          disabled={isGenerating || isRecording}
+          placeholder="输入你的问题..."
+          disabled={isGenerating}
         />
-        <button
-          className={`chat-panel__mic${isRecording ? ' chat-panel__mic--recording' : ''}`}
-          onClick={handleMicClick}
-          disabled={isGenerating || isRecognizing}
-          aria-label={isRecording ? '停止录音' : '语音输入'}
-          title={isRecording ? '停止录音' : '语音输入'}
-        >
-          {isRecording ? (
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-              <rect x="6" y="6" width="12" height="12" rx="2" />
-            </svg>
-          ) : (
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="9" y="1" width="6" height="12" rx="3" />
-              <path d="M19 10v1a7 7 0 0 1-14 0v-1" />
-              <line x1="12" y1="19" x2="12" y2="23" />
-              <line x1="8" y1="23" x2="16" y2="23" />
-            </svg>
-          )}
-        </button>
         <button
           className="chat-panel__send"
           onClick={handleSend}
-          disabled={!input.trim() || isGenerating || isRecording}
+          disabled={!input.trim() || isGenerating}
           aria-label="发送"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -406,7 +392,7 @@ function DiagnosisCard({ data, onReview, onPractice }) {
           <span className="chat-card__icon">🩺</span>
           <span className="chat-card__title">学习诊断</span>
           {overallAccuracy != null && (
-            <span className="chat-card__badge">总正确率 {overallAccuracy}%</span>
+            <span className="chat-card__badge">逐题正确率 {overallAccuracy}%</span>
           )}
         </div>
 
@@ -455,8 +441,40 @@ function DiagnosisCard({ data, onReview, onPractice }) {
   )
 }
 
+/* ───────── 知识库来源标签 ───────── */
+function SourceChips({ sources, resolveLink, onOpen }) {
+  if (!Array.isArray(sources) || sources.length === 0) return null
+  return (
+    <div className="chat-msg__sources">
+      {sources.map((source, i) => {
+        const link = resolveLink ? resolveLink(source) : null
+        const label = `[${source.typeLabel || '资料'}] ${source.title || source.sourceId}`
+        return link ? (
+          <button
+            key={`${source.sourceId || i}-${i}`}
+            type="button"
+            className="chat-source-chip"
+            onClick={() => onOpen(source)}
+            title={source.snippet || ''}
+          >
+            {label}
+          </button>
+        ) : (
+          <span
+            key={`${source.sourceId || i}-${i}`}
+            className="chat-source-chip chat-source-chip--static"
+            title={source.snippet || ''}
+          >
+            {label}
+          </span>
+        )
+      })}
+    </div>
+  )
+}
+
 /* ───────── B2 交互出题卡片 ───────── */
-function QuizCard({ data, onMore }) {
+function QuizCard({ data, onMore, resolveLink, onOpen }) {
   const questions = data?.questions || []
   // 每题的作答状态：{ [idx]: selectedKey }
   const [answers, setAnswers] = useState({})
@@ -478,6 +496,9 @@ function QuizCard({ data, onMore }) {
         <div className="chat-card__head">
           <span className="chat-card__icon">✏️</span>
           <span className="chat-card__title">妍学姐出题 · {data.topic}</span>
+          {(data.mode === 'kb' || questions.some(q => q.fromKnowledgeBase)) && (
+            <span className="chat-card__badge">知识库题</span>
+          )}
           {allDone && <span className="chat-card__badge">{correctCount}/{questions.length} 正确</span>}
         </div>
 
@@ -486,7 +507,7 @@ function QuizCard({ data, onMore }) {
           const answered = !!picked
           return (
             <div key={qi} className="quiz-q">
-              <p className="quiz-q__stem">{qi + 1}. {q.stem}</p>
+              <p className="quiz-q__stem">{qi + 1}. {stripMarkdown(q.stem)}</p>
               <div className="quiz-q__options">
                 {q.options.map(o => {
                   let cls = 'quiz-opt'
@@ -508,8 +529,11 @@ function QuizCard({ data, onMore }) {
               {answered && (
                 <div className={`quiz-q__feedback${picked === q.answer ? ' quiz-q__feedback--ok' : ' quiz-q__feedback--no'}`}>
                   <strong>{picked === q.answer ? '答对啦～' : `正确答案：${q.answer}`}</strong>
-                  {q.explanation && <span> {q.explanation}</span>}
+                  {q.explanation && <span> {stripMarkdown(q.explanation)}</span>}
                 </div>
+              )}
+              {answered && q.sources?.length > 0 && (
+                <SourceChips sources={q.sources} resolveLink={resolveLink} onOpen={onOpen} />
               )}
             </div>
           )

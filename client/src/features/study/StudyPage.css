@@ -559,6 +559,64 @@
   margin-bottom: 0;
 }
 
+/* 旧版复测数据过期 */
+.study-quiz-result__recover {
+  text-align: center;
+  padding: var(--space-xl) var(--space-md);
+}
+
+.study-quiz-result__recover h3 {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  margin-bottom: var(--space-sm);
+}
+
+.study-quiz-result__recover p {
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-lg);
+}
+
+/* 错因分析的知识库依据 */
+.study-analysis-sources {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: var(--space-sm);
+  padding-top: var(--space-sm);
+  border-top: 1px dashed rgba(160, 152, 128, 0.2);
+}
+
+.study-analysis-sources__label {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+.study-analysis-source {
+  max-width: 100%;
+  border: 1px solid rgba(143, 173, 154, 0.45);
+  background: var(--color-primary-ghost);
+  color: var(--color-primary-dark);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+button.study-analysis-source {
+  cursor: pointer;
+}
+
+button.study-analysis-source:hover {
+  background: rgba(143, 173, 154, 0.22);
+  border-color: var(--color-primary);
+}
+
 @keyframes typing-bounce {
   0%, 60%, 100% { opacity: 0.4; transform: translateY(0); }
   30% { opacity: 1; transform: translateY(-4px); }

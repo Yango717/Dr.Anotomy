@@ -4,8 +4,10 @@ import useProgressStore, { STEPS, STEP_ORDER, STEP_LABELS, POINTS } from '../../
 import useChatStore from '../../stores/chatStore'
 import FlashCard from '../../components/FlashCard/FlashCard'
 import ChatPanel from '../../components/ChatPanel/ChatPanel'
-import TTSButton from '../../components/TTSButton/TTSButton'
 import { contentApi, quizApi, aiApi } from '../../utils/api'
+import { LEGACY_ATLAS_SUBSECTION_MAP } from '../../utils/atlasSubsectionMap'
+import { resolveSourceLink } from '../../utils/sourceLinks'
+import { stripMarkdown } from '../../utils/text'
 import './StudyPage.css'
 
 /**
@@ -41,19 +43,26 @@ export default function StudyPage() {
   const isPlaceholder = !['bone', 'muscle'].includes(unitId)
   const hasNoData = flashcards.length === 0 && atlasCards.length === 0 && quizQuestions.length === 0
 
-  // 测验状态
+  // 测验状态（从已持久化的 subProgress 恢复，刷新不丢复测题）
   const [quizAnswers, setQuizAnswers] = useState({})
-  const [quizSubmitted, setQuizSubmitted] = useState(false)
-  const [quizErrors, setQuizErrors] = useState([])
-  const [quizStat, setQuizStat] = useState({ correct: 0, total: 0 }) // 客观题得分（来自服务端）
+  const [quizSubmitted, setQuizSubmitted] = useState(!!progress.quizSubmitted)
+  const [quizErrors, setQuizErrors] = useState(
+    Array.isArray(progress.retestQuestions) ? progress.retestQuestions : []
+  )
+  const [quizStat, setQuizStat] = useState(
+    progress.quizStat || { correct: 0, total: 0 }
+  ) // 客观题得分（来自服务端）
 
   // 图谱浏览状态
   const [atlasCardIndex, setAtlasCardIndex] = useState(0)
   const [atlasImgIndex, setAtlasImgIndex] = useState(0)
   const [lightboxSrc, setLightboxSrc] = useState(null)
 
-  // AI 错因分析
-  const [errorAnalysis, setErrorAnalysis] = useState('')
+  // AI 错因分析（同样持久化，刷新后还能看到）
+  const [errorAnalysis, setErrorAnalysis] = useState(progress.errorAnalysis || '')
+  const [errorAnalysisSources, setErrorAnalysisSources] = useState(
+    Array.isArray(progress.errorAnalysisSources) ? progress.errorAnalysisSources : []
+  )
   const [analyzingErrors, setAnalyzingErrors] = useState(false)
 
   // AI 步骤引导
@@ -66,15 +75,18 @@ export default function StudyPage() {
     Promise.all([
       contentApi.getFlashcards(unitId).catch(() => []),
       contentApi.getAtlas(unitId).catch(() => []),
-      contentApi.getQuizQuestions(unitId, subInfo?.subsection).catch(() => []),
-      contentApi.getQuizQuestions(unitId, subInfo?.subsection).catch(() => []), // 刷题巩固用独立抽样
+      contentApi.getQuizQuestions(unitId, subInfo?.subsection, subInfo?.id).catch(() => []),
+      contentApi.getQuizQuestions(unitId, subInfo?.subsection, subInfo?.id).catch(() => []), // 刷题巩固用独立抽样
     ]).then(([fc, at, qq, drill]) => {
       if (cancelled) return
 
-      // 按子单元过滤闪卡：先精确匹配 subsection，再按 title 关键词匹配，最后 fallback
+      // 按子单元过滤闪卡：
+      // 优先用 subsectionTags（同一内容池里只取与本小节相关的内容）；
+      // 标签命中不足 2 条时回退到原来的共享池，避免单元内容过少。
       const subName = subInfo?.subsection || ''
       const subTitle = subInfo?.title || ''
-      let filtered = fc.filter(c => c.subsection === subName)
+      const tagged = fc.filter(c => Array.isArray(c.subsectionTags) && c.subsectionTags.includes(subId))
+      let filtered = tagged.length >= 2 ? tagged : fc.filter(c => c.subsection === subName)
       if (filtered.length === 0) {
         // 尝试标题匹配
         filtered = fc.filter(c =>
@@ -86,65 +98,9 @@ export default function StudyPage() {
       // 最终 fallback：取该章节前 8 张
       setFlashcards(filtered.length > 0 ? filtered : fc.slice(0, 8))
 
-      // 图谱：按子单元 ID 精确映射
-      const subAtlasMap = {
-        // 骨学概述
-        'sub-01-02': ['atlas-001', 'atlas-002'],   // 骨的构造
-        // 躯干骨-椎骨
-        'sub-01-05': ['atlas-003', 'atlas-004', 'atlas-005'],  // 椎骨的一般形态
-        'sub-01-06': ['atlas-006'],                              // 骶骨和尾骨
-        // 躯干骨-胸骨和肋
-        'sub-01-08': ['atlas-007'],                              // 胸骨的整体形态
-        'sub-01-09': ['atlas-008'],                              // 肋骨的类型与结构
-        // 颅骨
-        'sub-01-20': ['atlas-009'],                              // 颅底内面的结构
-        // 附肢骨-上肢
-        'sub-01-24': ['atlas-010'],                              // 锁骨的结构
-        'sub-01-25': ['atlas-011'],                              // 肩胛骨的结构
-        'sub-01-26': ['atlas-012', 'atlas-013'],                 // 肱骨的结构 + 桡尺骨
-        'sub-01-29': ['atlas-014'],                              // 腕骨的组成与排列
-        // 附肢骨-下肢
-        'sub-01-31': ['atlas-015'],                              // 髋骨的组成
-        'sub-01-32': ['atlas-016'],                              // 股骨的结构
-        'sub-01-34': ['atlas-017'],                              // 胫骨和腓骨的结构
-        'sub-01-35': ['atlas-018'],                              // 足骨的组成
-        // 关节概述
-        'sub-01-36': ['atlas-019'],                              // 关节的基本构造
-        'sub-01-37': ['atlas-019'],                              // 关节的辅助结构
-        // 脊柱和胸廓
-        'sub-01-40': ['atlas-020'],                              // 椎骨间的连结
-        'sub-01-41': ['atlas-021'],                              // 脊柱的整体观与功能
-        'sub-01-45': ['atlas-022'],                              // 胸廓的组成与形态
-        // 上肢关节
-        'sub-01-48': ['atlas-023'],                              // 肩关节的结构与运动
-        'sub-01-49': ['atlas-024'],                              // 肘关节的结构与运动
-        // 下肢关节
-        'sub-01-55': ['atlas-025', 'atlas-027'],                 // 髋关节 + 骨盆
-        'sub-01-56': ['atlas-026'],                              // 膝关节的结构与运动
-        // 肌的概述
-        'sub-02-01': ['atlas-028'],                              // 骨骼肌的构造与分类
-        'sub-02-02': ['atlas-029'],                              // 骨骼肌的辅助结构
-        // 头肌
-        'sub-02-05': ['atlas-030'],                              // 面肌
-        'sub-02-06': ['atlas-030'],                              // 咀嚼肌
-        // 颈肌
-        'sub-02-08': ['atlas-030'],                              // 颈浅肌群（头肌图含胸锁乳突肌）
-        // 躯干肌
-        'sub-02-11': ['atlas-031'],                              // 背浅肌群
-        'sub-02-14': ['atlas-031'],                              // 胸大肌
-        'sub-02-15': ['atlas-031'],                              // 胸小肌与前锯肌
-        'sub-02-18': ['atlas-031'],                              // 膈
-        // 上肢肌
-        'sub-02-22': ['atlas-032'],                              // 肩带肌
-        'sub-02-23': ['atlas-032'],                              // 臂肌前群
-        'sub-02-24': ['atlas-032'],                              // 臂肌后群
-        // 下肢肌
-        'sub-02-28': ['atlas-033'],                              // 臀大肌
-        'sub-02-30': ['atlas-033'],                              // 股四头肌
-        'sub-02-32': ['atlas-033'],                              // 腘绳肌
-        'sub-02-35': ['atlas-033'],                              // 小腿三头肌
-      }
-      const mappedIds = subAtlasMap[subId] || (Array.isArray(subInfo?.atlas) && subInfo.atlas.length ? subInfo.atlas : null)
+      // 图谱：新系统用 units.json 的 atlas 映射；运动系统用共享的旧版映射
+      const mappedIds = LEGACY_ATLAS_SUBSECTION_MAP[subId]
+        || (Array.isArray(subInfo?.atlas) && subInfo.atlas.length ? subInfo.atlas : null)
       let filteredAtlas = mappedIds
         ? at.filter(c => mappedIds.includes(c.id))
         : []  // 没有对应图谱的小节，显示空（可跳过）
@@ -214,20 +170,32 @@ export default function StudyPage() {
         const errorCards = quizQuestions.filter(q =>
           result.wrong?.some(w => w.id === q.id)
         )
+        const stat = { correct: result.correct ?? 0, total: result.total ?? 0 }
         setQuizErrors(errorCards)
-        setQuizStat({ correct: result.correct ?? 0, total: result.total ?? 0 })
+        setQuizStat(stat)
         noErrors = (result.total ?? 0) > 0 && (result.wrong?.length || 0) === 0
+        // 把复测题与得分一起持久化：刷新/误导航后仍能继续第 4 步
         updateSubProgress(subId, {
           quizScore: result.score ?? result.correct,
           errors: result.wrong?.map(w => w.id) || [],
+          quizSubmitted: true,
+          retestQuestions: errorCards,
+          quizStat: stat,
+          errorAnalysis: '',
+          errorAnalysisSources: [],
         })
-        // 有错题时自动请求 AI 错因分析
+        // 有错题时自动请求 AI 错因分析（严格有据，带来源）
         if (result.wrong?.length > 0) {
           setAnalyzingErrors(true)
           aiApi.analyzeErrors(unitId, result.wrong).then(res => {
-            setErrorAnalysis(res.analysis || '')
+            const analysis = res.analysis || ''
+            const sources = Array.isArray(res.sources) ? res.sources : []
+            setErrorAnalysis(analysis)
+            setErrorAnalysisSources(sources)
+            updateSubProgress(subId, { errorAnalysis: analysis, errorAnalysisSources: sources })
           }).catch(() => {
             setErrorAnalysis('')
+            setErrorAnalysisSources([])
           }).finally(() => {
             setAnalyzingErrors(false)
           })
@@ -235,12 +203,18 @@ export default function StudyPage() {
       } catch {
         // 降级：本地简单判定（未作答即算错）
         const errors = quizQuestions.filter(q => !quizAnswers[q.id])
+        const stat = { correct: quizQuestions.length - errors.length, total: quizQuestions.length }
         setQuizErrors(errors)
-        setQuizStat({ correct: quizQuestions.length - errors.length, total: quizQuestions.length })
+        setQuizStat(stat)
         noErrors = errors.length === 0
         updateSubProgress(subId, {
           quizScore: quizQuestions.length - errors.length,
           errors: errors.map(e => e.id),
+          quizSubmitted: true,
+          retestQuestions: errors,
+          quizStat: stat,
+          errorAnalysis: '',
+          errorAnalysisSources: [],
         })
       }
     } else {
@@ -250,11 +224,20 @@ export default function StudyPage() {
         const userAns = quizAnswers[card.id]
         if (!userAns) errors.push(card)
       })
-      setQuizErrors(errors)
       const fcTotal = flashcards.slice(0, 5).length
-      setQuizStat({ correct: fcTotal - errors.length, total: fcTotal })
+      const stat = { correct: fcTotal - errors.length, total: fcTotal }
+      setQuizErrors(errors)
+      setQuizStat(stat)
       noErrors = errors.length === 0
-      updateSubProgress(subId, { quizScore: fcTotal - errors.length, errors: errors.map(e => e.id) })
+      updateSubProgress(subId, {
+        quizScore: fcTotal - errors.length,
+        errors: errors.map(e => e.id),
+        quizSubmitted: true,
+        retestQuestions: errors,
+        quizStat: stat,
+        errorAnalysis: '',
+        errorAnalysisSources: [],
+      })
     }
 
     // A3 积分：完成测验 +20，全对额外 +15
@@ -268,8 +251,33 @@ export default function StudyPage() {
   const [retestDone, setRetestDone] = useState(false)
   const handleRetestComplete = useCallback(() => {
     setRetestDone(true)
+    // 复测完成，清掉持久化的复测上下文，避免下次进入时展示旧题
+    updateSubProgress(subId, {
+      quizSubmitted: false,
+      retestQuestions: [],
+      quizStat: null,
+      errorAnalysis: '',
+      errorAnalysisSources: [],
+    })
     advanceSubStep(subId)
-  }, [subId, advanceSubStep])
+  }, [subId, updateSubProgress, advanceSubStep])
+
+  // 旧版本遗留的 retest 状态：没有复测题，回到测验步骤重做
+  const handleRestartQuiz = useCallback(() => {
+    updateSubProgress(subId, {
+      step: STEPS.QUIZ,
+      quizSubmitted: false,
+      retestQuestions: [],
+      quizStat: null,
+      errorAnalysis: '',
+      errorAnalysisSources: [],
+    })
+    setQuizSubmitted(false)
+    setQuizErrors([])
+    setQuizStat({ correct: 0, total: 0 })
+    setErrorAnalysis('')
+    setErrorAnalysisSources([])
+  }, [subId, updateSubProgress])
 
   // ---- STEP 5: 刷题 ----
   const [drillDone, setDrillDone] = useState(false)
@@ -311,6 +319,46 @@ export default function StudyPage() {
       })
       .catch(() => {})
   }, [subId, advanceSubStep, subInfo])
+
+  // 已完成小节：重新学习（保留历史积分，不重复加分）
+  const handleRestartSub = useCallback(() => {
+    updateSubProgress(subId, {
+      step: STEPS.FLASHCARD,
+      flashcardDone: 0,
+      quizScore: null,
+      errors: [],
+      quizSubmitted: false,
+      retestQuestions: [],
+      quizStat: null,
+      errorAnalysis: '',
+      errorAnalysisSources: [],
+    })
+    setFcIndex(0)
+    setQuizAnswers({})
+    setQuizSubmitted(false)
+    setQuizErrors([])
+    setQuizStat({ correct: 0, total: 0 })
+    setErrorAnalysis('')
+    setErrorAnalysisSources([])
+    setRetestDone(false)
+    setDrillDone(false)
+  }, [subId, updateSubProgress])
+
+  // 路由跳到另一个小节时，恢复该小节自己的测验/复测上下文（组件可能被复用）
+  useEffect(() => {
+    const p = getSubProgress(subId)
+    setQuizSubmitted(!!p.quizSubmitted)
+    setQuizErrors(Array.isArray(p.retestQuestions) ? p.retestQuestions : [])
+    setQuizStat(p.quizStat || { correct: 0, total: 0 })
+    setErrorAnalysis(p.errorAnalysis || '')
+    setErrorAnalysisSources(Array.isArray(p.errorAnalysisSources) ? p.errorAnalysisSources : [])
+    setQuizAnswers({})
+    setFcIndex(0)
+    setAtlasCardIndex(0)
+    setAtlasImgIndex(0)
+    setRetestDone(false)
+    setDrillDone(false)
+  }, [subId, getSubProgress])
 
   // ---- 渲染 ----
   const stepIndex = STEP_ORDER.indexOf(currentStep)
@@ -354,6 +402,9 @@ export default function StudyPage() {
           <p>你已完成「{subTitle}」的全部学习步骤</p>
           <button className="btn btn-primary" onClick={() => navigate('/')} style={{ width: '100%' }}>
             返回学习地图
+          </button>
+          <button className="btn btn-ghost" onClick={handleRestartSub} style={{ width: '100%', marginTop: 'var(--space-sm)' }}>
+            重新学习本节
           </button>
         </div>
       </div>
@@ -427,7 +478,6 @@ export default function StudyPage() {
             </svg>
           </div>
           <p className="study-guide__text">{stepGuide}</p>
-          <TTSButton text={stepGuide} />
         </div>
       ) : currentStep !== STEPS.COMPLETE ? (
         <div className="study-guide study-guide--loading">
@@ -733,7 +783,8 @@ export default function StudyPage() {
         )}
 
         {/* 测验结果 + ④ 错题复测（可交互重做） */}
-        {currentStep === STEPS.RETEST && quizSubmitted && (
+        {currentStep === STEPS.RETEST && (
+          quizSubmitted ? (
           <div className="study-quiz-result">
             <div className="study-quiz-result__header">
               <h3>测验结果</h3>
@@ -762,13 +813,36 @@ export default function StudyPage() {
                         <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 14h.01" /><path d="M12 8v4" />
                       </svg>
                       <span>妍学姐的错因分析</span>
-                      <TTSButton text={errorAnalysis} />
                     </div>
                     <div className="study-quiz-result__analysis-content">
                       {errorAnalysis.split('\n').map((line, i) => (
-                        <p key={i}>{line}</p>
+                        <p key={i}>{stripMarkdown(line)}</p>
                       ))}
                     </div>
+                    {errorAnalysisSources.length > 0 && (
+                      <div className="study-analysis-sources">
+                        <span className="study-analysis-sources__label">依据</span>
+                        {errorAnalysisSources.map((s, i) => {
+                          const link = resolveSourceLink(s, chapters)
+                          const label = `${s.typeLabel || '资料'}·${s.title || s.sourceId}`
+                          return link ? (
+                            <button
+                              key={i}
+                              type="button"
+                              className="study-analysis-source"
+                              onClick={() => navigate(link)}
+                              title={s.snippet || ''}
+                            >
+                              {label}
+                            </button>
+                          ) : (
+                            <span key={i} className="study-analysis-source" title={s.snippet || ''}>
+                              {label}
+                            </span>
+                          )
+                        })}
+                      </div>
+                    )}
                   </div>
                 )}
 
@@ -789,6 +863,17 @@ export default function StudyPage() {
               </div>
             )}
           </div>
+          ) : (
+            <div className="study-quiz-result">
+              <div className="study-quiz-result__recover">
+                <h3>复测数据已过期</h3>
+                <p>这一节的复测题是旧版本保存的，重新做一次测验就能继续。</p>
+                <button className="btn btn-primary" onClick={handleRestartQuiz} style={{ width: '100%' }}>
+                  重新做本节测验
+                </button>
+              </div>
+            </div>
+          )
         )}
 
         {/* ⑤ 刷题巩固 — 一组练习题，做完即完成本单元 */}

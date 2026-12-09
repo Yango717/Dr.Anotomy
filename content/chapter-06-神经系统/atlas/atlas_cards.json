@@ -290,29 +290,6 @@
     ]
   },
   {
-    "id": "nerv-atlas-014",
-    "image": "图9-15 脊髓内部结构（新生儿脊髓胸部水平切面）",
-    "page": 10,
-    "title": "脊髓内部结构（新生儿脊髓胸部水平切面）",
-    "structures": [
-      {
-        "label": "脊髓内部结构（新生儿脊髓胸部水平切面）",
-        "desc": ""
-      }
-    ],
-    "tags": [
-      "脊髓",
-      "内部结构"
-    ],
-    "type": "atlas",
-    "system": "神经系统",
-    "section": "脊髓",
-    "subsection": "脊髓",
-    "images": [
-      "nerv-atlas-014.jpg"
-    ]
-  },
-  {
     "id": "nerv-atlas-015",
     "image": "图9-16 Rexed 分层模式图",
     "page": 11,
@@ -561,29 +538,6 @@
     "subsection": "小脑与间脑",
     "images": [
       "nerv-atlas-025.jpg"
-    ]
-  },
-  {
-    "id": "nerv-atlas-026",
-    "image": "图9-52 小脑的外形（下面）",
-    "page": 42,
-    "title": "小脑的外形（下面）",
-    "structures": [
-      {
-        "label": "小脑的外形（下面）",
-        "desc": ""
-      }
-    ],
-    "tags": [
-      "小脑",
-      "外形"
-    ],
-    "type": "atlas",
-    "system": "神经系统",
-    "section": "小脑与间脑",
-    "subsection": "小脑与间脑",
-    "images": [
-      "nerv-atlas-026.jpg"
     ]
   },
   {
@@ -920,28 +874,6 @@
     "subsection": "端脑",
     "images": [
       "nerv-atlas-041.jpg"
-    ]
-  },
-  {
-    "id": "nerv-atlas-042",
-    "image": "图9-76 大脑皮质Brodmann 分区（内侧面）",
-    "page": 56,
-    "title": "大脑皮质Brodmann 分区（内侧面）",
-    "structures": [
-      {
-        "label": "大脑皮质Brodmann 分区（内侧面）",
-        "desc": ""
-      }
-    ],
-    "tags": [
-      "Brodmann分区"
-    ],
-    "type": "atlas",
-    "system": "神经系统",
-    "section": "端脑",
-    "subsection": "端脑",
-    "images": [
-      "nerv-atlas-042.jpg"
     ]
   },
   {

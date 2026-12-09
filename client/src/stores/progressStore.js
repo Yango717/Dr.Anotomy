@@ -171,6 +171,9 @@ const useProgressStore = create((set, get) => ({
   // AI 建议
   aiSuggestion: '欢迎开始学习运动系统！点击骨学下的第一个小单元开始吧。',
 
+  // 最近一次 AI 学情诊断（独立持久化，清空聊天后 AI 仍知道学情）
+  lastDiagnosis: null,
+
   // 每日学习计划
   dailyPlan: null, // { date, dayNumber, totalDays, targetPerDay, todayTarget: [...subIds], planText: '' }
 
@@ -230,6 +233,9 @@ const useProgressStore = create((set, get) => ({
 
   // 更新 AI 建议
   setAiSuggestion: (suggestion) => set({ aiSuggestion: suggestion }),
+
+  // 保存最近一次学情诊断
+  setLastDiagnosis: (diagnosis) => set({ lastDiagnosis: diagnosis || null }),
 
   // 设置每日学习计划
   setDailyPlan: (plan) => set({ dailyPlan: plan }),
@@ -367,6 +373,7 @@ try {
     useProgressStore.setState({
       subProgress: { ...state.subProgress, ...saved.subProgress },
       dailyPlan: saved.dailyPlan || null,
+      lastDiagnosis: saved.lastDiagnosis || null,
       todayStats: saved.todayStats || state.todayStats,
       aiSuggestion: saved.aiSuggestion || state.aiSuggestion,
       streakDays: saved.streakDays || 0,
@@ -386,6 +393,7 @@ useProgressStore.subscribe((state) => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
       subProgress: state.subProgress,
       dailyPlan: state.dailyPlan,
+      lastDiagnosis: state.lastDiagnosis,
       todayStats: state.todayStats,
       aiSuggestion: state.aiSuggestion,
       streakDays: state.streakDays,

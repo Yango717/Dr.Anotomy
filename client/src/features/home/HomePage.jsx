@@ -7,7 +7,7 @@ import useProgressStore, { STEPS, STEP_LABELS } from '../../stores/progressStore
 import useChatStore from '../../stores/chatStore'
 import useUserStore from '../../stores/userStore'
 import { aiApi } from '../../utils/api'
-import { hasDemoData, applyDemoData } from '../../utils/demoSeed'
+import { buildLocalPlan, localDateStr, prioritizeRemainingIds } from '../../utils/plan'
 import './HomePage.css'
 
 export default function HomePage() {
@@ -47,11 +47,36 @@ export default function HomePage() {
     .filter(s => !subProgress[s.id] || subProgress[s.id].step !== STEPS.COMPLETE)
     .map(s => s.id)
 
+  // 计划优先安排测验分 <80 的薄弱小节
+  const orderedRemainingIds = prioritizeRemainingIds(remainingIds, subProgress)
+  const weakTitles = orderedRemainingIds
+    .filter(id => {
+      const score = subProgress[id]?.quizScore
+      return typeof score === 'number' && score < 80
+    })
+    .map(id => allSubs.find(s => s.id === id)?.title)
+    .filter(Boolean)
+    .slice(0, 5)
+
   // === Effect 1: 获取问候语 + 每日计划（纯数据获取，不操作 Zustand/聊天） ===
   useEffect(() => {
     if (!nameResolved || !unitsLoaded) return // 等名字 + 全部单元加载完，确保总数/进度准确
     let cancelled = false
     const uName = useUserStore.getState().name
+    const today = localDateStr()
+
+    // 计划过期 / 没有计划 / 只有本地兜底计划 → 先立即给一份本地计划，再尝试用 AI 升级
+    const needPlan = !dailyPlan || dailyPlan.date !== today || dailyPlan.source === 'local'
+    if (needPlan) {
+      setDailyPlan(buildLocalPlan(orderedRemainingIds, { date: today }))
+    }
+
+    const applyAiPlan = (plan) => setDailyPlan({
+      ...plan,
+      planText: plan.planText || plan.text || '',
+      date: today,
+      source: 'ai',
+    })
 
     const init = async () => {
       if (!hasIntroduced) {
@@ -66,13 +91,13 @@ export default function HomePage() {
 
         if (!cancelled) setGreetingText(text)
 
-        // 同时请求每日计划
-        if (!dailyPlan && remainingIds.length > 0) {
+        // 同时请求每日计划（失败时保留上面的本地计划）
+        if (needPlan && remainingIds.length > 0) {
           setPlanLoading(true)
           try {
-            const planRes = await aiApi.getDailyPlan(totalUnits, completedUnits, remainingIds, 1)
-            if (!cancelled && planRes.plan) setDailyPlan(planRes.plan)
-          } catch { /* 静默失败 */ }
+            const planRes = await aiApi.getDailyPlan(totalUnits, completedUnits, orderedRemainingIds, 1, weakTitles)
+            if (!cancelled && planRes.plan) applyAiPlan(planRes.plan)
+          } catch { /* 静默失败，保留本地计划 */ }
           if (!cancelled) setPlanLoading(false)
         }
       } else {
@@ -84,14 +109,14 @@ export default function HomePage() {
           if (!cancelled) setAiSuggestion('欢迎回来～继续学习吧！')
         }
 
-        // 首次请求每日计划
-        if (!dailyPlan && remainingIds.length > 0) {
+        // 首次请求每日计划（失败时保留本地计划）
+        if (needPlan && remainingIds.length > 0) {
           setPlanLoading(true)
           try {
-            const planRes = await aiApi.getDailyPlan(totalUnits, completedUnits, remainingIds, 1)
+            const planRes = await aiApi.getDailyPlan(totalUnits, completedUnits, orderedRemainingIds, 1, weakTitles)
             if (!cancelled && planRes.plan) {
-              setDailyPlan(planRes.plan)
-              const next = remainingIds[0]
+              applyAiPlan(planRes.plan)
+              const next = orderedRemainingIds[0]
               let nextInfo = null
               Object.values(chapters).forEach(ch => {
                 const sub = ch.subsections.find(s => s.id === next)
@@ -148,9 +173,6 @@ export default function HomePage() {
     subProgress[id]?.step === STEPS.COMPLETE
   ).length
   const todayTotal = dailyPlan?.todayTarget?.length || 0
-
-  // 检测演示数据是否缺失（用于显示"载入演示数据"按钮）
-  const missingDemoData = useMemo(() => !hasDemoData(), [subProgress, chapters])
 
   // 完整计划清单：把今日目标 subId 解析为 {章节, 小节, 完成状态}
   const todayPlanItems = useMemo(() => {
@@ -252,19 +274,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 演示数据缺失提示（点一下即种好） */}
-      {missingDemoData && (
-        <section className="home-demo-hint card">
-          <p className="home-demo-hint__text">🎬 当前为空白演示环境，可一键载入演示数据（画像/进度/计划）</p>
-          <button
-            className="btn btn-primary"
-            onClick={() => { try { applyDemoData() } catch {} location.reload() }}
-          >
-            载入演示数据
-          </button>
-        </section>
-      )}
-
       {/* 妍学姐的今日计划 */}
       {dailyPlan && (
         <section className="home-plan card">
@@ -331,7 +340,7 @@ export default function HomePage() {
             <button
               className="home-plan__start btn btn-primary"
               onClick={() => {
-                const first = remainingIds[0]
+                const first = orderedRemainingIds[0]
                 let chId = 'bone'
                 Object.entries(chapters).forEach(([c, ch]) => {
                   if (ch.subsections.find(s => s.id === first)) chId = c

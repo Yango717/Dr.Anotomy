@@ -1,5 +1,15 @@
 import { Router } from 'express'
 import { chatWithAI, generateSuggestion, generateGreeting, analyzeErrors, diagnoseLearning, generateQuiz } from '../services/aiService.js'
+import { searchKnowledge, toSourceMeta } from '../services/knowledgeBase.js'
+import {
+  formatEvidence,
+  hasValidCitations,
+  buildExtractiveAnswer,
+  buildProfileSystemPrompt,
+  isPersonalQuery,
+  isRefusal,
+  isSocialMessage,
+} from '../services/grounding.js'
 
 const UNIT_NAMES = {
   bone: '骨学', muscle: '肌学',
@@ -18,18 +28,152 @@ const UNIT_NAMES = {
 
 const router = Router()
 
-// POST /api/ai/chat — AI 对话
+// POST /api/ai/chat — 严格有据的 AI 对话
+// 只把检索到的知识库资料交给模型；模型不引用 / 超时 / 挂了 → 退回知识库原文摘录
 router.post('/chat', async (req, res) => {
   try {
-    const { messages, userName } = req.body
+    const {
+      messages, userName,
+      focusQuestionId, focusUnitId, focusSubId, focusSubsection,
+      focusContext, focusQuestion, learnerProfileText,
+    } = req.body
+
     if (!messages || !Array.isArray(messages)) {
       return res.status(400).json({ message: 'messages 参数必填' })
     }
-    const result = await chatWithAI(messages, { userName })
-    res.json(result)
+
+    const lastUser = [...messages].reverse().find(m => m?.role === 'user')
+    const text = String(lastUser?.content || '').trim()
+    if (!text) return res.status(400).json({ message: '缺少用户问题' })
+
+    // 社交寒暄不需要知识库
+    if (isSocialMessage(text)) {
+      return res.json({
+        reply: `你好呀${userName ? `，${userName}` : ''}～我是妍学姐。你可以问我闪卡、习题或图谱里的解剖学问题，我只按知识库回答哦。`,
+        sources: [],
+        grounded: false,
+        mode: 'social',
+      })
+    }
+
+    const profileText = String(learnerProfileText || '').slice(0, 2000)
+
+    // 学生问自己的学习状态/计划/薄弱点：用学习者档案回答，不强行检索解剖资料
+    if (isPersonalQuery(text)) {
+      if (!profileText) {
+        return res.json({
+          reply: '我还没有足够的学习数据。先学一个小节、做一次测验，我就能根据你的真实进度分析了。',
+          sources: [],
+          grounded: false,
+          mode: 'profile-empty',
+        })
+      }
+      const result = await chatWithAI(messages, {
+        userName,
+        system: buildProfileSystemPrompt(profileText),
+      })
+      return res.json({
+        reply: result.ok
+          ? result.reply
+          : `我暂时没能整理出完整的学情，先按你的档案说：\n${profileText}`,
+        sources: [],
+        grounded: true,
+        profileUsed: true,
+        mode: 'profile',
+      })
+    }
+
+    const contextText = Array.isArray(focusContext) ? focusContext.join(' ') : focusContext
+    const query = [text, contextText, focusQuestion?.question, focusQuestion?.correctAnswer]
+      .filter(Boolean)
+      .join(' ')
+
+    let evidence = searchKnowledge(query, {
+      unitId: focusUnitId,
+      subId: focusSubId,
+      subsection: focusSubsection,
+      questionId: focusQuestionId,
+      limit: 5,
+    })
+
+    // 错题本里的题可能不在 content 中（例如 AI 生成的题），用错题记录本身作为证据
+    const focusId = focusQuestion?.questionId || focusQuestionId
+    if (focusQuestion && (!focusId || !evidence.some(d => d.sourceId === focusId))) {
+      const synthetic = {
+        type: 'quiz',
+        sourceId: focusId || `errorbook-${Date.now()}`,
+        unitId: focusUnitId,
+        subId: focusSubId,
+        section: '错题本',
+        subsection: focusQuestion.subsection,
+        title: focusQuestion.question || '错题',
+        snippet: `题干：${focusQuestion.question || ''}\n你的答案：${focusQuestion.userAnswer || '未作答'}\n正确答案：${focusQuestion.correctAnswer || ''}`,
+        text: `${focusQuestion.question || ''} ${focusQuestion.userAnswer || ''} ${focusQuestion.correctAnswer || ''}`,
+        quality: 'basic',
+      }
+      evidence = [synthetic, ...evidence].slice(0, 5)
+    }
+
+    if (!evidence.length) {
+      return res.json({
+        reply: '知识库里没有找到能回答这个问题的内容。你可以换个问法，或者先学习相关小节，再来问我。',
+        sources: [],
+        grounded: false,
+        mode: 'none',
+      })
+    }
+
+    const result = await chatWithAI(messages, {
+      userName,
+      knowledgeText: formatEvidence(evidence),
+      learnerProfileText: profileText,
+    })
+
+    let reply
+    let mode
+    if (!result.ok) {
+      reply = buildExtractiveAnswer(evidence)
+      mode = 'extractive'
+    } else if (isRefusal(result.reply)) {
+      reply = result.reply
+      mode = 'llm-refusal'
+    } else if (hasValidCitations(result.reply, evidence.length)) {
+      reply = result.reply
+      mode = 'llm'
+    } else {
+      // 模型没按规则引用 → 不用它的话，直接给知识库原文
+      reply = buildExtractiveAnswer(evidence)
+      mode = 'extractive'
+    }
+
+    res.json({
+      reply,
+      sources: evidence.map(toSourceMeta),
+      grounded: true,
+      mode,
+    })
   } catch (err) {
     console.error('AI chat error:', err)
     res.status(500).json({ message: 'AI 对话失败' })
+  }
+})
+
+// GET /api/ai/knowledge/search — 只做检索，不调用大模型（调试/评测用）
+router.get('/knowledge/search', (req, res) => {
+  try {
+    const q = String(req.query.q || '').trim()
+    if (!q) return res.status(400).json({ message: 'q 参数必填' })
+    const docs = searchKnowledge(q, {
+      unitId: req.query.unitId || undefined,
+      subId: req.query.subId || undefined,
+      subsection: req.query.subsection || undefined,
+      questionId: req.query.questionId || undefined,
+      limit: Number(req.query.limit) || 5,
+    })
+    res.json({ query: q, sources: docs.map(toSourceMeta) })
+  } catch (err) {
+    console.error('Knowledge search error:', err)
+    res.status(500).json({ message: '知识库检索失败' })
   }
 })
 
@@ -107,8 +251,20 @@ router.post('/analyze-errors', async (req, res) => {
       return res.json({ analysis: '本次测验全部正确，没有需要分析的错题！' })
     }
 
-    const analysis = await analyzeErrors(unitId, wrongAttempts)
-    res.json({ analysis })
+    const query = wrongAttempts.map(a => a.question || a.stem || '').join(' ')
+    const evidence = searchKnowledge(query, { unitId, limit: 5 })
+    if (!evidence.length) {
+      return res.json({
+        analysis: '知识库中没有找到这些错题对应的资料，建议先复习相关小节，再来做一次错因分析。',
+        sources: [],
+      })
+    }
+
+    const analysis = await analyzeErrors(unitId, wrongAttempts, {
+      knowledgeText: formatEvidence(evidence),
+      evidence,
+    })
+    res.json({ analysis, sources: evidence.map(toSourceMeta) })
   } catch (err) {
     console.error('AI analyze error:', err)
     res.status(500).json({ message: '错因分析失败' })
@@ -118,11 +274,20 @@ router.post('/analyze-errors', async (req, res) => {
 // POST /api/ai/daily-plan — 生成每日学习计划
 router.post('/daily-plan', async (req, res) => {
   try {
-    const { totalUnits, completedUnits, remainingIds, dayNumber } = req.body
+    const { totalUnits, completedUnits, remainingIds, dayNumber, weakPoints = [] } = req.body
+    const weakHint = Array.isArray(weakPoints) && weakPoints.length
+      ? `学生最近测验薄弱的小节：${weakPoints.join('、')}；今日计划请优先安排这些内容。`
+      : ''
 
     if (!remainingIds || remainingIds.length === 0) {
       return res.json({
-        plan: { text: '所有学习内容已完成！', todayTarget: [], dayNumber, totalDays: dayNumber || 1 }
+        plan: {
+          text: '所有学习内容已完成！',
+          planText: '所有学习内容已完成！',
+          todayTarget: [],
+          dayNumber,
+          totalDays: dayNumber || 1,
+        }
       })
     }
 
@@ -133,6 +298,7 @@ router.post('/daily-plan', async (req, res) => {
 
     const prompt = `你是解剖学AI导师"妍学姐"。学生正在学习人体解剖学课程，共${totalUnits}个子单元，已完成${completedUnits}个，剩余${remaining}个。
 按每天约${todayCount}个子单元的节奏，大约还需${daysLeft}天完成全部学习。
+${weakHint}
 
 请用以下格式制定今日学习计划（不超过150字）：
 1. 开头用一句话鼓励
@@ -149,6 +315,7 @@ router.post('/daily-plan', async (req, res) => {
     res.json({
       plan: {
         text: result.reply,
+        planText: result.reply,
         todayTarget: remainingIds.slice(0, todayCount),
         dayNumber: dayNumber || 1,
         totalDays: (dayNumber || 1) + daysLeft - 1,
@@ -281,19 +448,69 @@ router.post('/diagnose', async (req, res) => {
   }
 })
 
-// POST /api/ai/generate-quiz — AI 自主出题（B2）
+// POST /api/ai/generate-quiz — AI 自主出题（B2，严格有据）
+// 每题必须引用知识库原文；模型出不了有据的题时，退回知识库已有选择题。
 router.post('/generate-quiz', async (req, res) => {
   try {
-    const { topic, weakPoints, count } = req.body
-    const questions = await generateQuiz({
-      topic: topic || '运动系统',
-      weakPoints: Array.isArray(weakPoints) ? weakPoints : [],
-      count: count || 3,
-    })
-    if (!questions.length) {
-      return res.status(502).json({ message: '出题失败，请重试' })
+    const { topic, weakPoints, count, unitId } = req.body
+    const t = topic || '运动系统'
+    const wp = Array.isArray(weakPoints) ? weakPoints : []
+    const n = Math.min(Math.max(Number(count) || 3, 1), 5)
+
+    const evidence = searchKnowledge([t, ...wp].join(' '), { unitId, limit: 8 })
+    if (!evidence.length) {
+      return res.json({
+        questions: [],
+        topic: t,
+        mode: 'none',
+        message: '知识库里没有找到可出题的内容。',
+      })
     }
-    res.json({ questions, topic: topic || '运动系统' })
+
+    const questions = await generateQuiz({
+      topic: t,
+      weakPoints: wp,
+      count: n,
+      knowledgeText: formatEvidence(evidence),
+      evidenceDocs: evidence,
+    })
+
+    if (questions.length) {
+      return res.json({
+        questions: questions.map(q => ({
+          ...q,
+          sources: q.sourceIndex ? [toSourceMeta(evidence[q.sourceIndex - 1])] : [],
+        })),
+        topic: t,
+        mode: 'llm',
+      })
+    }
+
+    // 回退：从知识库已有选择题里抽题（仍然有据可查）
+    const existing = evidence
+      .filter(d => d.type === 'quiz' && d.data && ['multiple_choice', 'multi_select'].includes(d.data.type))
+      .slice(0, n)
+    const fallback = existing.map(d => ({
+      id: d.sourceId,
+      type: d.data.type === 'multi_select' ? 'multi' : 'choice',
+      stem: d.data.stem,
+      options: d.data.options,
+      answer: d.data.answer,
+      explanation: d.data.explanation || '',
+      sources: [toSourceMeta(d)],
+      fromKnowledgeBase: true,
+    }))
+
+    if (fallback.length) {
+      return res.json({ questions: fallback, topic: t, mode: 'kb' })
+    }
+
+    res.json({
+      questions: [],
+      topic: t,
+      mode: 'none',
+      message: '这次没有生成有据可查的题目，请换个主题再试。',
+    })
   } catch (err) {
     console.error('AI generate-quiz error:', err)
     res.status(500).json({ message: '出题失败' })

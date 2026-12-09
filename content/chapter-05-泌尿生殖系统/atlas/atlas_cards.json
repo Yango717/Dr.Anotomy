@@ -69,29 +69,6 @@
     ]
   },
   {
-    "id": "urog-atlas-004",
-    "image": "图4-5 肾的体表投影",
-    "page": 3,
-    "title": "肾的体表投影",
-    "structures": [
-      {
-        "label": "肾的体表投影",
-        "desc": ""
-      }
-    ],
-    "tags": [
-      "肾",
-      "体表投影"
-    ],
-    "type": "atlas",
-    "system": "泌尿生殖系统",
-    "section": "肾",
-    "subsection": "肾",
-    "images": [
-      "urog-atlas-004.jpg"
-    ]
-  },
-  {
     "id": "urog-atlas-005",
     "image": "图4-6 肾的毗邻",
     "page": 3,
@@ -384,29 +361,6 @@
     "subsection": "男性生殖器",
     "images": [
       "urog-atlas-017.jpg"
-    ]
-  },
-  {
-    "id": "urog-atlas-018",
-    "image": "图5-4 膀胱、前列腺、精囊和尿道球腺（后面）",
-    "page": 3,
-    "title": "膀胱、前列腺、精囊和尿道球腺（后面）",
-    "structures": [
-      {
-        "label": "膀胱、前列腺、精囊和尿道球腺（后面）",
-        "desc": ""
-      }
-    ],
-    "tags": [
-      "前列腺",
-      "精囊"
-    ],
-    "type": "atlas",
-    "system": "泌尿生殖系统",
-    "section": "男性生殖器",
-    "subsection": "男性生殖器",
-    "images": [
-      "urog-atlas-018.jpg"
     ]
   },
   {

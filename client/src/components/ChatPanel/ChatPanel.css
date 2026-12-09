@@ -119,6 +119,8 @@
 
 .chat-msg--assistant {
   justify-content: flex-start;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 .chat-msg__bubble {
@@ -147,6 +149,7 @@
 
 .chat-msg--assistant .chat-msg__bubble > span {
   flex: 1;
+  white-space: pre-wrap;
 }
 
 /* — Typing indicator — */
@@ -552,3 +555,46 @@
 }
 .quiz-q__feedback--ok { background: #eaf7ee; color: #2f7d46; }
 .quiz-q__feedback--no { background: #fdecea; color: #b0432f; }
+
+/* — 知识库来源标签（严格有据） — */
+.chat-msg__sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 0 2px;
+  max-width: 80%;
+}
+
+.chat-source-chip {
+  max-width: 100%;
+  border: 1px solid rgba(143, 173, 154, 0.45);
+  background: var(--color-primary-ghost);
+  color: var(--color-primary-dark);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.chat-source-chip:hover {
+  background: rgba(143, 173, 154, 0.22);
+  border-color: var(--color-primary);
+}
+
+.chat-source-chip--static {
+  cursor: default;
+  opacity: 0.8;
+}
+
+.quiz-q .chat-msg__sources {
+  margin-top: var(--space-xs);
+  padding: 0;
+  max-width: 100%;
+}

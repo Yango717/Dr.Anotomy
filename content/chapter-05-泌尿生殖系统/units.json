@@ -25,8 +25,7 @@
           "subsection": "肾",
           "atlas": [
             "urog-atlas-002",
-            "urog-atlas-003",
-            "urog-atlas-004"
+            "urog-atlas-003"
           ]
         },
         {
@@ -104,7 +103,6 @@
           "title": "输精管与射精管",
           "subsection": "男性生殖器",
           "atlas": [
-            "urog-atlas-018",
             "urog-atlas-019"
           ]
         },
@@ -132,10 +130,11 @@
     {
       "unitId": "urogen-female-repro",
       "title": "女性生殖系统",
-      "subtitle": "卵巢、输卵管、子宫与阴道",
+      "subtitle": "卵巢、输卵管、子宫、阴道与乳房",
       "icon": "♀️",
       "sections": [
-        "女性生殖器"
+        "女性生殖器",
+        "乳房"
       ],
       "subsections": [
         {
@@ -171,6 +170,15 @@
           "subsection": "女性生殖器",
           "atlas": [
             "urog-atlas-028"
+          ]
+        },
+        {
+          "id": "sub-urog-15",
+          "title": "乳房的位置与结构",
+          "subsection": "乳房",
+          "atlas": [
+            "urog-atlas-031",
+            "urog-atlas-032"
           ]
         }
       ]

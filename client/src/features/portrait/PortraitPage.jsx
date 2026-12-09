@@ -126,7 +126,7 @@ export default function PortraitPage() {
         <div className="portrait-kpi">
           <span className="portrait-kpi__icon">🎯</span>
           <span className="portrait-kpi__value">{avgScore != null ? `${avgScore}%` : '—'}</span>
-          <span className="portrait-kpi__label">平均正确率</span>
+          <span className="portrait-kpi__label">单元平均分</span>
         </div>
       </section>
 

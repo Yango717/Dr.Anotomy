@@ -150,10 +150,15 @@
   margin-top: var(--space-xs);
 }
 
+.errorbook-item__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.errorbook-item__ask-btn,
 .errorbook-item__review-btn {
   font-size: var(--text-xs);
-  color: var(--color-primary);
-  background: var(--color-primary-ghost);
   border: none;
   padding: 4px 12px;
   border-radius: var(--radius-full);
@@ -161,6 +166,17 @@
   transition: opacity 0.2s;
 }
 
+.errorbook-item__ask-btn {
+  color: #fff;
+  background: var(--color-primary);
+}
+
+.errorbook-item__review-btn {
+  color: var(--color-primary);
+  background: var(--color-primary-ghost);
+}
+
+.errorbook-item__ask-btn:active,
 .errorbook-item__review-btn:active {
   opacity: 0.7;
 }

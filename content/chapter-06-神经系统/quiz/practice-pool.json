@@ -1,27 +1,960 @@
 {
   "questions": [
-    {"id":"nerv-q-001","type":"fill_blank","section":"神经系统总论","subsection":"神经系统总论","stem":"神经系统可分为___神经系统和___神经系统。中枢神经系统包括___和___。周围神经系统包括___、___和___。","answer":"中枢、周围、脑、脊髓、脑神经、脊神经、内脏神经","blanks":[{"index":0,"answer":"中枢"},{"index":1,"answer":"周围"},{"index":2,"answer":"脑"},{"index":3,"answer":"脊髓"},{"index":4,"answer":"脑神经"},{"index":5,"answer":"脊神经"},{"index":6,"answer":"内脏神经"}],"explanation":"中枢=脑+脊髓。周围=脑神经+脊神经+内脏神经。"},
-    {"id":"nerv-q-002","type":"multiple_choice","section":"神经系统总论","subsection":"神经系统总论","stem":"反射弧的结构顺序正确的是？","options":[{"key":"A","text":"感受器→传出神经→中枢→传入神经→效应器"},{"key":"B","text":"感受器→传入神经→中枢→传出神经→效应器"},{"key":"C","text":"效应器→传入神经→中枢→传出神经→感受器"},{"key":"D","text":"感受器→中枢→传入神经→传出神经→效应器"},{"key":"E","text":"传入神经→感受器→中枢→效应器→传出神经"}],"answer":"B","explanation":"反射弧五部分：感受器→传入神经→反射中枢→传出神经→效应器。"},
-    {"id":"nerv-q-003","type":"fill_blank","section":"脊髓","subsection":"脊髓","stem":"脊髓位于___内，上端在___处与延髓相连，下端在成人平___下缘。全长有两个膨大：___膨大和___膨大。脊髓下端逐渐变细形成___。","answer":"椎管、枕骨大孔、第1腰椎、颈、腰骶、脊髓圆锥","blanks":[{"index":0,"answer":"椎管"},{"index":1,"answer":"枕骨大孔"},{"index":2,"answer":"第1腰椎"},{"index":3,"answer":"颈"},{"index":4,"answer":"腰骶"},{"index":5,"answer":"脊髓圆锥"}],"explanation":"脊髓成人止于L1下缘，新生儿可达L3——腰椎穿刺选L3~L4或L4~L5间隙避免损伤脊髓。"},
-    {"id":"nerv-q-004","type":"multiple_choice","section":"脊髓","subsection":"脊髓","stem":"成人脊髓下端平对？","options":[{"key":"A","text":"第12胸椎下缘"},{"key":"B","text":"第1腰椎下缘"},{"key":"C","text":"第3腰椎下缘"},{"key":"D","text":"第2骶椎下缘"},{"key":"E","text":"第5腰椎下缘"}],"answer":"B","explanation":"成人脊髓长约42~45cm，下端平L1下缘——因脊柱生长速度快于脊髓所致（脊髓上升）。"},
-    {"id":"nerv-q-005","type":"fill_blank","section":"脊髓","subsection":"脊髓","stem":"脊髓灰质在横切面上呈___形或___形。前角含___神经元，后角含___神经元，侧角（仅___至___节段）含___神经元。","answer":"H、蝴蝶、运动、感觉、T1、L3、交感神经节前","blanks":[{"index":0,"answer":"H"},{"index":1,"answer":"蝴蝶"},{"index":2,"answer":"运动"},{"index":3,"answer":"感觉"},{"index":4,"answer":"T1"},{"index":5,"answer":"L3"},{"index":6,"answer":"交感神经节前"}],"explanation":"前角=运动；后角=感觉；侧角(T1~L3)=交感节前神经元——脊髓灰质的三大功能柱。"},
-    {"id":"nerv-q-006","type":"multiple_choice","section":"脑干","subsection":"脑干","stem":"脑干不包括？","options":[{"key":"A","text":"中脑"},{"key":"B","text":"脑桥"},{"key":"C","text":"延髓"},{"key":"D","text":"间脑"},{"key":"E","text":"以上都是脑干的组成部分"}],"answer":"D","explanation":"脑干=中脑+脑桥+延髓。间脑不属于脑干——间脑位于脑干的上方、端脑的下方。"},
-    {"id":"nerv-q-007","type":"fill_blank","section":"脑干","subsection":"脑干","stem":"脑干自下而上由___、___和___三部分组成。脑干背侧的___窝为第四脑室底。中脑背侧为___，其中上丘为___反射中枢，下丘为___反射中枢。","answer":"延髓、脑桥、中脑、菱形、四叠体、视觉、听觉","blanks":[{"index":0,"answer":"延髓"},{"index":1,"answer":"脑桥"},{"index":2,"answer":"中脑"},{"index":3,"answer":"菱形"},{"index":4,"answer":"四叠体"},{"index":5,"answer":"视觉"},{"index":6,"answer":"听觉"}],"explanation":"上丘=视觉反射（眼动、瞳孔对光），下丘=听觉反射（声源定位转头）。"},
-    {"id":"nerv-q-008","type":"multiple_choice","section":"小脑与间脑","subsection":"小脑与间脑","stem":"小脑扁桃体疝的危及生命的机制是？","options":[{"key":"A","text":"压迫延髓生命中枢（心血管和呼吸中枢）"},{"key":"B","text":"压迫中脑的上丘"},{"key":"C","text":"阻塞中脑水管引起脑积水"},{"key":"D","text":"压迫大脑脚引起偏瘫"},{"key":"E","text":"压迫脑桥引起面瘫"}],"answer":"A","explanation":"颅内压增高→小脑扁桃体嵌入枕骨大孔→压迫延髓→心血管和呼吸中枢受压→呼吸心搏骤停——最危急的颅内高压并发症。"},
-    {"id":"nerv-q-009","type":"fill_blank","section":"小脑与间脑","subsection":"小脑与间脑","stem":"间脑可分为___、___、___、___和___五部分。其中___为感觉传导的最后中继核（嗅觉除外）。___为调节内脏活动和内分泌的高级中枢。","answer":"背侧丘脑、后丘脑、下丘脑、上丘脑、底丘脑、背侧丘脑、下丘脑","blanks":[{"index":0,"answer":"背侧丘脑"},{"index":1,"answer":"后丘脑"},{"index":2,"answer":"下丘脑"},{"index":3,"answer":"上丘脑"},{"index":4,"answer":"底丘脑"},{"index":5,"answer":"背侧丘脑"},{"index":6,"answer":"下丘脑"}],"explanation":"丘脑=感觉中继站（嗅觉除外直接到皮质）。下丘脑=内脏活动+内分泌调控中枢。"},
-    {"id":"nerv-q-010","type":"multiple_choice","section":"端脑","subsection":"端脑","stem":"内囊出血引起三偏综合征是指？","options":[{"key":"A","text":"对侧偏瘫、对侧偏身感觉障碍、对侧同向偏盲"},{"key":"B","text":"同侧偏瘫、同侧偏身感觉障碍、同侧偏盲"},{"key":"C","text":"对侧偏瘫、对侧偏身感觉障碍、同侧偏盲"},{"key":"D","text":"双侧瘫痪、双侧感觉障碍、全盲"},{"key":"E","text":"对侧偏瘫、双侧感觉障碍、对侧偏盲"}],"answer":"A","explanation":"内囊后肢含皮质脊髓束+丘脑中央辐射+视辐射——一处损伤→三偏：对侧偏瘫+对侧感觉障碍+对侧同向偏盲。"},
-    {"id":"nerv-q-011","type":"fill_blank","section":"端脑","subsection":"端脑","stem":"大脑第1躯体运动区位于___和___，支配___半身骨骼肌。第1躯体感觉区位于___和___，接受___半身感觉。语言运动区(Broca区)位于___，语言感觉区(Wernicke区)位于___。","answer":"中央前回、中央旁小叶前部、对侧、中央后回、中央旁小叶后部、对侧、额下回后部、颞上回后部","blanks":[{"index":0,"answer":"中央前回"},{"index":1,"answer":"中央旁小叶前部"},{"index":2,"answer":"对侧"},{"index":3,"answer":"中央后回"},{"index":4,"answer":"中央旁小叶后部"},{"index":5,"answer":"对侧"},{"index":6,"answer":"额下回后部"},{"index":7,"answer":"颞上回后部"}],"explanation":"运动在前（额叶）、感觉在后（顶叶）。Broca区（说话）与Wernicke区（理解）通常位于左侧半球。"},
-    {"id":"nerv-q-012","type":"fill_blank","section":"脊神经","subsection":"脊神经","stem":"脊神经共___对：颈神经___对、胸神经___对、腰神经___对、骶神经___对、尾神经___对。脊神经前支中除___前支外均形成神经丛。","answer":"31、8、12、5、5、1、胸神经","blanks":[{"index":0,"answer":"31"},{"index":1,"answer":"8"},{"index":2,"answer":"12"},{"index":3,"answer":"5"},{"index":4,"answer":"5"},{"index":5,"answer":"1"},{"index":6,"answer":"胸神经"}],"explanation":"胸神经前支呈节段性分布（肋间神经）不形成丛——其余前支均形成丛（颈丛、臂丛、腰丛、骶丛）。"},
-    {"id":"nerv-q-013","type":"multiple_choice","section":"脊神经","subsection":"脊神经","stem":"臂丛由哪些脊神经前支组成？","options":[{"key":"A","text":"C1~C4"},{"key":"B","text":"C5~T1"},{"key":"C","text":"C5~C8"},{"key":"D","text":"C4~C7"},{"key":"E","text":"T1~T12"}],"answer":"B","explanation":"臂丛由C5~C8颈神经前支+T1胸神经前支大部分组成——支配上肢全部肌肉和大部分皮肤。"},
-    {"id":"nerv-q-014","type":"multiple_choice","section":"脊神经","subsection":"脊神经","stem":"胸神经前支的节段性分布中，T10平？","options":[{"key":"A","text":"乳头"},{"key":"B","text":"剑突"},{"key":"C","text":"肋弓下缘"},{"key":"D","text":"脐"},{"key":"E","text":"耻骨联合上缘"}],"answer":"D","explanation":"T4乳头、T6剑突、T8肋弓、T10脐、T12耻骨联合与脐连线中点。"},
-    {"id":"nerv-q-015","type":"fill_blank","section":"脊神经","subsection":"脊神经","stem":"腰丛主要分支：___神经（支配股四头肌等大腿前群肌）和___神经（支配大腿内收肌群）。骶丛主要分支：___神经（全身最粗大），在腘窝上角处分为___神经和___神经。","answer":"股、闭孔、坐骨、胫、腓总","blanks":[{"index":0,"answer":"股"},{"index":1,"answer":"闭孔"},{"index":2,"answer":"坐骨"},{"index":3,"answer":"胫"},{"index":4,"answer":"腓总"}],"explanation":"坐骨神经=人体最粗大神经→分为胫神经（小腿后群）和腓总神经（小腿前群+外侧群）。"},
-    {"id":"nerv-q-016","type":"multiple_choice","section":"脑神经","subsection":"脑神经","stem":"十二对脑神经中属于纯运动性的是？","options":[{"key":"A","text":"Ⅲ、Ⅳ、Ⅵ、Ⅺ、Ⅻ"},{"key":"B","text":"Ⅰ、Ⅱ、Ⅷ"},{"key":"C","text":"Ⅴ、Ⅶ、Ⅸ、Ⅹ"},{"key":"D","text":"Ⅲ、Ⅴ、Ⅶ、Ⅸ"},{"key":"E","text":"Ⅰ、Ⅱ、Ⅲ、Ⅳ"}],"answer":"A","explanation":"纯运动：Ⅲ动眼、Ⅳ滑车、Ⅵ展、Ⅺ副、Ⅻ舌下（5对）。纯感觉：Ⅰ嗅、Ⅱ视、Ⅷ前庭蜗（3对）。混合：Ⅴ叉、Ⅶ面、Ⅸ咽、Ⅹ迷走（4对）。"},
-    {"id":"nerv-q-017","type":"multiple_choice","section":"脑神经","subsection":"脑神经","stem":"面神经损伤（面瘫）表现为？","options":[{"key":"A","text":"对侧面肌瘫痪、口角歪向患侧"},{"key":"B","text":"同侧面肌瘫痪、口角歪向健侧"},{"key":"C","text":"同侧面肌瘫痪、口角歪向患侧"},{"key":"D","text":"对侧面肌瘫痪、口角歪向健侧"},{"key":"E","text":"双侧面肌瘫痪"}],"answer":"B","explanation":"面神经为同侧支配——损伤后同侧面瘫（额纹消失、眼裂不能闭合、口角歪向健侧）。中枢性面瘫（核上瘫）仅对侧下面肌瘫痪。"},
-    {"id":"nerv-q-018","type":"fill_blank","section":"脑神经","subsection":"脑神经","stem":"三叉神经分三大支：___神经经___入眶，___神经经___出颅，___神经经___出颅。其中___支为混合性神经，含运动纤维支配___。","answer":"眼、眶上裂、上颌、圆孔、下颌、卵圆孔、下颌、咀嚼肌","blanks":[{"index":0,"answer":"眼"},{"index":1,"answer":"眶上裂"},{"index":2,"answer":"上颌"},{"index":3,"answer":"圆孔"},{"index":4,"answer":"下颌"},{"index":5,"answer":"卵圆孔"},{"index":6,"answer":"下颌"},{"index":7,"answer":"咀嚼肌"}],"explanation":"三叉神经三大分支的出颅孔道：眼N→眶上裂、上颌N→圆孔、下颌N→卵圆孔。"},
-    {"id":"nerv-q-019","type":"multiple_choice","section":"脑神经","subsection":"脑神经","stem":"喉返神经是哪个脑神经的分支？左侧喉返神经勾绕什么结构？","options":[{"key":"A","text":"舌咽神经、勾绕左锁骨下动脉"},{"key":"B","text":"迷走神经、勾绕主动脉弓"},{"key":"C","text":"迷走神经、勾绕左锁骨下动脉"},{"key":"D","text":"副神经、勾绕主动脉弓"},{"key":"E","text":"三叉神经、勾绕食管"}],"answer":"B","explanation":"喉返神经为迷走神经（Ⅹ）分支——左侧勾绕主动脉弓→上行→支配喉肌（除环甲肌外）；右侧勾绕右锁骨下动脉。"},
-    {"id":"nerv-q-020","type":"fill_blank","section":"内脏神经","subsection":"内脏神经","stem":"交感神经节前神经元位于脊髓___至___节段的___角。副交感神经节前神经元位于___和___至___节段。交感神经分布___（广泛/局限），副交感分布___（广泛/局限）。","answer":"T1、L3、侧、脑干副交感核、S2、S4、广泛、局限","blanks":[{"index":0,"answer":"T1"},{"index":1,"answer":"L3"},{"index":2,"answer":"侧"},{"index":3,"answer":"脑干副交感核"},{"index":4,"answer":"S2"},{"index":5,"answer":"S4"},{"index":6,"answer":"广泛"},{"index":7,"answer":"局限"}],"explanation":"交感=T1~L3侧角（胸腰部），全身分布。副交感=脑干+S2~S4（颅骶部），分布较局限。"},
-    {"id":"nerv-q-021","type":"multiple_choice","section":"感觉传导路","subsection":"感觉传导路","stem":"躯干四肢意识性本体感觉传导路的第二级神经元位于？","options":[{"key":"A","text":"脊神经节"},{"key":"B","text":"薄束核和楔束核"},{"key":"C","text":"脊髓后角固有核"},{"key":"D","text":"丘脑腹后外侧核"},{"key":"E","text":"中央后回"}],"answer":"B","explanation":"本体感觉通路：一级=脊神经节→二级=薄束核和楔束核（延髓）→交叉至对侧→三级=丘脑腹后外侧核→皮质。"},
-    {"id":"nerv-q-022","type":"multiple_choice","section":"感觉传导路","subsection":"感觉传导路","stem":"痛温觉传导路的二级纤维在何处交叉？","options":[{"key":"A","text":"延髓的丘系交叉"},{"key":"B","text":"脊髓的白质前连合"},{"key":"C","text":"中脑的被盖"},{"key":"D","text":"脑桥的斜方体"},{"key":"E","text":"内囊后肢"}],"answer":"B","explanation":"痛温觉→后角→白质前连合交叉至对侧→脊髓丘脑侧束上行（与本体感觉在延髓交叉不同）。"},
-    {"id":"nerv-q-023","type":"fill_blank","section":"运动传导路","subsection":"运动传导路","stem":"锥体系由___运动神经元和___运动神经元组成。上运动神经元位于___的锥体细胞，下运动神经元位于___前角运动细胞和___运动核。锥体系损伤→___瘫，锥体外系损伤→肌张力___。","answer":"上、下、中央前回、脊髓、脑神经、痉挛性（硬）、异常","blanks":[{"index":0,"answer":"上"},{"index":1,"answer":"下"},{"index":2,"answer":"中央前回"},{"index":3,"answer":"脊髓"},{"index":4,"answer":"脑神经"},{"index":5,"answer":"痉挛性（硬）"},{"index":6,"answer":"异常"}],"explanation":"上运动神经元损伤→硬瘫（痉挛性瘫痪，腱反射亢进，病理征阳性）。下运动神经元损伤→软瘫（弛缓性瘫痪，肌萎缩）。"}
+    {
+      "id": "nerv-q-001",
+      "type": "fill_blank",
+      "section": "神经系统总论",
+      "subsection": "神经系统总论",
+      "stem": "神经系统可分为___神经系统和___神经系统。中枢神经系统包括___和___。周围神经系统包括___、___和___。",
+      "answer": "中枢、周围、脑、脊髓、脑神经、脊神经、内脏神经",
+      "blanks": [
+        {
+          "index": 0,
+          "answer": "中枢"
+        },
+        {
+          "index": 1,
+          "answer": "周围"
+        },
+        {
+          "index": 2,
+          "answer": "脑"
+        },
+        {
+          "index": 3,
+          "answer": "脊髓"
+        },
+        {
+          "index": 4,
+          "answer": "脑神经"
+        },
+        {
+          "index": 5,
+          "answer": "脊神经"
+        },
+        {
+          "index": 6,
+          "answer": "内脏神经"
+        }
+      ],
+      "explanation": "中枢=脑+脊髓。周围=脑神经+脊神经+内脏神经。"
+    },
+    {
+      "id": "nerv-q-002",
+      "type": "multiple_choice",
+      "section": "神经系统总论",
+      "subsection": "神经系统总论",
+      "stem": "反射弧的结构顺序正确的是？",
+      "options": [
+        {
+          "key": "A",
+          "text": "感受器→传出神经→中枢→传入神经→效应器"
+        },
+        {
+          "key": "B",
+          "text": "感受器→传入神经→中枢→传出神经→效应器"
+        },
+        {
+          "key": "C",
+          "text": "效应器→传入神经→中枢→传出神经→感受器"
+        },
+        {
+          "key": "D",
+          "text": "感受器→中枢→传入神经→传出神经→效应器"
+        },
+        {
+          "key": "E",
+          "text": "传入神经→感受器→中枢→效应器→传出神经"
+        }
+      ],
+      "answer": "B",
+      "explanation": "反射弧五部分：感受器→传入神经→反射中枢→传出神经→效应器。",
+      "subsectionTags": [
+        "sub-nerv-01",
+        "sub-nerv-02"
+      ]
+    },
+    {
+      "id": "nerv-q-003",
+      "type": "fill_blank",
+      "section": "脊髓",
+      "subsection": "脊髓",
+      "stem": "脊髓位于___内，上端在___处与延髓相连，下端在成人平___下缘。全长有两个膨大：___膨大和___膨大。脊髓下端逐渐变细形成___。",
+      "answer": "椎管、枕骨大孔、第1腰椎、颈、腰骶、脊髓圆锥",
+      "blanks": [
+        {
+          "index": 0,
+          "answer": "椎管"
+        },
+        {
+          "index": 1,
+          "answer": "枕骨大孔"
+        },
+        {
+          "index": 2,
+          "answer": "第1腰椎"
+        },
+        {
+          "index": 3,
+          "answer": "颈"
+        },
+        {
+          "index": 4,
+          "answer": "腰骶"
+        },
+        {
+          "index": 5,
+          "answer": "脊髓圆锥"
+        }
+      ],
+      "explanation": "脊髓成人止于L1下缘，新生儿可达L3——腰椎穿刺选L3~L4或L4~L5间隙避免损伤脊髓。"
+    },
+    {
+      "id": "nerv-q-004",
+      "type": "multiple_choice",
+      "section": "脊髓",
+      "subsection": "脊髓",
+      "stem": "成人脊髓下端平对？",
+      "options": [
+        {
+          "key": "A",
+          "text": "第12胸椎下缘"
+        },
+        {
+          "key": "B",
+          "text": "第1腰椎下缘"
+        },
+        {
+          "key": "C",
+          "text": "第3腰椎下缘"
+        },
+        {
+          "key": "D",
+          "text": "第2骶椎下缘"
+        },
+        {
+          "key": "E",
+          "text": "第5腰椎下缘"
+        }
+      ],
+      "answer": "B",
+      "explanation": "成人脊髓长约42~45cm，下端平L1下缘——因脊柱生长速度快于脊髓所致（脊髓上升）。",
+      "subsectionTags": [
+        "sub-nerv-03",
+        "sub-nerv-04"
+      ]
+    },
+    {
+      "id": "nerv-q-005",
+      "type": "fill_blank",
+      "section": "脊髓",
+      "subsection": "脊髓",
+      "stem": "脊髓灰质在横切面上呈___形或___形。前角含___神经元，后角含___神经元，侧角（仅___至___节段）含___神经元。",
+      "answer": "H、蝴蝶、运动、感觉、T1、L3、交感神经节前",
+      "blanks": [
+        {
+          "index": 0,
+          "answer": "H"
+        },
+        {
+          "index": 1,
+          "answer": "蝴蝶"
+        },
+        {
+          "index": 2,
+          "answer": "运动"
+        },
+        {
+          "index": 3,
+          "answer": "感觉"
+        },
+        {
+          "index": 4,
+          "answer": "T1"
+        },
+        {
+          "index": 5,
+          "answer": "L3"
+        },
+        {
+          "index": 6,
+          "answer": "交感神经节前"
+        }
+      ],
+      "explanation": "前角=运动；后角=感觉；侧角(T1~L3)=交感节前神经元——脊髓灰质的三大功能柱。"
+    },
+    {
+      "id": "nerv-q-006",
+      "type": "multiple_choice",
+      "section": "脑干",
+      "subsection": "脑干",
+      "stem": "脑干不包括？",
+      "options": [
+        {
+          "key": "A",
+          "text": "中脑"
+        },
+        {
+          "key": "B",
+          "text": "脑桥"
+        },
+        {
+          "key": "C",
+          "text": "延髓"
+        },
+        {
+          "key": "D",
+          "text": "间脑"
+        },
+        {
+          "key": "E",
+          "text": "以上都是脑干的组成部分"
+        }
+      ],
+      "answer": "D",
+      "explanation": "脑干=中脑+脑桥+延髓。间脑不属于脑干——间脑位于脑干的上方、端脑的下方。"
+    },
+    {
+      "id": "nerv-q-007",
+      "type": "fill_blank",
+      "section": "脑干",
+      "subsection": "脑干",
+      "stem": "脑干自下而上由___、___和___三部分组成。脑干背侧的___窝为第四脑室底。中脑背侧为___，其中上丘为___反射中枢，下丘为___反射中枢。",
+      "answer": "延髓、脑桥、中脑、菱形、四叠体、视觉、听觉",
+      "blanks": [
+        {
+          "index": 0,
+          "answer": "延髓"
+        },
+        {
+          "index": 1,
+          "answer": "脑桥"
+        },
+        {
+          "index": 2,
+          "answer": "中脑"
+        },
+        {
+          "index": 3,
+          "answer": "菱形"
+        },
+        {
+          "index": 4,
+          "answer": "四叠体"
+        },
+        {
+          "index": 5,
+          "answer": "视觉"
+        },
+        {
+          "index": 6,
+          "answer": "听觉"
+        }
+      ],
+      "explanation": "上丘=视觉反射（眼动、瞳孔对光），下丘=听觉反射（声源定位转头）。"
+    },
+    {
+      "id": "nerv-q-008",
+      "type": "multiple_choice",
+      "section": "小脑与间脑",
+      "subsection": "小脑与间脑",
+      "stem": "小脑扁桃体疝的危及生命的机制是？",
+      "options": [
+        {
+          "key": "A",
+          "text": "压迫延髓生命中枢（心血管和呼吸中枢）"
+        },
+        {
+          "key": "B",
+          "text": "压迫中脑的上丘"
+        },
+        {
+          "key": "C",
+          "text": "阻塞中脑水管引起脑积水"
+        },
+        {
+          "key": "D",
+          "text": "压迫大脑脚引起偏瘫"
+        },
+        {
+          "key": "E",
+          "text": "压迫脑桥引起面瘫"
+        }
+      ],
+      "answer": "A",
+      "explanation": "颅内压增高→小脑扁桃体嵌入枕骨大孔→压迫延髓→心血管和呼吸中枢受压→呼吸心搏骤停——最危急的颅内高压并发症。",
+      "subsectionTags": [
+        "sub-nerv-06",
+        "sub-nerv-07"
+      ]
+    },
+    {
+      "id": "nerv-q-009",
+      "type": "fill_blank",
+      "section": "小脑与间脑",
+      "subsection": "小脑与间脑",
+      "stem": "间脑可分为___、___、___、___和___五部分。其中___为感觉传导的最后中继核（嗅觉除外）。___为调节内脏活动和内分泌的高级中枢。",
+      "answer": "背侧丘脑、后丘脑、下丘脑、上丘脑、底丘脑、背侧丘脑、下丘脑",
+      "blanks": [
+        {
+          "index": 0,
+          "answer": "背侧丘脑"
+        },
+        {
+          "index": 1,
+          "answer": "后丘脑"
+        },
+        {
+          "index": 2,
+          "answer": "下丘脑"
+        },
+        {
+          "index": 3,
+          "answer": "上丘脑"
+        },
+        {
+          "index": 4,
+          "answer": "底丘脑"
+        },
+        {
+          "index": 5,
+          "answer": "背侧丘脑"
+        },
+        {
+          "index": 6,
+          "answer": "下丘脑"
+        }
+      ],
+      "explanation": "丘脑=感觉中继站（嗅觉除外直接到皮质）。下丘脑=内脏活动+内分泌调控中枢。"
+    },
+    {
+      "id": "nerv-q-010",
+      "type": "multiple_choice",
+      "section": "端脑",
+      "subsection": "端脑",
+      "stem": "内囊出血引起三偏综合征是指？",
+      "options": [
+        {
+          "key": "A",
+          "text": "对侧偏瘫、对侧偏身感觉障碍、对侧同向偏盲"
+        },
+        {
+          "key": "B",
+          "text": "同侧偏瘫、同侧偏身感觉障碍、同侧偏盲"
+        },
+        {
+          "key": "C",
+          "text": "对侧偏瘫、对侧偏身感觉障碍、同侧偏盲"
+        },
+        {
+          "key": "D",
+          "text": "双侧瘫痪、双侧感觉障碍、全盲"
+        },
+        {
+          "key": "E",
+          "text": "对侧偏瘫、双侧感觉障碍、对侧偏盲"
+        }
+      ],
+      "answer": "A",
+      "explanation": "内囊后肢含皮质脊髓束+丘脑中央辐射+视辐射——一处损伤→三偏：对侧偏瘫+对侧感觉障碍+对侧同向偏盲。",
+      "subsectionTags": [
+        "sub-nerv-08"
+      ]
+    },
+    {
+      "id": "nerv-q-011",
+      "type": "fill_blank",
+      "section": "端脑",
+      "subsection": "端脑",
+      "stem": "大脑第1躯体运动区位于___和___，支配___半身骨骼肌。第1躯体感觉区位于___和___，接受___半身感觉。语言运动区(Broca区)位于___，语言感觉区(Wernicke区)位于___。",
+      "answer": "中央前回、中央旁小叶前部、对侧、中央后回、中央旁小叶后部、对侧、额下回后部、颞上回后部",
+      "blanks": [
+        {
+          "index": 0,
+          "answer": "中央前回"
+        },
+        {
+          "index": 1,
+          "answer": "中央旁小叶前部"
+        },
+        {
+          "index": 2,
+          "answer": "对侧"
+        },
+        {
+          "index": 3,
+          "answer": "中央后回"
+        },
+        {
+          "index": 4,
+          "answer": "中央旁小叶后部"
+        },
+        {
+          "index": 5,
+          "answer": "对侧"
+        },
+        {
+          "index": 6,
+          "answer": "额下回后部"
+        },
+        {
+          "index": 7,
+          "answer": "颞上回后部"
+        }
+      ],
+      "explanation": "运动在前（额叶）、感觉在后（顶叶）。Broca区（说话）与Wernicke区（理解）通常位于左侧半球。"
+    },
+    {
+      "id": "nerv-q-012",
+      "type": "fill_blank",
+      "section": "脊神经",
+      "subsection": "脊神经",
+      "stem": "脊神经共___对：颈神经___对、胸神经___对、腰神经___对、骶神经___对、尾神经___对。脊神经前支中除___前支外均形成神经丛。",
+      "answer": "31、8、12、5、5、1、胸神经",
+      "blanks": [
+        {
+          "index": 0,
+          "answer": "31"
+        },
+        {
+          "index": 1,
+          "answer": "8"
+        },
+        {
+          "index": 2,
+          "answer": "12"
+        },
+        {
+          "index": 3,
+          "answer": "5"
+        },
+        {
+          "index": 4,
+          "answer": "5"
+        },
+        {
+          "index": 5,
+          "answer": "1"
+        },
+        {
+          "index": 6,
+          "answer": "胸神经"
+        }
+      ],
+      "explanation": "胸神经前支呈节段性分布（肋间神经）不形成丛——其余前支均形成丛（颈丛、臂丛、腰丛、骶丛）。"
+    },
+    {
+      "id": "nerv-q-013",
+      "type": "multiple_choice",
+      "section": "脊神经",
+      "subsection": "脊神经",
+      "stem": "臂丛由哪些脊神经前支组成？",
+      "options": [
+        {
+          "key": "A",
+          "text": "C1~C4"
+        },
+        {
+          "key": "B",
+          "text": "C5~T1"
+        },
+        {
+          "key": "C",
+          "text": "C5~C8"
+        },
+        {
+          "key": "D",
+          "text": "C4~C7"
+        },
+        {
+          "key": "E",
+          "text": "T1~T12"
+        }
+      ],
+      "answer": "B",
+      "explanation": "臂丛由C5~C8颈神经前支+T1胸神经前支大部分组成——支配上肢全部肌肉和大部分皮肤。",
+      "subsectionTags": [
+        "sub-nerv-10",
+        "sub-nerv-11",
+        "sub-nerv-12"
+      ]
+    },
+    {
+      "id": "nerv-q-014",
+      "type": "multiple_choice",
+      "section": "脊神经",
+      "subsection": "脊神经",
+      "stem": "胸神经前支的节段性分布中，T10平？",
+      "options": [
+        {
+          "key": "A",
+          "text": "乳头"
+        },
+        {
+          "key": "B",
+          "text": "剑突"
+        },
+        {
+          "key": "C",
+          "text": "肋弓下缘"
+        },
+        {
+          "key": "D",
+          "text": "脐"
+        },
+        {
+          "key": "E",
+          "text": "耻骨联合上缘"
+        }
+      ],
+      "answer": "D",
+      "explanation": "T4乳头、T6剑突、T8肋弓、T10脐、T12耻骨联合与脐连线中点。",
+      "subsectionTags": [
+        "sub-nerv-12"
+      ]
+    },
+    {
+      "id": "nerv-q-015",
+      "type": "fill_blank",
+      "section": "脊神经",
+      "subsection": "脊神经",
+      "stem": "腰丛主要分支：___神经（支配股四头肌等大腿前群肌）和___神经（支配大腿内收肌群）。骶丛主要分支：___神经（全身最粗大），在腘窝上角处分为___神经和___神经。",
+      "answer": "股、闭孔、坐骨、胫、腓总",
+      "blanks": [
+        {
+          "index": 0,
+          "answer": "股"
+        },
+        {
+          "index": 1,
+          "answer": "闭孔"
+        },
+        {
+          "index": 2,
+          "answer": "坐骨"
+        },
+        {
+          "index": 3,
+          "answer": "胫"
+        },
+        {
+          "index": 4,
+          "answer": "腓总"
+        }
+      ],
+      "explanation": "坐骨神经=人体最粗大神经→分为胫神经（小腿后群）和腓总神经（小腿前群+外侧群）。"
+    },
+    {
+      "id": "nerv-q-016",
+      "type": "multiple_choice",
+      "section": "脑神经",
+      "subsection": "脑神经",
+      "stem": "十二对脑神经中属于纯运动性的是？",
+      "options": [
+        {
+          "key": "A",
+          "text": "Ⅲ、Ⅳ、Ⅵ、Ⅺ、Ⅻ"
+        },
+        {
+          "key": "B",
+          "text": "Ⅰ、Ⅱ、Ⅷ"
+        },
+        {
+          "key": "C",
+          "text": "Ⅴ、Ⅶ、Ⅸ、Ⅹ"
+        },
+        {
+          "key": "D",
+          "text": "Ⅲ、Ⅴ、Ⅶ、Ⅸ"
+        },
+        {
+          "key": "E",
+          "text": "Ⅰ、Ⅱ、Ⅲ、Ⅳ"
+        }
+      ],
+      "answer": "A",
+      "explanation": "纯运动：Ⅲ动眼、Ⅳ滑车、Ⅵ展、Ⅺ副、Ⅻ舌下（5对）。纯感觉：Ⅰ嗅、Ⅱ视、Ⅷ前庭蜗（3对）。混合：Ⅴ叉、Ⅶ面、Ⅸ咽、Ⅹ迷走（4对）。"
+    },
+    {
+      "id": "nerv-q-017",
+      "type": "multiple_choice",
+      "section": "脑神经",
+      "subsection": "脑神经",
+      "stem": "面神经损伤（面瘫）表现为？",
+      "options": [
+        {
+          "key": "A",
+          "text": "对侧面肌瘫痪、口角歪向患侧"
+        },
+        {
+          "key": "B",
+          "text": "同侧面肌瘫痪、口角歪向健侧"
+        },
+        {
+          "key": "C",
+          "text": "同侧面肌瘫痪、口角歪向患侧"
+        },
+        {
+          "key": "D",
+          "text": "对侧面肌瘫痪、口角歪向健侧"
+        },
+        {
+          "key": "E",
+          "text": "双侧面肌瘫痪"
+        }
+      ],
+      "answer": "B",
+      "explanation": "面神经为同侧支配——损伤后同侧面瘫（额纹消失、眼裂不能闭合、口角歪向健侧）。中枢性面瘫（核上瘫）仅对侧下面肌瘫痪。"
+    },
+    {
+      "id": "nerv-q-018",
+      "type": "fill_blank",
+      "section": "脑神经",
+      "subsection": "脑神经",
+      "stem": "三叉神经分三大支：___神经经___入眶，___神经经___出颅，___神经经___出颅。其中___支为混合性神经，含运动纤维支配___。",
+      "answer": "眼、眶上裂、上颌、圆孔、下颌、卵圆孔、下颌、咀嚼肌",
+      "blanks": [
+        {
+          "index": 0,
+          "answer": "眼"
+        },
+        {
+          "index": 1,
+          "answer": "眶上裂"
+        },
+        {
+          "index": 2,
+          "answer": "上颌"
+        },
+        {
+          "index": 3,
+          "answer": "圆孔"
+        },
+        {
+          "index": 4,
+          "answer": "下颌"
+        },
+        {
+          "index": 5,
+          "answer": "卵圆孔"
+        },
+        {
+          "index": 6,
+          "answer": "下颌"
+        },
+        {
+          "index": 7,
+          "answer": "咀嚼肌"
+        }
+      ],
+      "explanation": "三叉神经三大分支的出颅孔道：眼N→眶上裂、上颌N→圆孔、下颌N→卵圆孔。"
+    },
+    {
+      "id": "nerv-q-019",
+      "type": "multiple_choice",
+      "section": "脑神经",
+      "subsection": "脑神经",
+      "stem": "喉返神经是哪个脑神经的分支？左侧喉返神经勾绕什么结构？",
+      "options": [
+        {
+          "key": "A",
+          "text": "舌咽神经、勾绕左锁骨下动脉"
+        },
+        {
+          "key": "B",
+          "text": "迷走神经、勾绕主动脉弓"
+        },
+        {
+          "key": "C",
+          "text": "迷走神经、勾绕左锁骨下动脉"
+        },
+        {
+          "key": "D",
+          "text": "副神经、勾绕主动脉弓"
+        },
+        {
+          "key": "E",
+          "text": "三叉神经、勾绕食管"
+        }
+      ],
+      "answer": "B",
+      "explanation": "喉返神经为迷走神经（Ⅹ）分支——左侧勾绕主动脉弓→上行→支配喉肌（除环甲肌外）；右侧勾绕右锁骨下动脉。"
+    },
+    {
+      "id": "nerv-q-020",
+      "type": "fill_blank",
+      "section": "内脏神经",
+      "subsection": "交感神经",
+      "stem": "交感神经节前神经元位于脊髓___至___节段的___角。副交感神经节前神经元位于___和___至___节段。交感神经分布___（广泛/局限），副交感分布___（广泛/局限）。",
+      "answer": "T1、L3、侧、脑干副交感核、S2、S4、广泛、局限",
+      "blanks": [
+        {
+          "index": 0,
+          "answer": "T1"
+        },
+        {
+          "index": 1,
+          "answer": "L3"
+        },
+        {
+          "index": 2,
+          "answer": "侧"
+        },
+        {
+          "index": 3,
+          "answer": "脑干副交感核"
+        },
+        {
+          "index": 4,
+          "answer": "S2"
+        },
+        {
+          "index": 5,
+          "answer": "S4"
+        },
+        {
+          "index": 6,
+          "answer": "广泛"
+        },
+        {
+          "index": 7,
+          "answer": "局限"
+        }
+      ],
+      "explanation": "交感=T1~L3侧角（胸腰部），全身分布。副交感=脑干+S2~S4（颅骶部），分布较局限。"
+    },
+    {
+      "id": "nerv-q-021",
+      "type": "multiple_choice",
+      "section": "感觉传导路",
+      "subsection": "感觉传导路",
+      "stem": "躯干四肢意识性本体感觉传导路的第二级神经元位于？",
+      "options": [
+        {
+          "key": "A",
+          "text": "脊神经节"
+        },
+        {
+          "key": "B",
+          "text": "薄束核和楔束核"
+        },
+        {
+          "key": "C",
+          "text": "脊髓后角固有核"
+        },
+        {
+          "key": "D",
+          "text": "丘脑腹后外侧核"
+        },
+        {
+          "key": "E",
+          "text": "中央后回"
+        }
+      ],
+      "answer": "B",
+      "explanation": "本体感觉通路：一级=脊神经节→二级=薄束核和楔束核（延髓）→交叉至对侧→三级=丘脑腹后外侧核→皮质。",
+      "subsectionTags": [
+        "sub-nerv-16",
+        "sub-nerv-17"
+      ]
+    },
+    {
+      "id": "nerv-q-022",
+      "type": "multiple_choice",
+      "section": "感觉传导路",
+      "subsection": "感觉传导路",
+      "stem": "痛温觉传导路的二级纤维在何处交叉？",
+      "options": [
+        {
+          "key": "A",
+          "text": "延髓的丘系交叉"
+        },
+        {
+          "key": "B",
+          "text": "脊髓的白质前连合"
+        },
+        {
+          "key": "C",
+          "text": "中脑的被盖"
+        },
+        {
+          "key": "D",
+          "text": "脑桥的斜方体"
+        },
+        {
+          "key": "E",
+          "text": "内囊后肢"
+        }
+      ],
+      "answer": "B",
+      "explanation": "痛温觉→后角→白质前连合交叉至对侧→脊髓丘脑侧束上行（与本体感觉在延髓交叉不同）。",
+      "subsectionTags": [
+        "sub-nerv-16",
+        "sub-nerv-17"
+      ]
+    },
+    {
+      "id": "nerv-q-023",
+      "type": "fill_blank",
+      "section": "运动传导路",
+      "subsection": "运动传导路",
+      "stem": "锥体系由___运动神经元和___运动神经元组成。上运动神经元位于___的锥体细胞，下运动神经元位于___前角运动细胞和___运动核。锥体系损伤→___瘫，锥体外系损伤→肌张力___。",
+      "answer": "上、下、中央前回、脊髓、脑神经、痉挛性（硬）、异常",
+      "blanks": [
+        {
+          "index": 0,
+          "answer": "上"
+        },
+        {
+          "index": 1,
+          "answer": "下"
+        },
+        {
+          "index": 2,
+          "answer": "中央前回"
+        },
+        {
+          "index": 3,
+          "answer": "脊髓"
+        },
+        {
+          "index": 4,
+          "answer": "脑神经"
+        },
+        {
+          "index": 5,
+          "answer": "痉挛性（硬）"
+        },
+        {
+          "index": 6,
+          "answer": "异常"
+        }
+      ],
+      "explanation": "上运动神经元损伤→硬瘫（痉挛性瘫痪，腱反射亢进，病理征阳性）。下运动神经元损伤→软瘫（弛缓性瘫痪，肌萎缩）。"
+    },
+    {
+      "id": "thin-sub-nerv-14-q1",
+      "type": "multiple_choice",
+      "section": "内脏神经",
+      "subsection": "交感神经",
+      "stem": "交感神经的低级中枢位于（ ）",
+      "options": [
+        {
+          "key": "A",
+          "text": "脊髓胸 1～腰 3 节段侧角"
+        },
+        {
+          "key": "B",
+          "text": "脑干副交感核"
+        },
+        {
+          "key": "C",
+          "text": "脊髓骶 2～骶 4 节段"
+        },
+        {
+          "key": "D",
+          "text": "下丘脑"
+        },
+        {
+          "key": "E",
+          "text": "小脑"
+        }
+      ],
+      "answer": "A",
+      "explanation": "交感神经节前神经元位于脊髓胸 1～腰 3 节段侧角；副交感位于脑干副交感核和骶 2～骶 4 节段。"
+    },
+    {
+      "id": "thin-sub-nerv-15-q1",
+      "type": "multiple_choice",
+      "section": "内脏神经",
+      "subsection": "副交感神经",
+      "stem": "副交感神经的低级中枢不包括（ ）",
+      "options": [
+        {
+          "key": "A",
+          "text": "动眼神经副核"
+        },
+        {
+          "key": "B",
+          "text": "上泌涎核"
+        },
+        {
+          "key": "C",
+          "text": "下泌涎核"
+        },
+        {
+          "key": "D",
+          "text": "迷走神经背核"
+        },
+        {
+          "key": "E",
+          "text": "脊髓胸 1～腰 3 节段侧角"
+        }
+      ],
+      "answer": "E",
+      "explanation": "脊髓胸 1～腰 3 节段侧角是交感神经的低级中枢；其余为副交感核。"
+    },
+    {
+      "id": "thin-sub-nerv-15-q2",
+      "type": "multiple_choice",
+      "section": "内脏神经",
+      "subsection": "副交感神经",
+      "stem": "副交感神经兴奋时（ ）",
+      "options": [
+        {
+          "key": "A",
+          "text": "心率加快"
+        },
+        {
+          "key": "B",
+          "text": "瞳孔扩大"
+        },
+        {
+          "key": "C",
+          "text": "支气管平滑肌收缩"
+        },
+        {
+          "key": "D",
+          "text": "消化管蠕动减弱"
+        },
+        {
+          "key": "E",
+          "text": "汗腺分泌减少"
+        }
+      ],
+      "answer": "C",
+      "explanation": "副交感兴奋使心率减慢、瞳孔缩小、支气管平滑肌收缩、消化管蠕动和腺体分泌增加。"
+    },
+    {
+      "id": "thin-sub-nerv-18-q1",
+      "type": "multiple_choice",
+      "section": "运动传导路",
+      "subsection": "运动传导路",
+      "stem": "锥体系损伤后通常不出现（ ）",
+      "options": [
+        {
+          "key": "A",
+          "text": "痉挛性瘫痪"
+        },
+        {
+          "key": "B",
+          "text": "腱反射亢进"
+        },
+        {
+          "key": "C",
+          "text": "病理反射阳性"
+        },
+        {
+          "key": "D",
+          "text": "肌张力降低"
+        },
+        {
+          "key": "E",
+          "text": "巴宾斯基征阳性"
+        }
+      ],
+      "answer": "D",
+      "explanation": "锥体系损伤为痉挛性瘫，肌张力增高；肌张力降低多见于下运动神经元或某些锥体外系病变。"
+    }
   ]
 }

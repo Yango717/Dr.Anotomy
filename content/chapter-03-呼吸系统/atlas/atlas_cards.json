@@ -180,29 +180,6 @@
     ]
   },
   {
-    "id": "resp-atlas-009",
-    "image": "图3-9 喉软骨连结（侧面观）",
-    "page": 6,
-    "title": "喉软骨连结（侧面观）",
-    "structures": [
-      {
-        "label": "喉软骨连结（侧面观）",
-        "desc": ""
-      }
-    ],
-    "tags": [
-      "喉软骨",
-      "侧面观"
-    ],
-    "type": "atlas",
-    "system": "呼吸系统",
-    "section": "喉",
-    "subsection": "喉",
-    "images": [
-      "resp-atlas-009.jpg"
-    ]
-  },
-  {
     "id": "resp-atlas-010",
     "image": "图3-10 方形膜和弹性圆锥（上面观）",
     "page": 7,

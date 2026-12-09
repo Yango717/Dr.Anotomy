@@ -1,16 +1,29 @@
 /**
  * API 工具模块
  * 所有后端 API 调用统一走这里
+ *
+ * 每个请求都带超时：普通接口 15s，AI 接口按生成量给 30–60s。
+ * 超时后抛出「请求超时」，由调用方展示降级文案，避免界面无限等待。
  */
+import { fetchWithTimeout } from './http'
 
-const BASE = '/api'
+// 本地开发用相对路径（Vite 代理到 3001）；
+// Cloudflare Pages 若直连独立后端，可在构建时设置 VITE_API_BASE=https://xxx/api
+const BASE = (import.meta.env.VITE_API_BASE || '/api').replace(/\/+$/, '')
+const DEFAULT_TIMEOUT = 15000
+const AI_TIMEOUT_CHAT = 50000
+const AI_TIMEOUT_QUIZ = 60000
+const AI_TIMEOUT_DIAGNOSE = 30000
+const AI_TIMEOUT_ANALYSIS = 30000
+const AI_TIMEOUT_BACKGROUND = 20000
 
 async function request(path, options = {}) {
   const url = `${BASE}${path}`
-  const res = await fetch(url, {
+  const { timeout = DEFAULT_TIMEOUT, ...fetchOptions } = options
+  const res = await fetchWithTimeout(url, {
     headers: { 'Content-Type': 'application/json' },
-    ...options,
-  })
+    ...fetchOptions,
+  }, timeout)
   if (!res.ok) {
     const err = await res.json().catch(() => ({ message: res.statusText }))
     throw new Error(err.message || `API Error: ${res.status}`)
@@ -20,44 +33,55 @@ async function request(path, options = {}) {
 
 // — AI 导师 —
 export const aiApi = {
-  chat: (messages, userName) =>
+  chat: (messages, userName, focus = {}) =>
     request('/ai/chat', {
       method: 'POST',
-      body: JSON.stringify({ messages, userName }),
+      body: JSON.stringify({ messages, userName, ...focus }),
+      timeout: AI_TIMEOUT_CHAT,
     }),
   getGreeting: (isFirstVisit, completedUnits, totalUnits, todayStats, userName) =>
     request('/ai/greeting', {
       method: 'POST',
       body: JSON.stringify({ isFirstVisit, completedUnits, totalUnits, todayStats, userName }),
+      timeout: AI_TIMEOUT_BACKGROUND,
     }),
   getSuggestion: (unitId) =>
-    request(`/ai/suggestion/${unitId}`),
+    request(`/ai/suggestion/${unitId}`, { timeout: AI_TIMEOUT_BACKGROUND }),
   analyzeErrors: (unitId, attempts) =>
     request('/ai/analyze-errors', {
       method: 'POST',
       body: JSON.stringify({ unitId, attempts }),
+      timeout: AI_TIMEOUT_ANALYSIS,
     }),
   getStepGuide: (unitId, subId, step, subTitle) =>
     request('/ai/step-guide', {
       method: 'POST',
       body: JSON.stringify({ unitId, subId, step, subTitle }),
+      timeout: AI_TIMEOUT_BACKGROUND,
     }),
-  getDailyPlan: (totalUnits, completedUnits, remainingIds, dayNumber) =>
+  getDailyPlan: (totalUnits, completedUnits, remainingIds, dayNumber, weakPoints = []) =>
     request('/ai/daily-plan', {
       method: 'POST',
-      body: JSON.stringify({ totalUnits, completedUnits, remainingIds, dayNumber }),
+      body: JSON.stringify({ totalUnits, completedUnits, remainingIds, dayNumber, weakPoints }),
+      timeout: AI_TIMEOUT_ANALYSIS,
     }),
   getStudyReview: (unitTitle, stats, remaining) =>
     request('/ai/study-review', {
       method: 'POST',
       body: JSON.stringify({ unitTitle, stats, remaining }),
+      timeout: AI_TIMEOUT_BACKGROUND,
     }),
   diagnose: () =>
-    request('/ai/diagnose', { method: 'POST', body: JSON.stringify({}) }),
-  generateQuiz: (topic, weakPoints, count) =>
+    request('/ai/diagnose', {
+      method: 'POST',
+      body: JSON.stringify({}),
+      timeout: AI_TIMEOUT_DIAGNOSE,
+    }),
+  generateQuiz: (topic, weakPoints, count, unitId) =>
     request('/ai/generate-quiz', {
       method: 'POST',
-      body: JSON.stringify({ topic, weakPoints, count }),
+      body: JSON.stringify({ topic, weakPoints, count, unitId }),
+      timeout: AI_TIMEOUT_QUIZ,
     }),
 }
 
@@ -92,26 +116,12 @@ export const errorBookApi = {
 export const contentApi = {
   getFlashcards: (unitId) => request(`/content/${unitId}/flashcards`),
   getAtlas: (unitId) => request(`/content/${unitId}/atlas`),
-  getQuizQuestions: (unitId, subsection) => {
-    const params = subsection ? `?subsection=${encodeURIComponent(subsection)}` : ''
-    return request(`/quiz/${unitId}${params}`).then(r => r.questions || [])
+  getQuizQuestions: (unitId, subsection, subId) => {
+    const params = new URLSearchParams()
+    if (subsection) params.set('subsection', subsection)
+    if (subId) params.set('subId', subId)
+    const query = params.toString()
+    return request(`/quiz/${unitId}${query ? `?${query}` : ''}`).then(r => r.questions || [])
   },
 }
 
-// — TTS 语音合成 —
-export const ttsApi = {
-  synthesize: (text, speaker, speed, volume) =>
-    request('/tts/synthesize', {
-      method: 'POST',
-      body: JSON.stringify({ text, speaker, speed, volume }),
-    }),
-}
-
-// — STT 语音识别 —
-export const sttApi = {
-  recognize: (audioBase64, format) =>
-    request('/stt/recognize', {
-      method: 'POST',
-      body: JSON.stringify({ audio: audioBase64, format }),
-    }),
-}

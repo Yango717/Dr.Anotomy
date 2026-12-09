@@ -1,16 +1,437 @@
 {
   "questions": [
-    {"id":"sens-q-001","type":"fill_blank","section":"视器","subsection":"视器","stem":"眼球壁从外向内分为___、___和___三层。外层前1/6为___、后5/6为___，中层从前向后为___、___和___，内层为___。","answer":"纤维膜、血管膜、视网膜、角膜、巩膜、虹膜、睫状体、脉络膜、视网膜","blanks":[{"index":0,"answer":"纤维膜"},{"index":1,"answer":"血管膜"},{"index":2,"answer":"视网膜"},{"index":3,"answer":"角膜"},{"index":4,"answer":"巩膜"},{"index":5,"answer":"虹膜"},{"index":6,"answer":"睫状体"},{"index":7,"answer":"脉络膜"},{"index":8,"answer":"视网膜"}],"explanation":"外→中→内：纤维膜（保护+折光）→血管膜（营养+调节）→视网膜（感光）。"},
-    {"id":"sens-q-002","type":"multiple_choice","section":"视器","subsection":"视器","stem":"视网膜上视觉最敏锐的区域是？","options":[{"key":"A","text":"视神经盘"},{"key":"B","text":"黄斑中央凹"},{"key":"C","text":"锯齿缘"},{"key":"D","text":"睫状体部"},{"key":"E","text":"周边视网膜"}],"answer":"B","explanation":"黄斑中央凹仅有视锥细胞、无血管和神经节细胞——光线直达感光细胞，视觉最敏锐。视神经盘无感光细胞=生理盲点。"},
-    {"id":"sens-q-003","type":"fill_blank","section":"视器","subsection":"视器","stem":"房水由___产生→___房→___→___房→___角→___窦→眼静脉。房水循环障碍→眼压升高→___。晶状体混浊→___。","answer":"睫状体、后、瞳孔、前、虹膜角膜（前房）、巩膜静脉、青光眼、白内障","blanks":[{"index":0,"answer":"睫状体"},{"index":1,"answer":"后"},{"index":2,"answer":"瞳孔"},{"index":3,"answer":"前"},{"index":4,"answer":"虹膜角膜（前房）"},{"index":5,"answer":"巩膜静脉"},{"index":6,"answer":"青光眼"},{"index":7,"answer":"白内障"}],"explanation":"房水循环：睫状体→后房→瞳孔→前房→前房角→巩膜静脉窦→眼静脉。任何环节阻塞→青光眼。"},
-    {"id":"sens-q-004","type":"multiple_choice","section":"视器","subsection":"视器","stem":"瞳孔对光反射的传入神经和传出神经分别是？","options":[{"key":"A","text":"视神经→动眼神经"},{"key":"B","text":"动眼神经→视神经"},{"key":"C","text":"三叉神经→面神经"},{"key":"D","text":"面神经→动眼神经"},{"key":"E","text":"视神经→滑车神经"}],"answer":"A","explanation":"瞳孔对光反射：光照→视神经（传入）→中脑顶盖前区→动眼神经副核→动眼神经（传出）→瞳孔括约肌收缩→瞳孔缩小。"},
-    {"id":"sens-q-005","type":"fill_blank","section":"视器","subsection":"视器","stem":"虹膜内有两种平滑肌：___肌（环形，___神经支配，缩瞳）和___肌（放射状，___神经支配，扩瞳）。","answer":"瞳孔括约、副交感、瞳孔开大、交感","blanks":[{"index":0,"answer":"瞳孔括约"},{"index":1,"answer":"副交感"},{"index":2,"answer":"瞳孔开大"},{"index":3,"answer":"交感"}],"explanation":"缩瞳=副交感（动眼神经）；扩瞳=交感（颈上神经节→睫状长神经）。"},
-    {"id":"sens-q-006","type":"multiple_choice","section":"视器","subsection":"视器","stem":"眼的折光装置所包含的结构依次是？","options":[{"key":"A","text":"角膜→晶状体→房水→玻璃体"},{"key":"B","text":"角膜→房水→晶状体→玻璃体"},{"key":"C","text":"房水→角膜→晶状体→玻璃体"},{"key":"D","text":"晶状体→角膜→房水→玻璃体"},{"key":"E","text":"角膜→玻璃体→房水→晶状体"}],"answer":"B","explanation":"折光装置依次：角膜（最大折光力）→房水→晶状体（可调节）→玻璃体。四者均透明无血管。"},
-    {"id":"sens-q-007","type":"fill_blank","section":"视器","subsection":"视器","stem":"泪液由___分泌→经___排泄小管→___囊→___管→开口于___。眼外肌共___条，其中上斜肌由___神经支配，外直肌由___神经支配。","answer":"泪腺、泪小管、泪囊、鼻泪管、下鼻道、7、滑车、展","blanks":[{"index":0,"answer":"泪腺"},{"index":1,"answer":"泪小管"},{"index":2,"answer":"泪囊"},{"index":3,"answer":"鼻泪管"},{"index":4,"answer":"下鼻道"},{"index":5,"answer":"7"},{"index":6,"answer":"滑车"},{"index":7,"answer":"展"}],"explanation":"眼外肌神经支配口诀：上斜→滑车（Ⅳ）、外直→展（Ⅵ）、其余→动眼（Ⅲ）。"},
-    {"id":"sens-q-008","type":"multiple_choice","section":"前庭蜗器","subsection":"前庭蜗器","stem":"听小骨由外向内依次排列为？","options":[{"key":"A","text":"砧骨→锤骨→镫骨"},{"key":"B","text":"镫骨→砧骨→锤骨"},{"key":"C","text":"锤骨→砧骨→镫骨"},{"key":"D","text":"锤骨→镫骨→砧骨"},{"key":"E","text":"砧骨→镫骨→锤骨"}],"answer":"C","explanation":"锤骨（贴鼓膜）→砧骨→镫骨（底封闭前庭窗）——形成听骨链杠杆系统放大声波。"},
-    {"id":"sens-q-009","type":"fill_blank","section":"前庭蜗器","subsection":"前庭蜗器","stem":"咽鼓管连通___和___，开口于鼻咽侧壁在___后方。小儿咽鼓管较成人___、___和___，故咽部感染易经此蔓延至___引起中耳炎。","answer":"鼓室（中耳）、鼻咽部、下鼻甲、短、平直、管径大、中耳","blanks":[{"index":0,"answer":"鼓室（中耳）"},{"index":1,"answer":"鼻咽部"},{"index":2,"answer":"下鼻甲"},{"index":3,"answer":"短"},{"index":4,"answer":"平直"},{"index":5,"answer":"管径大"},{"index":6,"answer":"中耳"}],"explanation":"小儿咽鼓管结构特点（短+平+宽）→病菌逆行→急性中耳炎多发。"},
-    {"id":"sens-q-010","type":"multiple_choice","section":"前庭蜗器","subsection":"前庭蜗器","stem":"听觉感受器（螺旋器/Corti器）位于？","options":[{"key":"A","text":"椭圆囊斑"},{"key":"B","text":"壶腹嵴"},{"key":"C","text":"蜗管的基底膜上"},{"key":"D","text":"球囊斑"},{"key":"E","text":"鼓膜上"}],"answer":"C","explanation":"螺旋器(Corti器)位于蜗管内的基底膜上——毛细胞感受声波振动→蜗神经→听觉中枢。"},
-    {"id":"sens-q-011","type":"fill_blank","section":"前庭蜗器","subsection":"前庭蜗器","stem":"位置觉感受器包括___（感受直线加速运动和头部静态位置）和___（感受旋转运动/角加速度）。前者位于___和___内，后者位于___内。","answer":"椭圆囊斑和球囊斑、壶腹嵴、椭圆囊、球囊、膜半规管壶腹","blanks":[{"index":0,"answer":"椭圆囊斑和球囊斑"},{"index":1,"answer":"壶腹嵴"},{"index":2,"answer":"椭圆囊"},{"index":3,"answer":"球囊"},{"index":4,"answer":"膜半规管壶腹"}],"explanation":"囊斑→直线加速度/静态位置；壶腹嵴→旋转加速度。二者经前庭神经传入——维持平衡。"},
-    {"id":"sens-q-012","type":"multiple_choice","section":"前庭蜗器","subsection":"前庭蜗器","stem":"骨迷路不包括？","options":[{"key":"A","text":"前庭"},{"key":"B","text":"骨半规管"},{"key":"C","text":"耳蜗"},{"key":"D","text":"蜗管"},{"key":"E","text":"以上都是骨迷路的结构"}],"answer":"D","explanation":"蜗管属于膜迷路（位于耳蜗内的膜性管道），不属于骨迷路。骨迷路=前庭+骨半规管(3个)+耳蜗。"}
+    {
+      "id": "sens-q-001",
+      "type": "fill_blank",
+      "section": "视器",
+      "subsection": "视器",
+      "stem": "眼球壁从外向内分为___、___和___三层。外层前1/6为___、后5/6为___，中层从前向后为___、___和___，内层为___。",
+      "answer": "纤维膜、血管膜、视网膜、角膜、巩膜、虹膜、睫状体、脉络膜、视网膜",
+      "blanks": [
+        {
+          "index": 0,
+          "answer": "纤维膜"
+        },
+        {
+          "index": 1,
+          "answer": "血管膜"
+        },
+        {
+          "index": 2,
+          "answer": "视网膜"
+        },
+        {
+          "index": 3,
+          "answer": "角膜"
+        },
+        {
+          "index": 4,
+          "answer": "巩膜"
+        },
+        {
+          "index": 5,
+          "answer": "虹膜"
+        },
+        {
+          "index": 6,
+          "answer": "睫状体"
+        },
+        {
+          "index": 7,
+          "answer": "脉络膜"
+        },
+        {
+          "index": 8,
+          "answer": "视网膜"
+        }
+      ],
+      "explanation": "外→中→内：纤维膜（保护+折光）→血管膜（营养+调节）→视网膜（感光）。"
+    },
+    {
+      "id": "sens-q-002",
+      "type": "multiple_choice",
+      "section": "视器",
+      "subsection": "视器",
+      "stem": "视网膜上视觉最敏锐的区域是？",
+      "options": [
+        {
+          "key": "A",
+          "text": "视神经盘"
+        },
+        {
+          "key": "B",
+          "text": "黄斑中央凹"
+        },
+        {
+          "key": "C",
+          "text": "锯齿缘"
+        },
+        {
+          "key": "D",
+          "text": "睫状体部"
+        },
+        {
+          "key": "E",
+          "text": "周边视网膜"
+        }
+      ],
+      "answer": "B",
+      "explanation": "黄斑中央凹仅有视锥细胞、无血管和神经节细胞——光线直达感光细胞，视觉最敏锐。视神经盘无感光细胞=生理盲点。"
+    },
+    {
+      "id": "sens-q-003",
+      "type": "fill_blank",
+      "section": "视器",
+      "subsection": "视器",
+      "stem": "房水由___产生→___房→___→___房→___角→___窦→眼静脉。房水循环障碍→眼压升高→___。晶状体混浊→___。",
+      "answer": "睫状体、后、瞳孔、前、虹膜角膜（前房）、巩膜静脉、青光眼、白内障",
+      "blanks": [
+        {
+          "index": 0,
+          "answer": "睫状体"
+        },
+        {
+          "index": 1,
+          "answer": "后"
+        },
+        {
+          "index": 2,
+          "answer": "瞳孔"
+        },
+        {
+          "index": 3,
+          "answer": "前"
+        },
+        {
+          "index": 4,
+          "answer": "虹膜角膜（前房）"
+        },
+        {
+          "index": 5,
+          "answer": "巩膜静脉"
+        },
+        {
+          "index": 6,
+          "answer": "青光眼"
+        },
+        {
+          "index": 7,
+          "answer": "白内障"
+        }
+      ],
+      "explanation": "房水循环：睫状体→后房→瞳孔→前房→前房角→巩膜静脉窦→眼静脉。任何环节阻塞→青光眼。"
+    },
+    {
+      "id": "sens-q-004",
+      "type": "multiple_choice",
+      "section": "视器",
+      "subsection": "视器",
+      "stem": "瞳孔对光反射的传入神经和传出神经分别是？",
+      "options": [
+        {
+          "key": "A",
+          "text": "视神经→动眼神经"
+        },
+        {
+          "key": "B",
+          "text": "动眼神经→视神经"
+        },
+        {
+          "key": "C",
+          "text": "三叉神经→面神经"
+        },
+        {
+          "key": "D",
+          "text": "面神经→动眼神经"
+        },
+        {
+          "key": "E",
+          "text": "视神经→滑车神经"
+        }
+      ],
+      "answer": "A",
+      "explanation": "瞳孔对光反射：光照→视神经（传入）→中脑顶盖前区→动眼神经副核→动眼神经（传出）→瞳孔括约肌收缩→瞳孔缩小。",
+      "subsectionTags": [
+        "sub-sens-03"
+      ]
+    },
+    {
+      "id": "sens-q-005",
+      "type": "fill_blank",
+      "section": "视器",
+      "subsection": "视器",
+      "stem": "虹膜内有两种平滑肌：___肌（环形，___神经支配，缩瞳）和___肌（放射状，___神经支配，扩瞳）。",
+      "answer": "瞳孔括约、副交感、瞳孔开大、交感",
+      "blanks": [
+        {
+          "index": 0,
+          "answer": "瞳孔括约"
+        },
+        {
+          "index": 1,
+          "answer": "副交感"
+        },
+        {
+          "index": 2,
+          "answer": "瞳孔开大"
+        },
+        {
+          "index": 3,
+          "answer": "交感"
+        }
+      ],
+      "explanation": "缩瞳=副交感（动眼神经）；扩瞳=交感（颈上神经节→睫状长神经）。"
+    },
+    {
+      "id": "sens-q-006",
+      "type": "multiple_choice",
+      "section": "视器",
+      "subsection": "视器",
+      "stem": "眼的折光装置所包含的结构依次是？",
+      "options": [
+        {
+          "key": "A",
+          "text": "角膜→晶状体→房水→玻璃体"
+        },
+        {
+          "key": "B",
+          "text": "角膜→房水→晶状体→玻璃体"
+        },
+        {
+          "key": "C",
+          "text": "房水→角膜→晶状体→玻璃体"
+        },
+        {
+          "key": "D",
+          "text": "晶状体→角膜→房水→玻璃体"
+        },
+        {
+          "key": "E",
+          "text": "角膜→玻璃体→房水→晶状体"
+        }
+      ],
+      "answer": "B",
+      "explanation": "折光装置依次：角膜（最大折光力）→房水→晶状体（可调节）→玻璃体。四者均透明无血管。",
+      "subsectionTags": [
+        "sub-sens-02",
+        "sub-sens-03"
+      ]
+    },
+    {
+      "id": "sens-q-007",
+      "type": "fill_blank",
+      "section": "视器",
+      "subsection": "视器",
+      "stem": "泪液由___分泌→经___排泄小管→___囊→___管→开口于___。眼外肌共___条，其中上斜肌由___神经支配，外直肌由___神经支配。",
+      "answer": "泪腺、泪小管、泪囊、鼻泪管、下鼻道、7、滑车、展",
+      "blanks": [
+        {
+          "index": 0,
+          "answer": "泪腺"
+        },
+        {
+          "index": 1,
+          "answer": "泪小管"
+        },
+        {
+          "index": 2,
+          "answer": "泪囊"
+        },
+        {
+          "index": 3,
+          "answer": "鼻泪管"
+        },
+        {
+          "index": 4,
+          "answer": "下鼻道"
+        },
+        {
+          "index": 5,
+          "answer": "7"
+        },
+        {
+          "index": 6,
+          "answer": "滑车"
+        },
+        {
+          "index": 7,
+          "answer": "展"
+        }
+      ],
+      "explanation": "眼外肌神经支配口诀：上斜→滑车（Ⅳ）、外直→展（Ⅵ）、其余→动眼（Ⅲ）。"
+    },
+    {
+      "id": "sens-q-008",
+      "type": "multiple_choice",
+      "section": "前庭蜗器",
+      "subsection": "前庭蜗器",
+      "stem": "听小骨由外向内依次排列为？",
+      "options": [
+        {
+          "key": "A",
+          "text": "砧骨→锤骨→镫骨"
+        },
+        {
+          "key": "B",
+          "text": "镫骨→砧骨→锤骨"
+        },
+        {
+          "key": "C",
+          "text": "锤骨→砧骨→镫骨"
+        },
+        {
+          "key": "D",
+          "text": "锤骨→镫骨→砧骨"
+        },
+        {
+          "key": "E",
+          "text": "砧骨→镫骨→锤骨"
+        }
+      ],
+      "answer": "C",
+      "explanation": "锤骨（贴鼓膜）→砧骨→镫骨（底封闭前庭窗）——形成听骨链杠杆系统放大声波。",
+      "subsectionTags": [
+        "sub-sens-05"
+      ]
+    },
+    {
+      "id": "sens-q-009",
+      "type": "fill_blank",
+      "section": "前庭蜗器",
+      "subsection": "前庭蜗器",
+      "stem": "咽鼓管连通___和___，开口于鼻咽侧壁在___后方。小儿咽鼓管较成人___、___和___，故咽部感染易经此蔓延至___引起中耳炎。",
+      "answer": "鼓室（中耳）、鼻咽部、下鼻甲、短、平直、管径大、中耳",
+      "blanks": [
+        {
+          "index": 0,
+          "answer": "鼓室（中耳）"
+        },
+        {
+          "index": 1,
+          "answer": "鼻咽部"
+        },
+        {
+          "index": 2,
+          "answer": "下鼻甲"
+        },
+        {
+          "index": 3,
+          "answer": "短"
+        },
+        {
+          "index": 4,
+          "answer": "平直"
+        },
+        {
+          "index": 5,
+          "answer": "管径大"
+        },
+        {
+          "index": 6,
+          "answer": "中耳"
+        }
+      ],
+      "explanation": "小儿咽鼓管结构特点（短+平+宽）→病菌逆行→急性中耳炎多发。"
+    },
+    {
+      "id": "sens-q-010",
+      "type": "multiple_choice",
+      "section": "前庭蜗器",
+      "subsection": "前庭蜗器",
+      "stem": "听觉感受器（螺旋器/Corti器）位于？",
+      "options": [
+        {
+          "key": "A",
+          "text": "椭圆囊斑"
+        },
+        {
+          "key": "B",
+          "text": "壶腹嵴"
+        },
+        {
+          "key": "C",
+          "text": "蜗管的基底膜上"
+        },
+        {
+          "key": "D",
+          "text": "球囊斑"
+        },
+        {
+          "key": "E",
+          "text": "鼓膜上"
+        }
+      ],
+      "answer": "C",
+      "explanation": "螺旋器(Corti器)位于蜗管内的基底膜上——毛细胞感受声波振动→蜗神经→听觉中枢。",
+      "subsectionTags": [
+        "sub-sens-05",
+        "sub-sens-06"
+      ]
+    },
+    {
+      "id": "sens-q-011",
+      "type": "fill_blank",
+      "section": "前庭蜗器",
+      "subsection": "前庭蜗器",
+      "stem": "位置觉感受器包括___（感受直线加速运动和头部静态位置）和___（感受旋转运动/角加速度）。前者位于___和___内，后者位于___内。",
+      "answer": "椭圆囊斑和球囊斑、壶腹嵴、椭圆囊、球囊、膜半规管壶腹",
+      "blanks": [
+        {
+          "index": 0,
+          "answer": "椭圆囊斑和球囊斑"
+        },
+        {
+          "index": 1,
+          "answer": "壶腹嵴"
+        },
+        {
+          "index": 2,
+          "answer": "椭圆囊"
+        },
+        {
+          "index": 3,
+          "answer": "球囊"
+        },
+        {
+          "index": 4,
+          "answer": "膜半规管壶腹"
+        }
+      ],
+      "explanation": "囊斑→直线加速度/静态位置；壶腹嵴→旋转加速度。二者经前庭神经传入——维持平衡。"
+    },
+    {
+      "id": "sens-q-012",
+      "type": "multiple_choice",
+      "section": "前庭蜗器",
+      "subsection": "前庭蜗器",
+      "stem": "骨迷路不包括？",
+      "options": [
+        {
+          "key": "A",
+          "text": "前庭"
+        },
+        {
+          "key": "B",
+          "text": "骨半规管"
+        },
+        {
+          "key": "C",
+          "text": "耳蜗"
+        },
+        {
+          "key": "D",
+          "text": "蜗管"
+        },
+        {
+          "key": "E",
+          "text": "以上都是骨迷路的结构"
+        }
+      ],
+      "answer": "D",
+      "explanation": "蜗管属于膜迷路（位于耳蜗内的膜性管道），不属于骨迷路。骨迷路=前庭+骨半规管(3个)+耳蜗。",
+      "subsectionTags": [
+        "sub-sens-05"
+      ]
+    }
   ]
 }
