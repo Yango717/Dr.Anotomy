@@ -4,14 +4,12 @@ import HomePage from './features/home/HomePage'
 import StudyPage from './features/study/StudyPage'
 import PortraitPage from './features/portrait/PortraitPage'
 import ErrorBookPage from './features/errorbook/ErrorBookPage'
+import TeacherPage from './features/teacher/TeacherPage'
 import NavBar from './components/NavBar/NavBar'
 import useProgressStore from './stores/progressStore'
 import useUserStore from './stores/userStore'
 import { learnerApi } from './utils/api'
-
-const PROFILE_SYNC_KEY = 'anatomy-flashback-profile-synced'
-// 同一姓名 10 分钟内已同步过就只 ping，避免每次打开页面都触发服务端全库落盘
-const PROFILE_SYNC_TTL = 10 * 60 * 1000
+import { isProfileSynced, markProfileSynced } from './utils/learner'
 
 function syncLearnerOnStartup() {
   const storedName = useUserStore.getState().name
@@ -19,26 +17,18 @@ function syncLearnerOnStartup() {
     learnerApi.ping().catch(() => {})
     return
   }
-  try {
-    const saved = JSON.parse(localStorage.getItem(PROFILE_SYNC_KEY) || 'null')
-    if (saved && saved.name === storedName && Date.now() - saved.at < PROFILE_SYNC_TTL) {
-      learnerApi.ping().catch(() => {})
-      return
-    }
-  } catch { /* 忽略 */ }
+  if (isProfileSynced(storedName)) {
+    learnerApi.ping().catch(() => {})
+    return
+  }
   learnerApi.syncProfile(storedName)
-    .then(() => {
-      try {
-        localStorage.setItem(PROFILE_SYNC_KEY, JSON.stringify({ name: storedName, at: Date.now() }))
-      } catch { /* 忽略 */ }
-    })
+    .then(() => markProfileSynced(storedName))
     .catch(() => {})
 }
 
-export default function App() {
-  // 启动时合并加载新系统单元（内置运动系统不受影响）
+// 学生端外壳：启动时同步姓名/活跃；教师页面不触发，避免老师浏览器被记成学生
+function StudentShell() {
   useEffect(() => {
-    useProgressStore.getState().loadUnits()
     syncLearnerOnStartup()
   }, [])
 
@@ -46,14 +36,28 @@ export default function App() {
     <div className="app-shell">
       <div className="app-content">
         <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/study/:unitId/:subId" element={<StudyPage />} />
-          <Route path="/portrait" element={<PortraitPage />} />
-          <Route path="/errorbook" element={<ErrorBookPage />} />
+          <Route index element={<HomePage />} />
+          <Route path="study/:unitId/:subId" element={<StudyPage />} />
+          <Route path="portrait" element={<PortraitPage />} />
+          <Route path="errorbook" element={<ErrorBookPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>
       <NavBar />
     </div>
+  )
+}
+
+export default function App() {
+  // 启动时合并加载新系统单元（内置运动系统不受影响）
+  useEffect(() => {
+    useProgressStore.getState().loadUnits()
+  }, [])
+
+  return (
+    <Routes>
+      <Route path="/teacher/*" element={<TeacherPage />} />
+      <Route path="/*" element={<StudentShell />} />
+    </Routes>
   )
 }

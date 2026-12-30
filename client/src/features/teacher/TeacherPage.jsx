@@ -1,0 +1,364 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { teacherApi, getTeacherToken, setTeacherToken } from '../../utils/teacherApi'
+import './TeacherPage.css'
+
+const SORTS = {
+  lastActive: {
+    label: '最近活跃',
+    compare: (a, b) => String(b.lastActiveAt || '').localeCompare(String(a.lastActiveAt || '')),
+  },
+  accuracy: {
+    label: '正确率',
+    compare: (a, b) => (b.accuracy ?? -1) - (a.accuracy ?? -1),
+  },
+  attempts: {
+    label: '答题数',
+    compare: (a, b) => b.attemptCount - a.attemptCount,
+  },
+}
+
+function displayName(s) {
+  return s.name || `未命名学生（${String(s.learnerId).slice(0, 8)}）`
+}
+
+function pct(v) {
+  if (v === null || v === undefined || Number.isNaN(v)) return '—'
+  return `${Math.round(v * 100)}%`
+}
+
+function accuracyLevel(v) {
+  if (v === null || v === undefined) return 'none'
+  if (v >= 0.8) return 'good'
+  if (v >= 0.6) return 'mid'
+  return 'bad'
+}
+
+function formatTime(utc) {
+  if (!utc) return '—'
+  const d = new Date(String(utc).replace(' ', 'T') + 'Z')
+  if (Number.isNaN(d.getTime())) return utc
+  const pad = (n) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+export default function TeacherPage() {
+  const [token, setToken] = useState(getTeacherToken())
+  const [password, setPassword] = useState('')
+  const [loginError, setLoginError] = useState('')
+  const [loggingIn, setLoggingIn] = useState(false)
+
+  const handleLogin = async (e) => {
+    e.preventDefault()
+    const pwd = password.trim()
+    if (!pwd) return
+    setLoggingIn(true)
+    setLoginError('')
+    try {
+      const { token: next } = await teacherApi.login(pwd)
+      setTeacherToken(next)
+      setToken(next)
+      setPassword('')
+    } catch (err) {
+      setLoginError(err.message || '登录失败')
+    } finally {
+      setLoggingIn(false)
+    }
+  }
+
+  const handleUnauthorized = useCallback(() => {
+    setTeacherToken('')
+    setToken('')
+  }, [])
+
+  if (!token) {
+    return (
+      <div className="teacher-page teacher-login">
+        <form className="teacher-login__card" onSubmit={handleLogin}>
+          <h1 className="teacher-login__title">解剖智学 · 教师学情看板</h1>
+          <p className="teacher-login__sub">请输入教师口令</p>
+          <input
+            className="teacher-login__input"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="教师口令"
+            autoFocus
+          />
+          {loginError && <div className="teacher-login__error">{loginError}</div>}
+          <button className="teacher-btn teacher-btn--primary" type="submit" disabled={loggingIn || !password.trim()}>
+            {loggingIn ? '验证中…' : '进入看板'}
+          </button>
+        </form>
+      </div>
+    )
+  }
+
+  return <TeacherDashboard onUnauthorized={handleUnauthorized} />
+}
+
+function TeacherDashboard({ onUnauthorized }) {
+  const [overview, setOverview] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [keyword, setKeyword] = useState('')
+  const [sortKey, setSortKey] = useState('lastActive')
+  const [selectedId, setSelectedId] = useState(null)
+  const [detail, setDetail] = useState(null)
+  const [detailLoading, setDetailLoading] = useState(false)
+  const [detailError, setDetailError] = useState('')
+  const selectedRef = useRef(null)
+  selectedRef.current = selectedId
+
+  const loadOverview = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true)
+    try {
+      const data = await teacherApi.overview()
+      setOverview(data)
+      setError('')
+    } catch (err) {
+      if (err.status === 401) return onUnauthorized()
+      if (!silent) setError(err.message || '加载失败')
+    } finally {
+      if (!silent) setLoading(false)
+    }
+  }, [onUnauthorized])
+
+  const loadDetail = useCallback(async (id, silent = false) => {
+    if (!id) return
+    if (!silent) {
+      setDetailLoading(true)
+      setDetail(null)
+      setDetailError('')
+    }
+    try {
+      const data = await teacherApi.student(id)
+      if (selectedRef.current === id) {
+        setDetail(data)
+        setDetailError('')
+      }
+    } catch (err) {
+      if (err.status === 401) return onUnauthorized()
+      if (!silent && selectedRef.current === id) setDetailError(err.message || '加载失败')
+    } finally {
+      if (!silent) setDetailLoading(false)
+    }
+  }, [onUnauthorized])
+
+  useEffect(() => { loadOverview() }, [loadOverview])
+
+  useEffect(() => {
+    if (selectedId) loadDetail(selectedId)
+  }, [selectedId, loadDetail])
+
+  // 每 30 秒静默刷新当前视图
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (selectedRef.current) loadDetail(selectedRef.current, true)
+      else loadOverview(true)
+    }, 30000)
+    return () => clearInterval(timer)
+  }, [loadDetail, loadOverview])
+
+  const students = useMemo(() => {
+    const list = overview?.students || []
+    const kw = keyword.trim().toLowerCase()
+    const filtered = kw ? list.filter((s) => displayName(s).toLowerCase().includes(kw)) : list
+    return [...filtered].sort(SORTS[sortKey].compare)
+  }, [overview, keyword, sortKey])
+
+  const refresh = () => {
+    if (selectedId) loadDetail(selectedId)
+    else loadOverview()
+  }
+
+  if (selectedId) {
+    return (
+      <div className="teacher-page">
+        <div className="teacher-topbar">
+          <button className="teacher-btn" onClick={() => { setSelectedId(null); setDetail(null) }}>← 返回学生列表</button>
+          <div className="teacher-topbar__actions">
+            <button className="teacher-btn" onClick={refresh}>刷新</button>
+            <button className="teacher-btn teacher-btn--ghost" onClick={onUnauthorized}>退出</button>
+          </div>
+        </div>
+        <StudentDetail detail={detail} loading={detailLoading} error={detailError} onRetry={refresh} />
+      </div>
+    )
+  }
+
+  return (
+    <div className="teacher-page">
+      <div className="teacher-topbar">
+        <h1 className="teacher-title">教师学情看板</h1>
+        <div className="teacher-topbar__actions">
+          <button className="teacher-btn" onClick={refresh}>刷新</button>
+          <button className="teacher-btn teacher-btn--ghost" onClick={onUnauthorized}>退出</button>
+        </div>
+      </div>
+
+      {error && (
+        <div className="teacher-error">
+          {error}
+          <button className="teacher-btn" onClick={refresh}>重试</button>
+        </div>
+      )}
+      {loading && !overview && <div className="teacher-empty">加载中…</div>}
+
+      {overview && (
+        <>
+          <div className="teacher-summary">
+            <SummaryCard label="学生数" value={overview.summary.studentCount} />
+            <SummaryCard label="总答题数" value={overview.summary.totalAttempts} />
+            <SummaryCard label="平均正确率" value={pct(overview.summary.overallAccuracy)} level={accuracyLevel(overview.summary.overallAccuracy)} />
+            <SummaryCard label="今日活跃" value={overview.summary.activeToday} />
+          </div>
+
+          <div className="teacher-toolbar">
+            <input
+              className="teacher-search"
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+              placeholder="搜索学生姓名"
+            />
+            <div className="teacher-sorts">
+              {Object.entries(SORTS).map(([key, s]) => (
+                <button
+                  key={key}
+                  className={`teacher-chip${sortKey === key ? ' is-active' : ''}`}
+                  onClick={() => setSortKey(key)}
+                >
+                  按{s.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {students.length === 0 ? (
+            <div className="teacher-empty">{keyword.trim() ? '没有匹配的学生' : '暂无学生数据'}</div>
+          ) : (
+            <div className="teacher-table-wrap">
+              <table className="teacher-table">
+                <thead>
+                  <tr>
+                    <th>姓名</th>
+                    <th onClick={() => setSortKey('attempts')}>答题数{sortKey === 'attempts' ? ' ↓' : ''}</th>
+                    <th onClick={() => setSortKey('accuracy')}>正确率{sortKey === 'accuracy' ? ' ↓' : ''}</th>
+                    <th>错题数</th>
+                    <th onClick={() => setSortKey('lastActive')}>最近活跃{sortKey === 'lastActive' ? ' ↓' : ''}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {students.map((s) => (
+                    <tr key={s.learnerId} onClick={() => setSelectedId(s.learnerId)}>
+                      <td title={s.learnerId}>{displayName(s)}</td>
+                      <td>{s.attemptCount}</td>
+                      <td className={`acc acc--${accuracyLevel(s.accuracy)}`}>{pct(s.accuracy)}</td>
+                      <td>{s.errorCount}</td>
+                      <td>{formatTime(s.lastActiveAt)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  )
+}
+
+function SummaryCard({ label, value, level }) {
+  return (
+    <div className="teacher-card">
+      <div className="teacher-card__label">{label}</div>
+      <div className={`teacher-card__value${level ? ` acc--${level}` : ''}`}>{value}</div>
+    </div>
+  )
+}
+
+function StudentDetail({ detail, loading, error, onRetry }) {
+  if (loading && !detail) return <div className="teacher-empty">加载中…</div>
+  if (error && !detail) {
+    return (
+      <div className="teacher-error">
+        {error}
+        <button className="teacher-btn" onClick={onRetry}>重试</button>
+      </div>
+    )
+  }
+  if (!detail) return null
+
+  const { student, units, recentAttempts, errors } = detail
+  return (
+    <>
+      <div className="teacher-detail-head">
+        <h2 className="teacher-title">{displayName(student)}</h2>
+        <span className="teacher-muted">最近活跃：{formatTime(student.lastActiveAt)}</span>
+      </div>
+
+      <section className="teacher-section">
+        <h3 className="teacher-section__title">各小节掌握情况</h3>
+        {units.length === 0 ? (
+          <div className="teacher-empty">还没有答题记录</div>
+        ) : (
+          <div className="teacher-units">
+            {units.map((u) => (
+              <div key={u.unitId} className="teacher-unit">
+                <div className="teacher-unit__head">
+                  <span className="teacher-unit__title">{u.title}</span>
+                  <span className={`acc acc--${accuracyLevel(u.accuracy)}`}>{pct(u.accuracy)} · {u.attemptCount} 题</span>
+                </div>
+                <div className="teacher-bar">
+                  <div
+                    className={`teacher-bar__fill acc-bg--${accuracyLevel(u.accuracy)}`}
+                    style={{ width: `${Math.round((u.accuracy ?? 0) * 100)}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="teacher-section">
+        <h3 className="teacher-section__title">错题明细（{errors.length}）</h3>
+        {errors.length === 0 ? (
+          <div className="teacher-empty">暂无错题</div>
+        ) : (
+          <ul className="teacher-errors">
+            {errors.map((e) => (
+              <li key={e.id} className="teacher-error-item">
+                <div className="teacher-error-item__q">{e.question}</div>
+                <div className="teacher-error-item__meta">
+                  <span>{e.unitTitle}</span>
+                  <span className="acc--bad">学生答案：{e.userAnswer || '未作答'}</span>
+                  <span className="acc--good">正确答案：{e.correctAnswer}</span>
+                  <span>复习 {e.reviewCount} 次</span>
+                  <span>{formatTime(e.createdAt)}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="teacher-section">
+        <h3 className="teacher-section__title">最近答题记录</h3>
+        {recentAttempts.length === 0 ? (
+          <div className="teacher-empty">暂无答题记录</div>
+        ) : (
+          <ul className="teacher-attempts">
+            {recentAttempts.map((a, idx) => (
+              <li key={`${a.questionId}-${a.createdAt}-${idx}`} className="teacher-attempt">
+                <span>{a.unitTitle}</span>
+                <span>{a.questionId}</span>
+                <span className={a.correct ? 'acc--good' : 'acc--bad'}>{a.correct ? '正确' : '错误'}</span>
+                <span>{formatTime(a.createdAt)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </>
+  )
+}
