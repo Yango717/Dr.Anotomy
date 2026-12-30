@@ -230,3 +230,111 @@ test('同一 IP 连续输错 5 次后被限流（429），正确口令也暂时�
     await s.stop()
   }
 })
+
+// ——— 教师接口辅助 ———
+let teacherToken = ''
+
+async function login() {
+  if (teacherToken) return teacherToken
+  const r = await jsonRequest(`${server.base}/api/teacher/login`, { method: 'POST', body: { password: PASSWORD } })
+  assert.equal(r.status, 200)
+  teacherToken = r.data.token
+  return teacherToken
+}
+
+async function getQuiz(learnerId) {
+  const url = `${server.base}/api/quiz/digestive-overview?subsection=${encodeURIComponent('消化系统总论')}&subId=sub-dig-01`
+  const res = await fetch(url, { headers: { 'X-Learner-Id': learnerId } })
+  assert.equal(res.status, 200)
+  const data = await res.json()
+  assert.ok(data.questions.length > 0, '题库应有题目')
+  return data.questions
+}
+
+async function submitQuiz(learnerId, unitId, questions, answerFor) {
+  const answers = {}
+  for (const q of questions) answers[q.id] = answerFor(q)
+  const r = await jsonRequest(`${server.base}/api/quiz/${unitId}/submit`, {
+    method: 'POST',
+    headers: { 'X-Learner-Id': learnerId },
+    body: { answers, questionIds: questions.map((q) => q.id) },
+  })
+  assert.equal(r.status, 200)
+  return r.data
+}
+
+test('未带 token 或 token 错误访问 overview → 401', async () => {
+  let r = await jsonRequest(`${server.base}/api/teacher/overview`)
+  assert.equal(r.status, 401)
+  r = await jsonRequest(`${server.base}/api/teacher/overview`, { headers: { Authorization: 'Bearer 0000' } })
+  assert.equal(r.status, 401)
+})
+
+test('未配置 TEACHER_PASSWORD 时 overview 返回 403', async () => {
+  const s = await startTestServer({ TEACHER_PASSWORD: '' })
+  try {
+    const r = await jsonRequest(`${s.base}/api/teacher/overview`, { headers: { Authorization: 'Bearer anything' } })
+    assert.equal(r.status, 403)
+  } finally {
+    await s.stop()
+  }
+})
+
+test('overview 汇总学生姓名、答题数、正确率与错题数', async () => {
+  const stamp = Date.now()
+  const a = `stu-a-${stamp}`
+  const b = `stu-b-${stamp}`
+  const c = `stu-c-${stamp}`
+
+  let r = await jsonRequest(`${server.base}/api/learner/profile`, { method: 'PUT', body: { name: '张三' }, headers: { 'X-Learner-Id': a } })
+  assert.equal(r.status, 200)
+  r = await jsonRequest(`${server.base}/api/learner/profile`, { method: 'PUT', body: { name: '李四' }, headers: { 'X-Learner-Id': b } })
+  assert.equal(r.status, 200)
+
+  const questions = await getQuiz(a)
+  const resultA = await submitQuiz(a, 'digestive-overview', questions, () => 'WRONG_ANSWER')
+  const resultC = await submitQuiz(c, 'digestive-overview', questions, (q) => q.answer)
+  assert.ok(resultA.total > 0 && resultC.total > 0)
+
+  const token = await login()
+  r = await jsonRequest(`${server.base}/api/teacher/overview`, { headers: { Authorization: `Bearer ${token}` } })
+  assert.equal(r.status, 200)
+  const { summary, students } = r.data
+  assert.ok(summary.studentCount >= 3)
+  assert.ok(summary.totalAttempts >= resultA.total + resultC.total)
+  assert.ok(summary.overallAccuracy >= 0 && summary.overallAccuracy <= 1)
+  assert.ok(summary.activeToday >= 1)
+
+  const sa = students.find((s) => s.learnerId === a)
+  assert.equal(sa.name, '张三')
+  assert.equal(sa.attemptCount, resultA.total)
+  assert.equal(sa.correctCount, resultA.correct)
+  assert.equal(sa.accuracy, resultA.correct / resultA.total)
+  assert.equal(sa.errorCount, resultA.wrong.length)
+  assert.ok(sa.lastActiveAt)
+
+  const sb = students.find((s) => s.learnerId === b)
+  assert.equal(sb.name, '李四')
+  assert.equal(sb.attemptCount, 0)
+  assert.equal(sb.accuracy, null)
+
+  // 只有答题记录、从未上报姓名的学生也能出现
+  const sc = students.find((s) => s.learnerId === c)
+  assert.equal(sc.name, '')
+  assert.equal(sc.attemptCount, resultC.total)
+  assert.equal(sc.correctCount, resultC.correct)
+
+  // anonymous 不应出现在学生列表
+  assert.ok(!students.some((s) => s.learnerId === 'anonymous'))
+
+  // 有答题活跃的排在只有姓名没有活跃的前面
+  const idxA = students.findIndex((s) => s.learnerId === a)
+  const idxB = students.findIndex((s) => s.learnerId === b)
+  assert.ok(idxA < idxB)
+
+  // 改名后再上报，overview 显示新名字
+  r = await jsonRequest(`${server.base}/api/learner/profile`, { method: 'PUT', body: { name: '张三丰' }, headers: { 'X-Learner-Id': a } })
+  assert.equal(r.status, 200)
+  r = await jsonRequest(`${server.base}/api/teacher/overview`, { headers: { Authorization: `Bearer ${token}` } })
+  assert.equal(r.data.students.find((s) => s.learnerId === a).name, '张三丰')
+})
