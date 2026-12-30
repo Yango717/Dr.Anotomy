@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { learnerApi } from '../utils/api'
 
 /**
  * 用户信息 Store（A1 个性化称呼）
@@ -24,6 +25,7 @@ const useUserStore = create((set) => ({
       if (trimmed) localStorage.setItem(STORAGE_KEY, trimmed)
     } catch { /* 忽略 */ }
     set({ name: trimmed, hasName: !!trimmed })
+    if (trimmed) learnerApi.syncProfile(trimmed).catch(() => { /* 同步失败不影响学习 */ })
   },
 }))
 

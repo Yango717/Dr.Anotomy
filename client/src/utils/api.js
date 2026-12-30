@@ -130,3 +130,11 @@ export const contentApi = {
   },
 }
 
+// — 学生身份同步（教师看板用）—
+export const learnerApi = {
+  syncProfile: (name) =>
+    request('/learner/profile', { method: 'PUT', body: JSON.stringify({ name }) }),
+  ping: () =>
+    request('/learner/ping', { method: 'POST' }),
+}
+
