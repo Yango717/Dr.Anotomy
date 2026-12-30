@@ -6,6 +6,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
+import { createRequire } from 'node:module'
+import { once } from 'node:events'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -14,6 +16,29 @@ import { fileURLToPath } from 'node:url'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '..')
 const PASSWORD = 'test-secret'
+
+// 用服务端自己的 sql.js 依赖直接读临时数据库，验证数据真的落盘
+const require = createRequire(path.join(ROOT, 'server', 'package.json'))
+const initSqlJs = require('sql.js')
+let sqlJsPromise
+function loadSqlJs() {
+  if (!sqlJsPromise) sqlJsPromise = initSqlJs()
+  return sqlJsPromise
+}
+
+async function readLearnerRow(dbPath, learnerId) {
+  const SQL = await loadSqlJs()
+  const db = new SQL.Database(fs.readFileSync(dbPath))
+  try {
+    const stmt = db.prepare('SELECT learner_id, name, last_seen_at FROM learners WHERE learner_id = ?')
+    stmt.bind([learnerId])
+    const row = stmt.step() ? stmt.getAsObject() : null
+    stmt.free()
+    return row
+  } finally {
+    db.close()
+  }
+}
 
 async function startTestServer(extraEnv = {}) {
   const port = 3900 + Math.floor(Math.random() * 500)
@@ -53,9 +78,14 @@ async function startTestServer(extraEnv = {}) {
 
   return {
     base,
+    dbPath,
     async stop() {
       child.kill()
-      await new Promise((r) => setTimeout(r, 200))
+      let timer
+      const exited = once(child, 'exit')
+      const timeout = new Promise((resolve) => { timer = setTimeout(resolve, 3000) })
+      await Promise.race([exited, timeout])
+      clearTimeout(timer)
       fs.rmSync(dir, { recursive: true, force: true })
     },
   }
@@ -79,28 +109,73 @@ test.after(async () => { await server?.stop() })
 test('学生上报姓名：空姓名 400、正常保存 200、缺 learnerId 400、ping 200', async () => {
   const id = `stu-profile-${Date.now()}`
 
+  // 空姓名 400，且不落库
   let r = await jsonRequest(`${server.base}/api/learner/profile`, {
     method: 'PUT', body: { name: '   ' }, headers: { 'X-Learner-Id': id },
   })
   assert.equal(r.status, 400)
+  assert.equal(await readLearnerRow(server.dbPath, id), null, '空姓名不应写入 learners')
 
+  // 正常保存 200，数据库里能读到整理后的姓名和 last_seen_at
   r = await jsonRequest(`${server.base}/api/learner/profile`, {
     method: 'PUT', body: { name: '  张三  ' }, headers: { 'X-Learner-Id': id },
   })
   assert.equal(r.status, 200)
   assert.equal(r.data.name, '张三')
+  let row = await readLearnerRow(server.dbPath, id)
+  assert.ok(row, '保存姓名后 learners 应有对应行')
+  assert.equal(row.name, '张三')
+  assert.ok(row.last_seen_at, '保存姓名后 last_seen_at 应非空')
 
+  // 再次上报改名：走 ON CONFLICT 更新分支
+  r = await jsonRequest(`${server.base}/api/learner/profile`, {
+    method: 'PUT', body: { name: '张三丰' }, headers: { 'X-Learner-Id': id },
+  })
+  assert.equal(r.status, 200)
+  assert.equal(r.data.name, '张三丰')
+  row = await readLearnerRow(server.dbPath, id)
+  assert.equal(row.name, '张三丰')
+  assert.ok(row.last_seen_at)
+
+  // 缺 learnerId 400
   r = await jsonRequest(`${server.base}/api/learner/profile`, {
     method: 'PUT', body: { name: '李四' },
   })
   assert.equal(r.status, 400)
 
+  // 非字符串姓名按空姓名处理，且不覆盖已有姓名
+  r = await jsonRequest(`${server.base}/api/learner/profile`, {
+    method: 'PUT', body: { name: 123 }, headers: { 'X-Learner-Id': id },
+  })
+  assert.equal(r.status, 400)
+  row = await readLearnerRow(server.dbPath, id)
+  assert.equal(row.name, '张三丰')
+
+  // ping 不覆盖姓名，last_seen_at 仍非空
   r = await jsonRequest(`${server.base}/api/learner/ping`, {
     method: 'POST', headers: { 'X-Learner-Id': id },
   })
   assert.equal(r.status, 200)
+  row = await readLearnerRow(server.dbPath, id)
+  assert.ok(row, 'ping 后 learners 行仍应存在')
+  assert.equal(row.name, '张三丰', 'ping 不应覆盖已保存的姓名')
+  assert.ok(row.last_seen_at, 'ping 后 last_seen_at 应非空')
+
+  // 首次 ping 的新 learner：行不存在时应插入，name 为空
+  const pingId = `stu-ping-${Date.now()}`
+  r = await jsonRequest(`${server.base}/api/learner/ping`, {
+    method: 'POST', headers: { 'X-Learner-Id': pingId },
+  })
+  assert.equal(r.status, 200)
+  const pingRow = await readLearnerRow(server.dbPath, pingId)
+  assert.ok(pingRow, '首次 ping 应创建 learners 行')
+  assert.equal(pingRow.name, '')
+  assert.ok(pingRow.last_seen_at)
 
   // 没有 learnerId 的 ping 不落库也不报错
   r = await jsonRequest(`${server.base}/api/learner/ping`, { method: 'POST' })
   assert.equal(r.status, 200)
+
+  // 无 learnerId 的请求都不应产生 anonymous 行
+  assert.equal(await readLearnerRow(server.dbPath, 'anonymous'), null)
 })
