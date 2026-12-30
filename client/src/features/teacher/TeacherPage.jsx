@@ -27,9 +27,11 @@ function pct(v) {
 }
 
 function accuracyLevel(v) {
-  if (v === null || v === undefined) return 'none'
-  if (v >= 0.8) return 'good'
-  if (v >= 0.6) return 'mid'
+  if (v === null || v === undefined || Number.isNaN(v)) return 'none'
+  // 按显示出来的整数百分比分档，避免显示 “80%” 却是黄色
+  const p = Math.round(v * 100)
+  if (p >= 80) return 'good'
+  if (p >= 60) return 'mid'
   return 'bad'
 }
 
@@ -49,6 +51,7 @@ export default function TeacherPage() {
 
   const handleLogin = async (e) => {
     e.preventDefault()
+    if (loggingIn) return
     const pwd = password.trim()
     if (!pwd) return
     setLoggingIn(true)
@@ -82,9 +85,10 @@ export default function TeacherPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="教师口令"
+            aria-label="教师口令"
             autoFocus
           />
-          {loginError && <div className="teacher-login__error">{loginError}</div>}
+          {loginError && <div className="teacher-login__error" role="alert">{loginError}</div>}
           <button className="teacher-btn teacher-btn--primary" type="submit" disabled={loggingIn || !password.trim()}>
             {loggingIn ? '验证中…' : '进入看板'}
           </button>
@@ -140,7 +144,7 @@ function TeacherDashboard({ onUnauthorized }) {
       if (err.status === 401) return onUnauthorized()
       if (!silent && selectedRef.current === id) setDetailError(err.message || '加载失败')
     } finally {
-      if (!silent) setDetailLoading(false)
+      if (!silent && selectedRef.current === id) setDetailLoading(false)
     }
   }, [onUnauthorized])
 
@@ -171,11 +175,18 @@ function TeacherDashboard({ onUnauthorized }) {
     else loadOverview()
   }
 
+  const backToList = () => {
+    setSelectedId(null)
+    setDetail(null)
+    setDetailError('')
+    loadOverview(true)
+  }
+
   if (selectedId) {
     return (
       <div className="teacher-page">
         <div className="teacher-topbar">
-          <button className="teacher-btn" onClick={() => { setSelectedId(null); setDetail(null) }}>← 返回学生列表</button>
+          <button className="teacher-btn" onClick={backToList}>← 返回学生列表</button>
           <div className="teacher-topbar__actions">
             <button className="teacher-btn" onClick={refresh}>刷新</button>
             <button className="teacher-btn teacher-btn--ghost" onClick={onUnauthorized}>退出</button>
@@ -197,7 +208,7 @@ function TeacherDashboard({ onUnauthorized }) {
       </div>
 
       {error && (
-        <div className="teacher-error">
+        <div className="teacher-error" role="alert">
           {error}
           <button className="teacher-btn" onClick={refresh}>重试</button>
         </div>
@@ -219,6 +230,7 @@ function TeacherDashboard({ onUnauthorized }) {
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
               placeholder="搜索学生姓名"
+              aria-label="搜索学生姓名"
             />
             <div className="teacher-sorts">
               {Object.entries(SORTS).map(([key, s]) => (
@@ -249,7 +261,17 @@ function TeacherDashboard({ onUnauthorized }) {
                 </thead>
                 <tbody>
                   {students.map((s) => (
-                    <tr key={s.learnerId} onClick={() => setSelectedId(s.learnerId)}>
+                    <tr
+                      key={s.learnerId}
+                      tabIndex={0}
+                      onClick={() => setSelectedId(s.learnerId)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault()
+                          setSelectedId(s.learnerId)
+                        }
+                      }}
+                    >
                       <td title={s.learnerId}>{displayName(s)}</td>
                       <td>{s.attemptCount}</td>
                       <td className={`acc acc--${accuracyLevel(s.accuracy)}`}>{pct(s.accuracy)}</td>

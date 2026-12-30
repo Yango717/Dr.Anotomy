@@ -8,11 +8,15 @@ import { getLearnerId } from './learner'
 const BASE = (import.meta.env.VITE_API_BASE || '/api').replace(/\/+$/, '')
 const TOKEN_KEY = 'anatomy-flashback-teacher-token'
 
+// sessionStorage 不可用时的内存兜底，避免登录后立刻被当成未登录
+let memoryToken = ''
+
 export function getTeacherToken() {
-  try { return sessionStorage.getItem(TOKEN_KEY) || '' } catch { return '' }
+  try { return sessionStorage.getItem(TOKEN_KEY) || memoryToken } catch { return memoryToken }
 }
 
 export function setTeacherToken(token) {
+  memoryToken = token || ''
   try {
     if (token) sessionStorage.setItem(TOKEN_KEY, token)
     else sessionStorage.removeItem(TOKEN_KEY)
