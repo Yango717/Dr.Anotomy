@@ -194,6 +194,8 @@ router.get('/overview', requireTeacher, (req, res) => {
 })
 
 const LEARNER_ID_RE = /^[A-Za-z0-9_-]{1,64}$/
+// 运动系统内置单元不在 buildRegistry().byUnit 里，回退到中文标题
+const LEGACY_UNIT_TITLES = { bone: '骨学', muscle: '肌学' }
 
 // GET /api/teacher/students/:learnerId — 单个学生详情
 router.get('/students/:learnerId', requireTeacher, (req, res) => {
@@ -231,7 +233,7 @@ router.get('/students/:learnerId', requireTeacher, (req, res) => {
     }
 
     const reg = buildRegistry()
-    const unitTitle = (unitId) => reg.byUnit[unitId]?.title || unitId
+    const unitTitle = (unitId) => reg.byUnit[unitId]?.title || LEGACY_UNIT_TITLES[unitId] || unitId
     const lastSeen = learnerRows[0]?.last_seen_at || null
     const lastAttempt = recentRows[0]?.created_at || null
     const lastActiveAt = [lastSeen, lastAttempt].filter(Boolean).sort().pop() || null

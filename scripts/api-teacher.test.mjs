@@ -454,18 +454,22 @@ test('学生详情只含本人数据，非法 ID 400、无记录 404、未登录
 
   const questions = await getQuiz(a)
   const result = await submitQuiz(a, 'digestive-overview', questions, () => 'WRONG_ANSWER')
+  assert.ok(result.total > 0)
 
   let r = await jsonRequest(`${server.base}/api/teacher/students/${a}`, { headers })
   assert.equal(r.status, 200)
   assert.equal(r.data.student.name, '王五')
   assert.equal(r.data.units.length, 1)
   assert.equal(r.data.units[0].unitId, 'digestive-overview')
+  assert.equal(r.data.units[0].title, '消化系统总论')
   assert.equal(r.data.units[0].attemptCount, result.total)
   assert.equal(r.data.units[0].accuracy, result.correct / result.total)
   assert.equal(r.data.errors.length, result.wrong.length)
   assert.ok(r.data.errors[0].question)
   assert.ok(r.data.errors[0].correctAnswer)
+  assert.equal(r.data.errors[0].unitTitle, '消化系统总论')
   assert.equal(r.data.recentAttempts.length, Math.min(20, result.total))
+  assert.equal(r.data.recentAttempts[0].unitTitle, '消化系统总论')
 
   // B 看不到 A 的任何数据
   r = await jsonRequest(`${server.base}/api/teacher/students/${b}`, { headers })
@@ -483,4 +487,84 @@ test('学生详情只含本人数据，非法 ID 400、无记录 404、未登录
 
   r = await jsonRequest(`${server.base}/api/teacher/students/${a}`)
   assert.equal(r.status, 401)
+})
+
+test('学生详情：运动系统内置单元回退中文标题（bone→骨学、muscle→肌学）', async () => {
+  const learnerId = `legacy-bone-${Date.now()}`
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'anatomy-teacher-legacy-'))
+  const dbPath = path.join(dir, 'seeded.db')
+
+  const SQL = await loadSqlJs()
+  const db = new SQL.Database()
+  let exported
+  try {
+    db.run(`
+      CREATE TABLE IF NOT EXISTS learners (
+        learner_id   TEXT PRIMARY KEY,
+        name         TEXT NOT NULL DEFAULT '',
+        created_at   TEXT DEFAULT (datetime('now')),
+        last_seen_at TEXT DEFAULT (datetime('now'))
+      )
+    `)
+    db.run(`
+      CREATE TABLE IF NOT EXISTS quiz_attempts (
+        id         INTEGER PRIMARY KEY AUTOINCREMENT,
+        learner_id TEXT NOT NULL DEFAULT 'anonymous',
+        unit_id    TEXT NOT NULL,
+        question_id TEXT NOT NULL,
+        user_answer  TEXT,
+        correct      INTEGER DEFAULT 0,
+        created_at   TEXT DEFAULT (datetime('now'))
+      )
+    `)
+    db.run(`
+      CREATE TABLE IF NOT EXISTS error_book (
+        id           INTEGER PRIMARY KEY AUTOINCREMENT,
+        learner_id   TEXT NOT NULL DEFAULT 'anonymous',
+        unit_id      TEXT NOT NULL,
+        question_id  TEXT NOT NULL,
+        question     TEXT NOT NULL,
+        user_answer  TEXT,
+        correct_answer TEXT,
+        review_count   INTEGER DEFAULT 0,
+        next_review    TEXT,
+        created_at     TEXT DEFAULT (datetime('now'))
+      )
+    `)
+
+    db.run(`INSERT INTO learners (learner_id, name) VALUES (?, ?)`, [learnerId, '老学生'])
+    db.run(`
+      INSERT INTO quiz_attempts (learner_id, unit_id, question_id, user_answer, correct)
+      VALUES (?, 'bone', 'bone-q-1', 'A', 1)
+    `, [learnerId])
+    db.run(`
+      INSERT INTO error_book (learner_id, unit_id, question_id, question, user_answer, correct_answer)
+      VALUES (?, 'muscle', 'muscle-q-1', '肌学测试题', 'A', 'B')
+    `, [learnerId])
+    exported = db.export()
+  } finally {
+    db.close()
+  }
+  fs.writeFileSync(dbPath, Buffer.from(exported))
+
+  const s = await startTestServer({ DB_PATH: dbPath })
+  try {
+    const lr = await jsonRequest(`${s.base}/api/teacher/login`, { method: 'POST', body: { password: PASSWORD } })
+    assert.equal(lr.status, 200)
+    const r = await jsonRequest(`${s.base}/api/teacher/students/${learnerId}`, {
+      headers: { Authorization: `Bearer ${lr.data.token}` },
+    })
+    assert.equal(r.status, 200)
+    assert.equal(r.data.student.name, '老学生')
+    assert.equal(r.data.units.length, 1)
+    assert.equal(r.data.units[0].unitId, 'bone')
+    assert.equal(r.data.units[0].title, '骨学')
+    assert.equal(r.data.recentAttempts.length, 1)
+    assert.equal(r.data.recentAttempts[0].unitTitle, '骨学')
+    assert.equal(r.data.errors.length, 1)
+    assert.equal(r.data.errors[0].unitTitle, '肌学')
+  } finally {
+    await s.stop()
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
 })
