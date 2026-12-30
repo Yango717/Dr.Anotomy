@@ -84,6 +84,15 @@ export async function initDB() {
     )
   `)
 
+  db.run(`
+    CREATE TABLE IF NOT EXISTS learners (
+      learner_id   TEXT PRIMARY KEY,
+      name         TEXT NOT NULL DEFAULT '',
+      created_at   TEXT DEFAULT (datetime('now')),
+      last_seen_at TEXT DEFAULT (datetime('now'))
+    )
+  `)
+
   // 旧数据库迁移：补 learner_id 列；老数据归到 anonymous，不会串给新浏览器
   function ensureColumn(table, column, definition) {
     const info = db.exec(`PRAGMA table_info(${table})`)
