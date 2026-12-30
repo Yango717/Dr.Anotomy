@@ -61,11 +61,14 @@ function recordFailure(ip, now) {
 
 function queryRows(db, sql, params = []) {
   const stmt = db.prepare(sql)
-  stmt.bind(params)
-  const rows = []
-  while (stmt.step()) rows.push(stmt.getAsObject())
-  stmt.free()
-  return rows
+  try {
+    stmt.bind(params)
+    const rows = []
+    while (stmt.step()) rows.push(stmt.getAsObject())
+    return rows
+  } finally {
+    stmt.free()
+  }
 }
 
 // SQLite datetime('now') 是 UTC "YYYY-MM-DD HH:MM:SS"，转成服务器本地日期键
@@ -174,6 +177,7 @@ router.get('/overview', requireTeacher, (req, res) => {
       }
     }).sort((x, y) => String(y.lastActiveAt || '').localeCompare(String(x.lastActiveAt || '')))
 
+    res.set('Cache-Control', 'no-store')
     res.json({
       summary: {
         studentCount: students.length,

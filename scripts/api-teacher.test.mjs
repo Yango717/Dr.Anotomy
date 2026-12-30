@@ -338,3 +338,106 @@ test('overview 汇总学生姓名、答题数、正确率与错题数', async ()
   r = await jsonRequest(`${server.base}/api/teacher/overview`, { headers: { Authorization: `Bearer ${token}` } })
   assert.equal(r.data.students.find((s) => s.learnerId === a).name, '张三丰')
 })
+
+test('overview 活跃日期取 last_seen 与答题较新者，且只出现在错题本的学生也计入', async () => {
+  const stamp = Date.now()
+  const oldSeen = `old-seen-${stamp}`
+  const errOnly = `err-only-${stamp}`
+  const mixed = `mixed-${stamp}`
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'anatomy-teacher-seed-'))
+  const dbPath = path.join(dir, 'seeded.db')
+
+  // 用与服务端相同的表结构预置临时数据库
+  const SQL = await loadSqlJs()
+  const db = new SQL.Database()
+  let exported
+  try {
+    db.run(`
+      CREATE TABLE IF NOT EXISTS learners (
+        learner_id   TEXT PRIMARY KEY,
+        name         TEXT NOT NULL DEFAULT '',
+        created_at   TEXT DEFAULT (datetime('now')),
+        last_seen_at TEXT DEFAULT (datetime('now'))
+      )
+    `)
+    db.run(`
+      CREATE TABLE IF NOT EXISTS quiz_attempts (
+        id         INTEGER PRIMARY KEY AUTOINCREMENT,
+        learner_id TEXT NOT NULL DEFAULT 'anonymous',
+        unit_id    TEXT NOT NULL,
+        question_id TEXT NOT NULL,
+        user_answer  TEXT,
+        correct      INTEGER DEFAULT 0,
+        created_at   TEXT DEFAULT (datetime('now'))
+      )
+    `)
+    db.run(`
+      CREATE TABLE IF NOT EXISTS error_book (
+        id           INTEGER PRIMARY KEY AUTOINCREMENT,
+        learner_id   TEXT NOT NULL DEFAULT 'anonymous',
+        unit_id      TEXT NOT NULL,
+        question_id  TEXT NOT NULL,
+        question     TEXT NOT NULL,
+        user_answer  TEXT,
+        correct_answer TEXT,
+        review_count   INTEGER DEFAULT 0,
+        next_review    TEXT,
+        created_at     TEXT DEFAULT (datetime('now'))
+      )
+    `)
+
+    // 只有旧活跃时间、没有答题
+    db.run(`INSERT INTO learners (learner_id, name, last_seen_at) VALUES (?, ?, datetime('now', '-2 days'))`, [oldSeen, '旧学生'])
+    // 只有错题本记录，没有 learners 行也没有答题
+    db.run(`
+      INSERT INTO error_book (learner_id, unit_id, question_id, question, user_answer, correct_answer)
+      VALUES (?, 'digestive-overview', 'q-x', '测试题', 'A', 'B')
+    `, [errOnly])
+    // 旧的 last_seen + 今天的新答题 → 活跃时间应取新答题
+    db.run(`INSERT INTO learners (learner_id, name, last_seen_at) VALUES (?, '', datetime('now', '-3 days'))`, [mixed])
+    db.run(`
+      INSERT INTO quiz_attempts (learner_id, unit_id, question_id, user_answer, correct)
+      VALUES (?, 'digestive-overview', 'q-y', 'B', 1)
+    `, [mixed])
+    exported = db.export()
+  } finally {
+    db.close()
+  }
+  fs.writeFileSync(dbPath, Buffer.from(exported))
+
+  const s = await startTestServer({ DB_PATH: dbPath })
+  try {
+    const lr = await jsonRequest(`${s.base}/api/teacher/login`, { method: 'POST', body: { password: PASSWORD } })
+    assert.equal(lr.status, 200)
+    const r = await jsonRequest(`${s.base}/api/teacher/overview`, { headers: { Authorization: `Bearer ${lr.data.token}` } })
+    assert.equal(r.status, 200)
+    const { summary, students } = r.data
+
+    assert.deepEqual(summary, { studentCount: 3, totalAttempts: 1, overallAccuracy: 1, activeToday: 1 })
+
+    const m = students.find((x) => x.learnerId === mixed)
+    assert.equal(m.attemptCount, 1)
+    assert.equal(m.accuracy, 1)
+    assert.ok(m.lastActiveAt)
+    assert.equal(students[0].learnerId, mixed, '今天有答题的学生排最前')
+
+    const o = students.find((x) => x.learnerId === oldSeen)
+    assert.equal(o.name, '旧学生')
+    assert.equal(o.attemptCount, 0)
+    assert.equal(o.accuracy, null)
+    assert.equal(o.errorCount, 0)
+    assert.ok(o.lastActiveAt)
+
+    const e = students.find((x) => x.learnerId === errOnly)
+    assert.equal(e.name, '')
+    assert.equal(e.attemptCount, 0)
+    assert.equal(e.accuracy, null)
+    assert.equal(e.errorCount, 1)
+    assert.equal(e.lastActiveAt, null)
+    assert.equal(students[students.length - 1].learnerId, errOnly, '无活跃时间的排最后')
+    assert.ok(students.indexOf(o) < students.indexOf(e))
+  } finally {
+    await s.stop()
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
