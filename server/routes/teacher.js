@@ -193,4 +193,92 @@ router.get('/overview', requireTeacher, (req, res) => {
   }
 })
 
+const LEARNER_ID_RE = /^[A-Za-z0-9_-]{1,64}$/
+
+// GET /api/teacher/students/:learnerId — 单个学生详情
+router.get('/students/:learnerId', requireTeacher, (req, res) => {
+  try {
+    const { learnerId } = req.params
+    if (!LEARNER_ID_RE.test(learnerId)) return res.status(400).json({ message: 'learnerId 非法' })
+    const db = req.db
+
+    const learnerRows = queryRows(db, 'SELECT name, last_seen_at FROM learners WHERE learner_id = ?', [learnerId])
+    const unitRows = queryRows(db, `
+      SELECT unit_id,
+             COUNT(*) AS attempts,
+             SUM(CASE WHEN correct = 1 THEN 1 ELSE 0 END) AS corrects,
+             MAX(created_at) AS last_at
+      FROM quiz_attempts
+      WHERE learner_id = ?
+      GROUP BY unit_id
+    `, [learnerId])
+    const recentRows = queryRows(db, `
+      SELECT unit_id, question_id, user_answer, correct, created_at
+      FROM quiz_attempts
+      WHERE learner_id = ?
+      ORDER BY created_at DESC, id DESC
+      LIMIT 20
+    `, [learnerId])
+    const errorRows = queryRows(db, `
+      SELECT id, unit_id, question_id, question, user_answer, correct_answer, review_count, created_at
+      FROM error_book
+      WHERE learner_id = ?
+      ORDER BY created_at DESC, id DESC
+    `, [learnerId])
+
+    if (!learnerRows.length && !unitRows.length && !errorRows.length) {
+      return res.status(404).json({ message: '没有找到该学生的数据' })
+    }
+
+    const reg = buildRegistry()
+    const unitTitle = (unitId) => reg.byUnit[unitId]?.title || unitId
+    const lastSeen = learnerRows[0]?.last_seen_at || null
+    const lastAttempt = recentRows[0]?.created_at || null
+    const lastActiveAt = [lastSeen, lastAttempt].filter(Boolean).sort().pop() || null
+
+    res.set('Cache-Control', 'no-store')
+    res.json({
+      student: {
+        learnerId,
+        name: learnerRows[0]?.name || '',
+        lastActiveAt,
+      },
+      units: unitRows
+        .map((r) => {
+          const attempts = Number(r.attempts) || 0
+          const corrects = Number(r.corrects) || 0
+          return {
+            unitId: r.unit_id,
+            title: unitTitle(r.unit_id),
+            attemptCount: attempts,
+            accuracy: attempts > 0 ? corrects / attempts : null,
+            lastAnsweredAt: r.last_at || null,
+          }
+        })
+        .sort((x, y) => y.attemptCount - x.attemptCount),
+      recentAttempts: recentRows.map((r) => ({
+        unitId: r.unit_id,
+        unitTitle: unitTitle(r.unit_id),
+        questionId: r.question_id,
+        userAnswer: r.user_answer,
+        correct: Number(r.correct) ? 1 : 0,
+        createdAt: r.created_at,
+      })),
+      errors: errorRows.map((r) => ({
+        id: r.id,
+        unitId: r.unit_id,
+        unitTitle: unitTitle(r.unit_id),
+        question: r.question,
+        userAnswer: r.user_answer,
+        correctAnswer: r.correct_answer,
+        reviewCount: r.review_count,
+        createdAt: r.created_at,
+      })),
+    })
+  } catch (err) {
+    console.error('Teacher student detail error:', err)
+    res.status(500).json({ message: '获取学生详情失败' })
+  }
+})
+
 export default router

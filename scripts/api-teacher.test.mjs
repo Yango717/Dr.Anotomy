@@ -441,3 +441,46 @@ test('overview 活跃日期取 last_seen 与答题较新者，且只出现在错
     fs.rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test('学生详情只含本人数据，非法 ID 400、无记录 404、未登录 401', async () => {
+  const stamp = Date.now()
+  const a = `stu-detail-a-${stamp}`
+  const b = `stu-detail-b-${stamp}`
+  const token = await login()
+  const headers = { Authorization: `Bearer ${token}` }
+
+  await jsonRequest(`${server.base}/api/learner/profile`, { method: 'PUT', body: { name: '王五' }, headers: { 'X-Learner-Id': a } })
+  await jsonRequest(`${server.base}/api/learner/profile`, { method: 'PUT', body: { name: '赵六' }, headers: { 'X-Learner-Id': b } })
+
+  const questions = await getQuiz(a)
+  const result = await submitQuiz(a, 'digestive-overview', questions, () => 'WRONG_ANSWER')
+
+  let r = await jsonRequest(`${server.base}/api/teacher/students/${a}`, { headers })
+  assert.equal(r.status, 200)
+  assert.equal(r.data.student.name, '王五')
+  assert.equal(r.data.units.length, 1)
+  assert.equal(r.data.units[0].unitId, 'digestive-overview')
+  assert.equal(r.data.units[0].attemptCount, result.total)
+  assert.equal(r.data.units[0].accuracy, result.correct / result.total)
+  assert.equal(r.data.errors.length, result.wrong.length)
+  assert.ok(r.data.errors[0].question)
+  assert.ok(r.data.errors[0].correctAnswer)
+  assert.equal(r.data.recentAttempts.length, Math.min(20, result.total))
+
+  // B 看不到 A 的任何数据
+  r = await jsonRequest(`${server.base}/api/teacher/students/${b}`, { headers })
+  assert.equal(r.status, 200)
+  assert.equal(r.data.student.name, '赵六')
+  assert.equal(r.data.units.length, 0)
+  assert.equal(r.data.errors.length, 0)
+  assert.equal(r.data.recentAttempts.length, 0)
+
+  r = await jsonRequest(`${server.base}/api/teacher/students/${encodeURIComponent('bad id!')}`, { headers })
+  assert.equal(r.status, 400)
+
+  r = await jsonRequest(`${server.base}/api/teacher/students/no-such-${stamp}`, { headers })
+  assert.equal(r.status, 404)
+
+  r = await jsonRequest(`${server.base}/api/teacher/students/${a}`)
+  assert.equal(r.status, 401)
+})
