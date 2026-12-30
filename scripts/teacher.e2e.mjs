@@ -6,6 +6,7 @@
  */
 import { chromium } from 'playwright'
 import { spawn } from 'node:child_process'
+import { once } from 'node:events'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -13,6 +14,10 @@ import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '..')
+if (!fs.existsSync(path.join(ROOT, 'client', 'dist', 'index.html'))) {
+  console.error('未找到 client/dist/index.html，请先执行 npm run build 生成前端构建产物')
+  process.exit(1)
+}
 const PASSWORD = 'e2e-teacher-secret'
 const port = 4400 + Math.floor(Math.random() * 300)
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'anatomy-teacher-e2e-'))
@@ -23,8 +28,10 @@ const child = spawn(process.execPath, [path.join(ROOT, 'server', 'index.js')], {
   stdio: ['ignore', 'pipe', 'pipe'],
 })
 let logs = ''
+let spawnError = ''
 child.stdout.on('data', (d) => { logs += d })
 child.stderr.on('data', (d) => { logs += d })
+child.on('error', (err) => { spawnError = String(err) })
 
 const base = `http://127.0.0.1:${port}`
 let failed = 0
@@ -36,6 +43,7 @@ function check(cond, msg, extra = '') {
 async function waitReady() {
   const deadline = Date.now() + 20000
   while (Date.now() < deadline) {
+    if (spawnError) throw new Error(`服务启动失败：${spawnError}\n${logs}`)
     if (child.exitCode !== null) throw new Error(`服务启动失败：\n${logs}`)
     try {
       const res = await fetch(`${base}/api/health`)
@@ -100,6 +108,10 @@ try {
   check(tableText.includes('张三'), '总览表格显示学生张三')
   check(tableText.includes('李四'), '总览表格显示学生李四')
   check((await page.locator('.teacher-summary').textContent()).includes('学生数'), '汇总卡片显示')
+  const zhangRow = await page.locator('.teacher-table tbody tr', { hasText: '张三' }).textContent()
+  const liRow = await page.locator('.teacher-table tbody tr', { hasText: '李四' }).textContent()
+  check(zhangRow.includes('0%') && !zhangRow.includes('—'), '张三行显示 0% 正确率（答题数据已汇总）')
+  check(liRow.includes('—'), '李四行正确率显示占位符（无答题记录）')
 
   fs.mkdirSync(path.join(ROOT, '_screenshots'), { recursive: true })
   await page.screenshot({ path: path.join(ROOT, '_screenshots', 'teacher-e2e-overview.png'), fullPage: true })
@@ -110,6 +122,10 @@ try {
   check(detailText.includes('各小节掌握情况'), '进入学生详情')
   check(detailText.includes('错题明细'), '详情包含错题明细')
   check(detailText.includes('最近答题记录'), '详情包含答题记录')
+  check(detailText.includes('错题明细（') && !detailText.includes('错题明细（0）'), '详情错题明细数量非零')
+  check(!detailText.includes('暂无错题'), '张三详情无空错题状态')
+  check(!detailText.includes('还没有答题记录'), '张三详情无空进度状态')
+  check(detailText.includes('错误'), '最近答题记录显示错误状态')
   await page.screenshot({ path: path.join(ROOT, '_screenshots', 'teacher-e2e-detail.png'), fullPage: true })
 
   // 返回列表，查看只有姓名的李四（空状态）
@@ -120,6 +136,7 @@ try {
   const emptyDetailText = await page.textContent('.teacher-page')
   check(emptyDetailText.includes('还没有答题记录'), '李四详情显示答题空状态')
   check(emptyDetailText.includes('暂无错题'), '李四详情显示错题空状态')
+  check(emptyDetailText.includes('暂无答题记录'), '李四详情显示最近答题空状态')
 
   // 退出回到口令界面
   await page.locator('.teacher-topbar button', { hasText: '退出' }).click()
@@ -133,11 +150,21 @@ try {
   failed++
   console.error('FAIL  运行异常 —', err.message)
 } finally {
-  await browser?.close()
-  child.kill()
-  await new Promise((r) => setTimeout(r, 200))
-  fs.rmSync(dir, { recursive: true, force: true })
+  try { if (browser) await browser.close() } catch { /* 忽略 */ }
+  try {
+    child.kill()
+    if (child.exitCode === null) {
+      await Promise.race([once(child, 'exit'), new Promise((r) => setTimeout(r, 3000))])
+    }
+  } catch { /* 忽略 */ }
+  try {
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
+  } catch { /* 忽略 */ }
 }
 
-if (failed) { console.error(`\n${failed} 项失败`); process.exit(1) }
-console.log('\n全部通过')
+if (failed) {
+  console.error(`\n${failed} 项失败`)
+  process.exitCode = 1
+} else {
+  console.log('\n全部通过')
+}
