@@ -7,6 +7,8 @@ const TOKEN_MESSAGE = 'teacher-session-v1'
 // 登录失败限流：同一 IP 连续失败 5 次后锁定 60 秒
 const MAX_FAILS = 5
 const LOCK_MS = 60 * 1000
+// 超过这个时间未再失败的记录可清理，避免 Map 随 IP 无限增长
+const FAIL_WINDOW_MS = 10 * 60 * 1000
 const failState = new Map()
 
 function teacherPassword() {
@@ -35,13 +37,23 @@ function requireTeacher(req, res, next) {
   next()
 }
 
+function pruneFailState(now) {
+  for (const [ip, s] of failState) {
+    if ((!s.lockedUntil || s.lockedUntil <= now) && now - s.lastFailAt > FAIL_WINDOW_MS) {
+      failState.delete(ip)
+    }
+  }
+}
+
 function recordFailure(ip, now) {
-  const state = failState.get(ip) || { fails: 0, lockedUntil: 0 }
+  if (failState.size > 500) pruneFailState(now)
+  const state = failState.get(ip) || { fails: 0, lockedUntil: 0, lastFailAt: 0 }
   if (state.lockedUntil && state.lockedUntil <= now) {
     state.fails = 0
     state.lockedUntil = 0
   }
   state.fails += 1
+  state.lastFailAt = now
   if (state.fails >= MAX_FAILS) state.lockedUntil = now + LOCK_MS
   failState.set(ip, state)
 }
@@ -58,13 +70,15 @@ router.post('/login', (req, res) => {
     return res.status(429).json({ message: '尝试次数过多，请 1 分钟后再试' })
   }
 
-  const input = String(req.body?.password || '')
+  const raw = req.body?.password
+  const input = typeof raw === 'string' ? raw : ''
   if (!input || !safeEqual(input, password)) {
     recordFailure(ip, now)
     return res.status(401).json({ message: '口令不正确' })
   }
 
   failState.delete(ip)
+  res.set('Cache-Control', 'no-store')
   res.json({ token: signToken(password) })
 })
 

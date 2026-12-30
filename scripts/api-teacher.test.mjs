@@ -199,6 +199,24 @@ test('口令错误返回 401，正确返回 64 位 hex token', async () => {
   assert.match(r.data.token, /^[0-9a-f]{64}$/)
 })
 
+test('登录成功后失败计数清零（再输错不会立刻被限流）', async () => {
+  const s = await startTestServer()
+  try {
+    for (let i = 0; i < 4; i++) {
+      const r = await jsonRequest(`${s.base}/api/teacher/login`, { method: 'POST', body: { password: `wrong-${i}` } })
+      assert.equal(r.status, 401)
+    }
+    let r = await jsonRequest(`${s.base}/api/teacher/login`, { method: 'POST', body: { password: PASSWORD } })
+    assert.equal(r.status, 200)
+    r = await jsonRequest(`${s.base}/api/teacher/login`, { method: 'POST', body: { password: 'wrong-again' } })
+    assert.equal(r.status, 401)
+    r = await jsonRequest(`${s.base}/api/teacher/login`, { method: 'POST', body: { password: 'wrong-again-2' } })
+    assert.equal(r.status, 401)
+  } finally {
+    await s.stop()
+  }
+})
+
 test('同一 IP 连续输错 5 次后被限流（429），正确口令也暂时拒绝', async () => {
   const s = await startTestServer()
   try {

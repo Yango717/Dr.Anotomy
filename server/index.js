@@ -20,6 +20,8 @@ const PORT = process.env.PORT || 3001
 // 部署到公网时用 CORS_ORIGIN 限制来源（逗号分隔）；本地/代理模式不设置则放开
 const corsOrigin = process.env.CORS_ORIGIN
 app.use(cors(corsOrigin ? { origin: corsOrigin.split(',').map(s => s.trim()) } : {}))
+// 教师登录限流按 req.ip 计数：除非端口已禁止直接公网访问，否则不要设置 trust proxy，
+// 否则伪造的 X-Forwarded-For 可绕过按 IP 的登录限流；若前面只有本机单层反向代理，用 app.set('trust proxy', 'loopback')
 // JSON body 上限 1mb（语音功能已移除）
 app.use(express.json({ limit: '1mb' }))
 
