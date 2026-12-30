@@ -11,6 +11,7 @@ import quizRoutes from './routes/quiz.js'
 import errorBookRoutes from './routes/errorbook.js'
 import contentRoutes from './routes/content.js'
 import learnerRoutes from './routes/learner.js'
+import teacherRoutes from './routes/teacher.js'
 
 const app = express()
 const PORT = process.env.PORT || 3001
@@ -38,6 +39,7 @@ app.use('/api/progress', progressRoutes)
 app.use('/api/quiz', quizRoutes)
 app.use('/api/errorbook', errorBookRoutes)
 app.use('/api/learner', learnerRoutes)
+app.use('/api/teacher', teacherRoutes)
 app.use('/api/content', contentRoutes)
 
 // — Health —

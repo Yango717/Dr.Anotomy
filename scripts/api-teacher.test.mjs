@@ -179,3 +179,36 @@ test('学生上报姓名：空姓名 400、正常保存 200、缺 learnerId 400�
   // 无 learnerId 的请求都不应产生 anonymous 行
   assert.equal(await readLearnerRow(server.dbPath, 'anonymous'), null)
 })
+
+test('未配置 TEACHER_PASSWORD 时教师看板整体关闭（403）', async () => {
+  const s = await startTestServer({ TEACHER_PASSWORD: '' })
+  try {
+    const r = await jsonRequest(`${s.base}/api/teacher/login`, { method: 'POST', body: { password: 'anything' } })
+    assert.equal(r.status, 403)
+  } finally {
+    await s.stop()
+  }
+})
+
+test('口令错误返回 401，正确返回 64 位 hex token', async () => {
+  let r = await jsonRequest(`${server.base}/api/teacher/login`, { method: 'POST', body: { password: 'wrong' } })
+  assert.equal(r.status, 401)
+  assert.ok(r.data.message)
+  r = await jsonRequest(`${server.base}/api/teacher/login`, { method: 'POST', body: { password: PASSWORD } })
+  assert.equal(r.status, 200)
+  assert.match(r.data.token, /^[0-9a-f]{64}$/)
+})
+
+test('同一 IP 连续输错 5 次后被限流（429），正确口令也暂时拒绝', async () => {
+  const s = await startTestServer()
+  try {
+    for (let i = 0; i < 5; i++) {
+      const r = await jsonRequest(`${s.base}/api/teacher/login`, { method: 'POST', body: { password: `wrong-${i}` } })
+      assert.equal(r.status, 401)
+    }
+    const r = await jsonRequest(`${s.base}/api/teacher/login`, { method: 'POST', body: { password: PASSWORD } })
+    assert.equal(r.status, 429)
+  } finally {
+    await s.stop()
+  }
+})
