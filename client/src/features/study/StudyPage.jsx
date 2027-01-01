@@ -204,11 +204,14 @@ export default function StudyPage() {
         // 降级：本地简单判定（未作答即算错）
         const errors = quizQuestions.filter(q => !quizAnswers[q.id])
         const stat = { correct: quizQuestions.length - errors.length, total: quizQuestions.length }
+        const scored = quizQuestions.length > 0
+          ? Math.round(((quizQuestions.length - errors.length) / quizQuestions.length) * 100)
+          : 0
         setQuizErrors(errors)
         setQuizStat(stat)
         noErrors = errors.length === 0
         updateSubProgress(subId, {
-          quizScore: quizQuestions.length - errors.length,
+          quizScore: scored,
           errors: errors.map(e => e.id),
           quizSubmitted: true,
           retestQuestions: errors,
@@ -226,11 +229,14 @@ export default function StudyPage() {
       })
       const fcTotal = flashcards.slice(0, 5).length
       const stat = { correct: fcTotal - errors.length, total: fcTotal }
+      const scored = fcTotal > 0
+        ? Math.round(((fcTotal - errors.length) / fcTotal) * 100)
+        : 0
       setQuizErrors(errors)
       setQuizStat(stat)
       noErrors = errors.length === 0
       updateSubProgress(subId, {
-        quizScore: fcTotal - errors.length,
+        quizScore: scored,
         errors: errors.map(e => e.id),
         quizSubmitted: true,
         retestQuestions: errors,
