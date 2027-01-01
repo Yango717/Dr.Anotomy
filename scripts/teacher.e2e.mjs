@@ -156,9 +156,20 @@ try {
   const progressText = (await progressSection.textContent()).replace(/\s+/g, ' ')
   check(progressText.includes('已完成 1/137（1%）'), '详情学习进度显示已完成 1/137（1%）', progressText.slice(0, 80))
   check(progressText.includes('连续学习 3 天'), '详情显示连续学习 3 天')
-  check(progressText.includes('消化系统的组成与功能') && progressText.includes('图谱闪卡'), '详情显示当前正在学小节与步骤')
-  check(progressText.includes('骨学') && progressText.includes('1/31'), '详情显示内置骨学单元进度 1/31')
-  check(progressText.includes('骨的分类') && progressText.includes('已完成') && progressText.includes('测验 100%'), '详情显示已完成小节与测验分数')
+  check(progressText.includes('积分 120'), '详情显示积分 120')
+
+  const currentText = (await page.locator('.teacher-current').textContent()).replace(/\s+/g, ' ')
+  check(currentText.includes('当前正在学') && currentText.includes('消化系统的组成与功能') && currentText.includes('图谱闪卡'), '详情当前正在学卡片显示小节与步骤', currentText)
+
+  const boneUnitText = (await progressSection.locator('.teacher-unit', { hasText: '骨学' }).textContent()).replace(/\s+/g, ' ')
+  check(boneUnitText.includes('1/31 · 3%'), '详情显示内置骨学单元进度 1/31 · 3%', boneUnitText.slice(0, 60))
+  const digUnitText = (await progressSection.locator('.teacher-unit', { hasText: '消化系统总论' }).textContent()).replace(/\s+/g, ' ')
+  check(digUnitText.includes('0/6 · 0%'), '详情显示消化系统总论单元进度 0/6 · 0%', digUnitText.slice(0, 60))
+
+  const boneSubText = (await progressSection.locator('.teacher-subrow', { hasText: '骨的分类' }).textContent()).replace(/\s+/g, ' ')
+  check(boneSubText.includes('已完成') && boneSubText.includes('闪卡 5') && boneSubText.includes('测验 100%'), '详情骨的分类行显示已完成徽章/闪卡/测验', boneSubText)
+  const digSubText = (await progressSection.locator('.teacher-subrow', { hasText: '消化系统的组成与功能' }).textContent()).replace(/\s+/g, ' ')
+  check(digSubText.includes('图谱闪卡') && digSubText.includes('闪卡 6') && digSubText.includes('测验 —'), '详情消化系统的组成与功能行显示图谱闪卡/闪卡/测验占位', digSubText)
   await page.screenshot({ path: path.join(ROOT, '_screenshots', 'teacher-e2e-detail.png'), fullPage: true })
 
   // 返回列表，查看只有姓名的李四（空状态）
