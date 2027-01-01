@@ -791,3 +791,75 @@ test('小节目录：总数 137、内置单元 31/16、与前端 progressStore �
   assert.equal(map.get('sub-dig-01').unitTitle, '消化系统总论')
   assert.equal(totals.get('digestive-overview').total, 6)
 })
+
+test('overview 包含学习进度：完成数、总数 137、百分比、当前学习与连续天数', async () => {
+  const stamp = Date.now()
+  const id = `stu-prog-ov-${stamp}`
+  const token = await login()
+  const headers = { Authorization: `Bearer ${token}`, 'X-Learner-Id': id }
+
+  let r = await jsonRequest(`${server.base}/api/learner/profile`, { method: 'PUT', body: { name: '钱七' }, headers })
+  assert.equal(r.status, 200)
+  r = await jsonRequest(`${server.base}/api/learner/progress`, {
+    method: 'PUT',
+    headers,
+    body: {
+      items: [
+        { id: 'sub-01-01', step: 'complete', flashcardDone: 5, quizScore: 100 },
+        { id: 'sub-01-02', step: 'complete', flashcardDone: 5, quizScore: 90 },
+        { id: 'sub-dig-01', step: 'atlas', flashcardDone: 6, quizScore: null },
+      ],
+      streakDays: 4,
+      lastStudyDate: '2027-01-01',
+      points: 66,
+    },
+  })
+  assert.equal(r.status, 200)
+
+  r = await jsonRequest(`${server.base}/api/teacher/overview`, { headers: { Authorization: `Bearer ${token}` } })
+  assert.equal(r.status, 200)
+  const s = r.data.students.find((x) => x.learnerId === id)
+  assert.equal(s.progressCompleted, 2)
+  assert.equal(s.progressTotal, 137)
+  assert.equal(s.progressPercent, Math.round((2 / 137) * 100))
+  assert.ok(s.lastProgressAt)
+  assert.equal(s.streakDays, 4)
+  assert.equal(s.currentStudy.subId, 'sub-dig-01')
+  assert.equal(s.currentStudy.title, '消化系统的组成与功能')
+  assert.equal(s.currentStudy.unitTitle, '消化系统总论')
+  assert.equal(s.currentStudy.step, 'atlas')
+  assert.equal(s.currentStudy.stepLabel, '图谱闪卡')
+
+  // 没有进度的学生也有默认值
+  const idle = `stu-prog-ov-idle-${stamp}`
+  r = await jsonRequest(`${server.base}/api/learner/profile`, { method: 'PUT', body: { name: '无进度' }, headers: { Authorization: `Bearer ${token}`, 'X-Learner-Id': idle } })
+  assert.equal(r.status, 200)
+  r = await jsonRequest(`${server.base}/api/teacher/overview`, { headers: { Authorization: `Bearer ${token}` } })
+  const si = r.data.students.find((x) => x.learnerId === idle)
+  assert.equal(si.progressCompleted, 0)
+  assert.equal(si.progressTotal, 137)
+  assert.equal(si.progressPercent, 0)
+  assert.equal(si.lastProgressAt, null)
+  assert.equal(si.streakDays, 0)
+  assert.equal(si.currentStudy, null)
+})
+
+test('只有进度记录的学生也出现在 overview 列表', async () => {
+  const id = `stu-prog-only-${Date.now()}`
+  let r = await jsonRequest(`${server.base}/api/learner/progress`, {
+    method: 'PUT',
+    headers: { 'X-Learner-Id': id },
+    body: { items: [{ id: 'sub-02-01', step: 'quiz', flashcardDone: 3, quizScore: 50 }] },
+  })
+  assert.equal(r.status, 200)
+  const token = await login()
+  r = await jsonRequest(`${server.base}/api/teacher/overview`, { headers: { Authorization: `Bearer ${token}` } })
+  const s = r.data.students.find((x) => x.learnerId === id)
+  assert.ok(s, '应出现在学生列表中')
+  assert.equal(s.name, '')
+  assert.equal(s.progressCompleted, 0)
+  assert.equal(s.progressPercent, 0)
+  assert.equal(s.currentStudy.subId, 'sub-02-01')
+  assert.equal(s.currentStudy.title, '骨骼肌的构造与分类')
+  assert.equal(s.currentStudy.unitTitle, '肌学')
+})

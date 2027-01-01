@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import crypto from 'node:crypto'
 import { buildRegistry } from '../services/contentRegistry.js'
+import { getCatalog, STEP_LABELS } from '../services/subsectionCatalog.js'
 
 const router = Router()
 
@@ -113,7 +114,7 @@ router.post('/login', (req, res) => {
 router.get('/overview', requireTeacher, (req, res) => {
   try {
     const db = req.db
-    const learnerRows = queryRows(db, 'SELECT learner_id, name, last_seen_at FROM learners')
+    const learnerRows = queryRows(db, 'SELECT learner_id, name, last_seen_at, streak_days FROM learners')
     const attemptStats = queryRows(db, `
       SELECT learner_id,
              COUNT(*) AS attempts,
@@ -129,6 +130,24 @@ router.get('/overview', requireTeacher, (req, res) => {
       WHERE learner_id <> 'anonymous'
       GROUP BY learner_id
     `)
+    const progressStats = queryRows(db, `
+      SELECT learner_id,
+             SUM(CASE WHEN step = 'complete' THEN 1 ELSE 0 END) AS completed,
+             MAX(updated_at) AS last_progress_at
+      FROM learner_progress
+      WHERE learner_id <> 'anonymous'
+      GROUP BY learner_id
+    `)
+    const currentRows = queryRows(db, `
+      SELECT p.learner_id, p.sub_id, p.step, p.updated_at
+      FROM learner_progress p
+      WHERE p.learner_id <> 'anonymous' AND p.step <> 'complete'
+        AND p.updated_at = (
+          SELECT MAX(q.updated_at) FROM learner_progress q
+          WHERE q.learner_id = p.learner_id AND q.step <> 'complete'
+        )
+      ORDER BY p.sub_id DESC
+    `)
 
     const byId = new Map()
     const ensure = (id) => {
@@ -136,6 +155,7 @@ router.get('/overview', requireTeacher, (req, res) => {
         byId.set(id, {
           learnerId: id, name: '', attemptCount: 0, correctCount: 0, errorCount: 0,
           lastSeenAt: null, lastAttemptAt: null,
+          progressCompleted: 0, lastProgressAt: null, streakDays: 0, currentStudy: null,
         })
       }
       return byId.get(id)
@@ -145,6 +165,7 @@ router.get('/overview', requireTeacher, (req, res) => {
       const s = ensure(r.learner_id)
       s.name = r.name || ''
       s.lastSeenAt = r.last_seen_at || null
+      s.streakDays = Number(r.streak_days) || 0
     })
     attemptStats.forEach((r) => {
       const s = ensure(r.learner_id)
@@ -154,6 +175,27 @@ router.get('/overview', requireTeacher, (req, res) => {
     })
     errorCounts.forEach((r) => {
       ensure(r.learner_id).errorCount = Number(r.errors) || 0
+    })
+    progressStats.forEach((r) => {
+      const s = ensure(r.learner_id)
+      s.progressCompleted = Number(r.completed) || 0
+      s.lastProgressAt = r.last_progress_at || null
+    })
+    const { map: subMap } = getCatalog()
+    const totalSubsections = subMap.size
+    const seenCurrent = new Set()
+    currentRows.forEach((r) => {
+      if (seenCurrent.has(r.learner_id)) return
+      seenCurrent.add(r.learner_id)
+      const info = subMap.get(r.sub_id)
+      ensure(r.learner_id).currentStudy = {
+        subId: r.sub_id,
+        title: info?.title || r.sub_id,
+        unitTitle: info?.unitTitle || info?.unitId || r.sub_id,
+        step: r.step,
+        stepLabel: STEP_LABELS[r.step] || r.step,
+        updatedAt: r.updated_at,
+      }
     })
 
     const today = todayKey()
@@ -174,6 +216,12 @@ router.get('/overview', requireTeacher, (req, res) => {
         accuracy: s.attemptCount > 0 ? s.correctCount / s.attemptCount : null,
         errorCount: s.errorCount,
         lastActiveAt,
+        progressCompleted: s.progressCompleted,
+        progressTotal: totalSubsections,
+        progressPercent: totalSubsections > 0 ? Math.round((s.progressCompleted / totalSubsections) * 100) : 0,
+        lastProgressAt: s.lastProgressAt,
+        streakDays: s.streakDays,
+        currentStudy: s.currentStudy,
       }
     }).sort((x, y) => String(y.lastActiveAt || '').localeCompare(String(x.lastActiveAt || '')))
 
