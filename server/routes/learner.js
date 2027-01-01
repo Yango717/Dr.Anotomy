@@ -11,6 +11,13 @@ function clampInt(v, min, max) {
   return Math.min(max, Math.max(min, Math.trunc(n)))
 }
 
+// YYYY-MM-DD 且为真实存在的日历日期（如 2027-99-99、2027-02-30 不合法）
+function isValidDate(s) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false
+  const d = new Date(`${s}T00:00:00Z`)
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s
+}
+
 // 姓名整理：压缩空白、去首尾、最长 20 字符
 function normalizeName(raw) {
   if (typeof raw !== 'string') return ''
@@ -96,7 +103,8 @@ router.put('/progress', (req, res) => {
     const seen = new Set()
     for (const raw of body.items) {
       if (!raw || typeof raw !== 'object') continue
-      const id = String(raw.id || '')
+      if (typeof raw.id !== 'string') continue
+      const id = raw.id
       if (!PROGRESS_ID_RE.test(id) || seen.has(id)) continue
       seen.add(id)
 
@@ -138,11 +146,13 @@ router.put('/progress', (req, res) => {
     } finally {
       metaStmt.free()
     }
-    const nextStreak = clampInt(body.streakDays, 0, 99999)
-    const nextPoints = clampInt(body.points, 0, 10000000)
-    const nextDate = typeof body.lastStudyDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.lastStudyDate)
+    // 部分上报（未携带某字段）保留已有元数据；lastStudyDate: null 显式清空
+    const has = (k) => Object.prototype.hasOwnProperty.call(body, k)
+    const nextStreak = has('streakDays') ? clampInt(body.streakDays, 0, 99999) : (Number(meta?.streak_days) || 0)
+    const nextPoints = has('points') ? clampInt(body.points, 0, 10000000) : (Number(meta?.points) || 0)
+    const nextDate = typeof body.lastStudyDate === 'string' && isValidDate(body.lastStudyDate)
       ? body.lastStudyDate
-      : (meta?.last_study_date ?? null)
+      : (body.lastStudyDate === null ? null : (meta?.last_study_date ?? null))
     const metaChanged = (Number(meta?.streak_days) || 0) !== nextStreak
       || (meta?.last_study_date ?? null) !== nextDate
       || (Number(meta?.points) || 0) !== nextPoints

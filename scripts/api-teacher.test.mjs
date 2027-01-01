@@ -12,6 +12,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { getSubsectionMap, getUnitTotals, getTotalSubsections } from '../server/services/subsectionCatalog.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '..')
@@ -675,4 +676,118 @@ test('进度同步：初始条目不入库、无变化不更新时间、修改�
   const db3 = await readProgressRows(server.dbPath, id)
   assert.deepEqual(db3.rows.map((x) => x.sub_id), ['sub-01-01'])
   assert.equal(db3.rows[0].quiz_score, 80)
+})
+
+test('进度元数据：部分上报不清空已有元数据，非法日期忽略，lastStudyDate: null 显式清空', async () => {
+  const id = `stu-prog-meta-${Date.now()}`
+  const put = (body) => jsonRequest(`${server.base}/api/learner/progress`, {
+    method: 'PUT', body, headers: { 'X-Learner-Id': id },
+  })
+  const items = [{ id: 'sub-01-01', step: 'quiz', flashcardDone: 2, quizScore: 85 }]
+
+  let r = await put({ items, streakDays: 3, lastStudyDate: '2027-01-01', points: 120 })
+  assert.equal(r.status, 200)
+  assert.equal(r.data.changed, 2) // 1 条进度 + 元数据
+
+  // 不带任何元数据字段：不得清空/改写已有值
+  r = await put({ items })
+  assert.equal(r.status, 200)
+  assert.equal(r.data.changed, 0)
+  let d = await readProgressRows(server.dbPath, id)
+  assert.equal(Number(d.meta.streak_days), 3)
+  assert.equal(Number(d.meta.points), 120)
+  assert.equal(d.meta.last_study_date, '2027-01-01')
+
+  // 格式对但日历上不存在的日期（2027-99-99）忽略，保留原值
+  r = await put({ items, lastStudyDate: '2027-99-99' })
+  assert.equal(r.status, 200)
+  assert.equal(r.data.changed, 0)
+  d = await readProgressRows(server.dbPath, id)
+  assert.equal(d.meta.last_study_date, '2027-01-01')
+
+  // 显式 null 清空日期（计 1 次变更），其余元数据不受影响
+  r = await put({ items, lastStudyDate: null })
+  assert.equal(r.status, 200)
+  assert.equal(r.data.changed, 1)
+  d = await readProgressRows(server.dbPath, id)
+  assert.equal(d.meta.last_study_date, null)
+  assert.equal(Number(d.meta.streak_days), 3)
+  assert.equal(Number(d.meta.points), 120)
+})
+
+test('进度上报：items 超过 500 条返回 400 且不落库', async () => {
+  const id = `stu-prog-limit-${Date.now()}`
+  const items = Array.from({ length: 501 }, (_, i) => ({ id: `sub-x-${i}`, step: 'atlas', flashcardDone: 1, quizScore: null }))
+  const r = await jsonRequest(`${server.base}/api/learner/progress`, {
+    method: 'PUT', body: { items }, headers: { 'X-Learner-Id': id },
+  })
+  assert.equal(r.status, 400)
+  const d = await readProgressRows(server.dbPath, id)
+  assert.equal(d.rows.length, 0)
+  assert.equal(d.meta, null)
+})
+
+test('进度隔离：学生 X 与 Y 的快照互不影响', async () => {
+  const x = `stu-prog-iso-x-${Date.now()}`
+  const y = `stu-prog-iso-y-${Date.now()}`
+  const put = (learnerId, body) => jsonRequest(`${server.base}/api/learner/progress`, {
+    method: 'PUT', body, headers: { 'X-Learner-Id': learnerId },
+  })
+
+  let r = await put(x, {
+    items: [{ id: 'sub-01-01', step: 'complete', flashcardDone: 4, quizScore: 90 }],
+    streakDays: 5, lastStudyDate: '2027-01-02', points: 200,
+  })
+  assert.equal(r.status, 200)
+  r = await put(y, {
+    items: [{ id: 'sub-02-01', step: 'atlas', flashcardDone: 1, quizScore: null }],
+    streakDays: 1, lastStudyDate: '2027-01-01', points: 10,
+  })
+  assert.equal(r.status, 200)
+
+  // X 重置自己的条目（且不带元数据）不影响 Y，也不清空 X 自己的元数据
+  r = await put(x, { items: [{ id: 'sub-01-01', step: 'flashcard', flashcardDone: 0, quizScore: null }] })
+  assert.equal(r.status, 200)
+  assert.equal(r.data.changed, 1)
+
+  const dx = await readProgressRows(server.dbPath, x)
+  const dy = await readProgressRows(server.dbPath, y)
+  assert.equal(dx.rows.length, 0)
+  assert.equal(Number(dx.meta.streak_days), 5)
+  assert.equal(Number(dx.meta.points), 200)
+  assert.equal(dx.meta.last_study_date, '2027-01-02')
+  assert.deepEqual(dy.rows.map((row) => row.sub_id), ['sub-02-01'])
+  assert.equal(dy.rows[0].step, 'atlas')
+  assert.equal(Number(dy.meta.streak_days), 1)
+  assert.equal(Number(dy.meta.points), 10)
+  assert.equal(dy.meta.last_study_date, '2027-01-01')
+})
+
+test('小节目录：总数 137、内置单元 31/16、与前端 progressStore 内置小节标题一致', () => {
+  assert.equal(getTotalSubsections(), 137)
+  const map = getSubsectionMap()
+  assert.equal(map.size, 137)
+  const totals = getUnitTotals()
+  assert.equal(totals.get('bone').total, 31)
+  assert.equal(totals.get('bone').title, '骨学')
+  assert.equal(totals.get('muscle').total, 16)
+  assert.equal(totals.get('muscle').title, '肌学')
+
+  // 漂移守卫：服务端内置 47 条与客户端 progressStore.js 的 BONE/MUSCLE_SUBSECTIONS 完全一致
+  const storeSrc = fs.readFileSync(path.join(ROOT, 'client', 'src', 'stores', 'progressStore.js'), 'utf-8')
+  const clientLegacy = new Map()
+  for (const m of storeSrc.matchAll(/\{\s*id:\s*'((?:sub-01|sub-02)-[^']+)',\s*title:\s*'([^']+)'/g)) {
+    clientLegacy.set(m[1], m[2])
+  }
+  assert.equal(clientLegacy.size, 47)
+  const serverLegacy = new Map()
+  for (const [subId, info] of map) {
+    if (subId.startsWith('sub-01-') || subId.startsWith('sub-02-')) serverLegacy.set(subId, info.title)
+  }
+  assert.deepEqual([...serverLegacy.entries()].sort(), [...clientLegacy.entries()].sort())
+
+  // 新系统小节目录来自 contentRegistry
+  assert.equal(map.get('sub-dig-01').unitId, 'digestive-overview')
+  assert.equal(map.get('sub-dig-01').unitTitle, '消化系统总论')
+  assert.equal(totals.get('digestive-overview').total, 6)
 })

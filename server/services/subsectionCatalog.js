@@ -65,8 +65,7 @@ export const STEP_LABELS = {
 
 export const VALID_STEPS = new Set(Object.keys(STEP_LABELS))
 
-let cached = null
-
+// 每次调用都重新构建（buildRegistry 每次读盘），内容新增/修改后无需重启服务生效
 function buildCatalog() {
   const map = new Map()
   const unitTotals = new Map()
@@ -82,26 +81,37 @@ function buildCatalog() {
 
   const reg = buildRegistry()
   for (const unit of reg.units) {
-    const subs = unit.subsections || []
-    for (const sub of subs) {
-      map.set(sub.id, { subId: sub.id, title: sub.title, unitId: unit.unitId, unitTitle: unit.title })
+    if (unitTotals.has(unit.unitId)) {
+      console.warn('[catalog] unitId 重复，已跳过:', unit.unitId)
+      continue
     }
-    unitTotals.set(unit.unitId, { title: unit.title, total: subs.length })
+    const subs = unit.subsections || []
+    let added = 0
+    for (const sub of subs) {
+      if (map.has(sub.id)) {
+        console.warn('[catalog] subId 重复，已跳过:', sub.id)
+        continue
+      }
+      map.set(sub.id, { subId: sub.id, title: sub.title, unitId: unit.unitId, unitTitle: unit.title })
+      added += 1
+    }
+    unitTotals.set(unit.unitId, { title: unit.title, total: added })
   }
   return { map, unitTotals }
 }
 
-function ensureCatalog() {
-  if (!cached) cached = buildCatalog()
-  return cached
+export function getCatalog() {
+  return buildCatalog()
 }
 
 export function getSubsectionMap() {
-  return ensureCatalog().map
+  return buildCatalog().map
 }
 
 export function getUnitTotals() {
-  return ensureCatalog().unitTotals
+  return buildCatalog().unitTotals
 }
 
-export const TOTAL_SUBSECTIONS = getSubsectionMap().size
+export function getTotalSubsections() {
+  return getSubsectionMap().size
+}
