@@ -138,6 +138,14 @@ CREATE TABLE IF NOT EXISTS learner_progress (
     "streakDays": 3,
     "lastStudyDate": "2027-01-01",
     "points": 120,
+    "currentStudy": {
+      "subId": "sub-dig-10",
+      "title": "小肠的分部",
+      "unitTitle": "小肠",
+      "step": "atlas",
+      "stepLabel": "图谱闪卡",
+      "updatedAt": "2027-01-01 02:11:00"
+    },
     "units": [
       {
         "unitId": "bone",
@@ -166,7 +174,7 @@ CREATE TABLE IF NOT EXISTS learner_progress (
 
 - `units` 只列出该学生**有进度记录**的单元（至少一个非初始条目），按 `completed` 降序、其次最近 `updatedAt` 降序排列；`total` 来自 `getUnitTotals()`（未知单元取该学生在该单元下的条目数）。
 - `subsections` 为该单元下有记录的小节，按 `updatedAt` 降序。
-- 顶层统计与 overview 同口径。
+- 顶层统计与 overview 同口径；`currentStudy` 取该学生 `step <> 'complete'` 的记录里 `updatedAt` 最新的一条（无则为 `null`），结构同 overview。
 
 ## 学生端（全自动，无任何学生操作）
 
