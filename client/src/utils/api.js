@@ -136,5 +136,7 @@ export const learnerApi = {
     request('/learner/profile', { method: 'PUT', body: JSON.stringify({ name }) }),
   ping: () =>
     request('/learner/ping', { method: 'POST' }),
+  syncProgress: (payload) =>
+    request('/learner/progress', { method: 'PUT', body: JSON.stringify(payload) }),
 }
 

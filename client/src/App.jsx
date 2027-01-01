@@ -10,6 +10,7 @@ import useProgressStore from './stores/progressStore'
 import useUserStore from './stores/userStore'
 import { learnerApi } from './utils/api'
 import { isProfileSynced, markProfileSynced } from './utils/learner'
+import { buildProgressSnapshot } from './utils/progressSnapshot'
 
 function syncLearnerOnStartup() {
   const storedName = useUserStore.getState().name
@@ -26,10 +27,53 @@ function syncLearnerOnStartup() {
     .catch(() => {})
 }
 
+// ——— 学习进度自动同步（学生无感）———
+let progressSyncTimer = null
+let progressSyncInFlight = false
+let progressSyncPending = false
+
+function syncProgressNow() {
+  if (progressSyncTimer) { clearTimeout(progressSyncTimer); progressSyncTimer = null }
+  if (progressSyncInFlight) { progressSyncPending = true; return }
+  progressSyncInFlight = true
+  let payload
+  try {
+    payload = buildProgressSnapshot(useProgressStore.getState())
+  } catch {
+    progressSyncInFlight = false
+    return
+  }
+  learnerApi.syncProgress(payload)
+    .catch(() => {})
+    .finally(() => {
+      progressSyncInFlight = false
+      if (progressSyncPending) {
+        progressSyncPending = false
+        syncProgressNow()
+      }
+    })
+}
+
+function scheduleProgressSync() {
+  if (progressSyncTimer) clearTimeout(progressSyncTimer)
+  progressSyncTimer = setTimeout(syncProgressNow, 2000)
+}
+
 // 学生端外壳：启动时同步姓名/活跃；教师页面不触发，避免老师浏览器被记成学生
 function StudentShell() {
   useEffect(() => {
     syncLearnerOnStartup()
+    syncProgressNow()
+    const unsubscribe = useProgressStore.subscribe(() => scheduleProgressSync())
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') syncProgressNow()
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      unsubscribe()
+      document.removeEventListener('visibilitychange', onVisibility)
+      if (progressSyncTimer) { clearTimeout(progressSyncTimer); progressSyncTimer = null }
+    }
   }, [])
 
   return (
