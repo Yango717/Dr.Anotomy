@@ -167,8 +167,9 @@
   user-select: none;
 }
 
-.teacher-table th:first-child,
-.teacher-table th:nth-child(4) { cursor: default; }
+.teacher-table th:nth-child(1),
+.teacher-table th:nth-child(3),
+.teacher-table th:nth-child(6) { cursor: default; }
 
 .teacher-table td {
   padding: 12px var(--space-md);
@@ -267,4 +268,72 @@
 
 @media (max-width: 720px) {
   .teacher-summary { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* — 学习进度 — */
+.teacher-progress-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-lg);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-md);
+}
+
+.teacher-progress-stats strong {
+  color: var(--color-text-primary);
+  font-weight: var(--weight-semibold);
+}
+
+.teacher-current {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-md);
+  background: var(--color-bg-card);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-md);
+  margin-bottom: var(--space-md);
+  font-size: var(--text-sm);
+}
+
+.teacher-current__label { font-size: var(--text-xs); color: var(--color-text-secondary); }
+.teacher-current__title { font-weight: var(--weight-medium); }
+
+.teacher-step {
+  display: inline-block;
+  font-size: var(--text-xs);
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-warm-deep);
+  color: var(--color-text-secondary);
+}
+
+.teacher-step.is-doing { background: var(--color-primary-ghost); color: var(--color-primary-dark); }
+.teacher-step.is-done { background: var(--color-primary); color: var(--color-text-on-primary); }
+
+.teacher-sublist {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin-top: var(--space-md);
+}
+
+.teacher-subrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-md);
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  padding: 6px 0;
+  border-top: 1px solid var(--color-bg-warm-deep);
+}
+
+.teacher-subrow__title {
+  font-size: var(--text-sm);
+  color: var(--color-text-primary);
+  font-weight: var(--weight-medium);
 }

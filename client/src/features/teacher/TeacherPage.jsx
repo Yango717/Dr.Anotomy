@@ -15,6 +15,10 @@ const SORTS = {
     label: '答题数',
     compare: (a, b) => b.attemptCount - a.attemptCount,
   },
+  progress: {
+    label: '学习进度',
+    compare: (a, b) => (b.progressPercent ?? 0) - (a.progressPercent ?? 0),
+  },
 }
 
 function displayName(s) {
@@ -253,6 +257,8 @@ function TeacherDashboard({ onUnauthorized }) {
                 <thead>
                   <tr>
                     <th>姓名</th>
+                    <th onClick={() => setSortKey('progress')}>学习进度{sortKey === 'progress' ? ' ↓' : ''}</th>
+                    <th>当前学习</th>
                     <th onClick={() => setSortKey('attempts')}>答题数{sortKey === 'attempts' ? ' ↓' : ''}</th>
                     <th onClick={() => setSortKey('accuracy')}>正确率{sortKey === 'accuracy' ? ' ↓' : ''}</th>
                     <th>错题数</th>
@@ -273,6 +279,10 @@ function TeacherDashboard({ onUnauthorized }) {
                       }}
                     >
                       <td title={s.learnerId}>{displayName(s)}</td>
+                      <td className={`acc acc--${accuracyLevel((s.progressPercent ?? 0) / 100)}`}>
+                        {s.progressCompleted}/{s.progressTotal} · {s.progressPercent ?? 0}%
+                      </td>
+                      <td>{s.currentStudy ? `${s.currentStudy.title} · ${s.currentStudy.stepLabel}` : '—'}</td>
                       <td>{s.attemptCount}</td>
                       <td className={`acc acc--${accuracyLevel(s.accuracy)}`}>{pct(s.accuracy)}</td>
                       <td>{s.errorCount}</td>
@@ -286,6 +296,72 @@ function TeacherDashboard({ onUnauthorized }) {
         </>
       )}
     </div>
+  )
+}
+
+function stepClass(step) {
+  return step === 'complete' ? 'is-done' : 'is-doing'
+}
+
+function ProgressSection({ progress }) {
+  if (!progress) return null
+  const { completed, total, percent, lastProgressAt, streakDays, points, currentStudy, units } = progress
+  if (!units || units.length === 0) {
+    return (
+      <section className="teacher-section">
+        <h3 className="teacher-section__title">学习进度</h3>
+        <div className="teacher-empty">还没有学习进度</div>
+      </section>
+    )
+  }
+  return (
+    <section className="teacher-section">
+      <h3 className="teacher-section__title">学习进度</h3>
+      <div className="teacher-progress-stats">
+        <span>已完成 <strong>{completed}/{total}</strong>（{percent}%）</span>
+        <span>连续学习 <strong>{streakDays}</strong> 天</span>
+        <span>最近学习：{formatTime(lastProgressAt)}</span>
+        {points > 0 && <span>积分 <strong>{points}</strong></span>}
+      </div>
+      {currentStudy && (
+        <div className="teacher-current">
+          <span className="teacher-current__label">当前正在学</span>
+          <span className="teacher-current__title">{currentStudy.unitTitle} · {currentStudy.title}</span>
+          <span className={`teacher-step ${stepClass(currentStudy.step)}`}>{currentStudy.stepLabel}</span>
+          <span className="teacher-muted">{formatTime(currentStudy.updatedAt)}</span>
+        </div>
+      )}
+      <div className="teacher-units">
+        {units.map((u) => {
+          const uPct = u.total > 0 ? Math.round((u.completed / u.total) * 100) : 0
+          return (
+            <div key={u.unitId} className="teacher-unit">
+              <div className="teacher-unit__head">
+                <span className="teacher-unit__title">{u.title}</span>
+                <span>{u.completed}/{u.total} · {uPct}%</span>
+              </div>
+              <div className="teacher-bar">
+                <div
+                  className={`teacher-bar__fill acc-bg--${accuracyLevel(uPct / 100)}`}
+                  style={{ width: `${uPct}%` }}
+                />
+              </div>
+              <ul className="teacher-sublist">
+                {u.subsections.map((sub) => (
+                  <li key={sub.subId} className="teacher-subrow">
+                    <span className="teacher-subrow__title">{sub.title}</span>
+                    <span className={`teacher-step ${stepClass(sub.step)}`}>{sub.stepLabel}</span>
+                    <span>闪卡 {sub.flashcardDone}</span>
+                    <span>测验 {sub.quizScore === null || sub.quizScore === undefined ? '—' : sub.quizScore}</span>
+                    <span>{formatTime(sub.updatedAt)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        })}
+      </div>
+    </section>
   )
 }
 
@@ -310,13 +386,15 @@ function StudentDetail({ detail, loading, error, onRetry }) {
   }
   if (!detail) return null
 
-  const { student, units, recentAttempts, errors } = detail
+  const { student, progress, units, recentAttempts, errors } = detail
   return (
     <>
       <div className="teacher-detail-head">
         <h2 className="teacher-title">{displayName(student)}</h2>
         <span className="teacher-muted">最近活跃：{formatTime(student.lastActiveAt)}</span>
       </div>
+
+      <ProgressSection progress={progress} />
 
       <section className="teacher-section">
         <h3 className="teacher-section__title">各小节掌握情况</h3>
