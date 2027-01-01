@@ -93,6 +93,18 @@ export async function initDB() {
     )
   `)
 
+  db.run(`
+    CREATE TABLE IF NOT EXISTS learner_progress (
+      learner_id     TEXT NOT NULL,
+      sub_id         TEXT NOT NULL,
+      step           TEXT NOT NULL DEFAULT 'flashcard',
+      flashcard_done INTEGER NOT NULL DEFAULT 0,
+      quiz_score     REAL,
+      updated_at     TEXT DEFAULT (datetime('now')),
+      PRIMARY KEY (learner_id, sub_id)
+    )
+  `)
+
   // 旧数据库迁移：补 learner_id 列；老数据归到 anonymous，不会串给新浏览器
   function ensureColumn(table, column, definition) {
     const info = db.exec(`PRAGMA table_info(${table})`)
@@ -104,6 +116,9 @@ export async function initDB() {
   }
   ensureColumn('quiz_attempts', 'learner_id', "TEXT NOT NULL DEFAULT 'anonymous'")
   ensureColumn('error_book', 'learner_id', "TEXT NOT NULL DEFAULT 'anonymous'")
+  ensureColumn('learners', 'streak_days', 'INTEGER DEFAULT 0')
+  ensureColumn('learners', 'last_study_date', 'TEXT')
+  ensureColumn('learners', 'points', 'INTEGER DEFAULT 0')
   db.run('CREATE INDEX IF NOT EXISTS idx_quiz_attempts_learner ON quiz_attempts(learner_id, unit_id)')
   db.run('CREATE INDEX IF NOT EXISTS idx_error_book_learner ON error_book(learner_id, created_at)')
 

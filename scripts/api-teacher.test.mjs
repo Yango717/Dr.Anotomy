@@ -568,3 +568,111 @@ test('学生详情：运动系统内置单元回退中文标题（bone→骨学�
     fs.rmSync(dir, { recursive: true, force: true })
   }
 })
+
+// ——— 学习进度上报 ———
+async function readProgressRows(dbPath, learnerId) {
+  const SQL = await loadSqlJs()
+  const db = new SQL.Database(fs.readFileSync(dbPath))
+  try {
+    const stmt = db.prepare('SELECT sub_id, step, flashcard_done, quiz_score, updated_at FROM learner_progress WHERE learner_id = ? ORDER BY sub_id')
+    stmt.bind([learnerId])
+    const rows = []
+    while (stmt.step()) rows.push(stmt.getAsObject())
+    stmt.free()
+    const metaStmt = db.prepare('SELECT streak_days, last_study_date, points FROM learners WHERE learner_id = ?')
+    metaStmt.bind([learnerId])
+    const meta = metaStmt.step() ? metaStmt.getAsObject() : null
+    metaStmt.free()
+    return { rows, meta }
+  } finally {
+    db.close()
+  }
+}
+
+test('进度上报校验：匿名 400、items 非数组 400、非法 id 跳过、非法 step 归一、数值截断', async () => {
+  const id = `stu-prog-val-${Date.now()}`
+  const put = (body, learnerId = id) => jsonRequest(`${server.base}/api/learner/progress`, {
+    method: 'PUT', body, headers: learnerId ? { 'X-Learner-Id': learnerId } : {},
+  })
+
+  let r = await put({ items: [] }, null)
+  assert.equal(r.status, 400)
+  r = await put({ items: 'nope' })
+  assert.equal(r.status, 400)
+
+  r = await put({
+    items: [
+      { id: 'bad id!', step: 'atlas', flashcardDone: 1, quizScore: null },
+      { id: 'sub-01-01', step: 'weird-step', flashcardDone: -5, quizScore: 999 },
+      { id: 'sub-01-02', step: 'quiz', flashcardDone: 99999, quizScore: 'abc' },
+      null,
+    ],
+    streakDays: -1,
+    lastStudyDate: 'not-a-date',
+    points: -100,
+  })
+  assert.equal(r.status, 200)
+  assert.equal(r.data.changed, 2)
+
+  const { rows, meta } = await readProgressRows(server.dbPath, id)
+  assert.equal(rows.length, 2)
+  const first = rows.find((x) => x.sub_id === 'sub-01-01')
+  assert.equal(first.step, 'flashcard')
+  assert.equal(first.flashcard_done, 0)
+  assert.equal(first.quiz_score, 100)
+  const second = rows.find((x) => x.sub_id === 'sub-01-02')
+  assert.equal(second.step, 'quiz')
+  assert.equal(second.flashcard_done, 9999)
+  assert.equal(second.quiz_score, null)
+  assert.equal(Number(meta.streak_days), 0)
+  assert.equal(meta.last_study_date, null)
+  assert.equal(Number(meta.points), 0)
+})
+
+test('进度同步：初始条目不入库、无变化不更新时间、修改更新、重置删除', async () => {
+  const id = `stu-prog-sync-${Date.now()}`
+  const put = (body) => jsonRequest(`${server.base}/api/learner/progress`, {
+    method: 'PUT', body, headers: { 'X-Learner-Id': id },
+  })
+
+  const snapshot1 = {
+    items: [
+      { id: 'sub-01-01', step: 'complete', flashcardDone: 5, quizScore: 100 },
+      { id: 'sub-dig-01', step: 'atlas', flashcardDone: 3, quizScore: null },
+      { id: 'sub-02-01', step: 'flashcard', flashcardDone: 0, quizScore: null },
+    ],
+    streakDays: 3,
+    lastStudyDate: '2027-01-01',
+    points: 120,
+  }
+  let r = await put(snapshot1)
+  assert.equal(r.status, 200)
+  assert.equal(r.data.changed, 3) // 2 条进度 + 元数据整体变更计 1（初始条目不落库也不计变更）
+
+  let db1 = await readProgressRows(server.dbPath, id)
+  assert.deepEqual(db1.rows.map((x) => x.sub_id), ['sub-01-01', 'sub-dig-01'])
+  assert.equal(Number(db1.meta.streak_days), 3)
+  assert.equal(db1.meta.last_study_date, '2027-01-01')
+  assert.equal(Number(db1.meta.points), 120)
+  const updatedBefore = db1.rows.find((x) => x.sub_id === 'sub-01-01').updated_at
+
+  // 相同快照：无任何变更
+  r = await put(snapshot1)
+  assert.equal(r.data.changed, 0)
+  const db2 = await readProgressRows(server.dbPath, id)
+  assert.equal(db2.rows.find((x) => x.sub_id === 'sub-01-01').updated_at, updatedBefore)
+
+  // 修改一条 + 把 sub-dig-01 重置回初始 → 删除
+  r = await put({
+    ...snapshot1,
+    items: [
+      { id: 'sub-01-01', step: 'complete', flashcardDone: 5, quizScore: 80 },
+      { id: 'sub-dig-01', step: 'flashcard', flashcardDone: 0, quizScore: null },
+    ],
+  })
+  assert.equal(r.status, 200)
+  assert.equal(r.data.changed, 2)
+  const db3 = await readProgressRows(server.dbPath, id)
+  assert.deepEqual(db3.rows.map((x) => x.sub_id), ['sub-01-01'])
+  assert.equal(db3.rows[0].quiz_score, 80)
+})
