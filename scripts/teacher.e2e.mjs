@@ -84,6 +84,21 @@ try {
   })
   check(submitRes.ok, '接口造数据：张三提交全错测验')
 
+  const progressRes = await fetch(`${base}/api/learner/progress`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', 'X-Learner-Id': learnerA },
+    body: JSON.stringify({
+      items: [
+        { id: 'sub-01-01', step: 'complete', flashcardDone: 5, quizScore: 100 },
+        { id: 'sub-dig-01', step: 'atlas', flashcardDone: 6, quizScore: null },
+      ],
+      streakDays: 3,
+      lastStudyDate: '2027-01-01',
+      points: 120,
+    }),
+  })
+  check(progressRes.ok, '接口造数据：张三上报学习进度')
+
   browser = await chromium.launch()
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
   const pageErrors = []
@@ -108,10 +123,21 @@ try {
   check(tableText.includes('张三'), '总览表格显示学生张三')
   check(tableText.includes('李四'), '总览表格显示学生李四')
   check((await page.locator('.teacher-summary').textContent()).includes('学生数'), '汇总卡片显示')
-  const zhangRow = await page.locator('.teacher-table tbody tr', { hasText: '张三' }).textContent()
-  const liRow = await page.locator('.teacher-table tbody tr', { hasText: '李四' }).textContent()
-  check(zhangRow.includes('0%') && !zhangRow.includes('—'), '张三行显示 0% 正确率（答题数据已汇总）')
-  check(liRow.includes('—'), '李四行正确率显示占位符（无答题记录）')
+  const zhangCells = page.locator('.teacher-table tbody tr', { hasText: '张三' }).locator('td')
+  const liCells = page.locator('.teacher-table tbody tr', { hasText: '李四' }).locator('td')
+  const zhangProgress = (await zhangCells.nth(1).textContent()).trim()
+  const zhangCurrent = (await zhangCells.nth(2).textContent()).trim()
+  const zhangAccuracy = (await zhangCells.nth(4).textContent()).trim()
+  const liProgress = (await liCells.nth(1).textContent()).trim()
+  const liCurrent = (await liCells.nth(2).textContent()).trim()
+  const liAccuracy = (await liCells.nth(4).textContent()).trim()
+
+  check(zhangProgress === '1/137 · 1%', '张三学习进度显示 1/137 · 1%', zhangProgress)
+  check(zhangCurrent.includes('消化系统的组成与功能') && zhangCurrent.includes('图谱闪卡'), '张三当前学习显示小节与步骤', zhangCurrent)
+  check(zhangAccuracy === '0%', '张三正确率显示 0%（答题数据已汇总）', zhangAccuracy)
+  check(liProgress === '0/137 · 0%', '李四学习进度显示 0/137 · 0%', liProgress)
+  check(liCurrent === '—', '李四当前学习显示占位符', liCurrent)
+  check(liAccuracy === '—', '李四正确率显示占位符（无答题记录）', liAccuracy)
 
   fs.mkdirSync(path.join(ROOT, '_screenshots'), { recursive: true })
   await page.screenshot({ path: path.join(ROOT, '_screenshots', 'teacher-e2e-overview.png'), fullPage: true })
@@ -126,6 +152,13 @@ try {
   check(!detailText.includes('暂无错题'), '张三详情无空错题状态')
   check(!detailText.includes('还没有答题记录'), '张三详情无空进度状态')
   check(detailText.includes('错误'), '最近答题记录显示错误状态')
+  const progressSection = page.locator('.teacher-section').filter({ has: page.locator('h3.teacher-section__title', { hasText: '学习进度' }) })
+  const progressText = (await progressSection.textContent()).replace(/\s+/g, ' ')
+  check(progressText.includes('已完成 1/137（1%）'), '详情学习进度显示已完成 1/137（1%）', progressText.slice(0, 80))
+  check(progressText.includes('连续学习 3 天'), '详情显示连续学习 3 天')
+  check(progressText.includes('消化系统的组成与功能') && progressText.includes('图谱闪卡'), '详情显示当前正在学小节与步骤')
+  check(progressText.includes('骨学') && progressText.includes('1/31'), '详情显示内置骨学单元进度 1/31')
+  check(progressText.includes('骨的分类') && progressText.includes('已完成') && progressText.includes('测验 100%'), '详情显示已完成小节与测验分数')
   await page.screenshot({ path: path.join(ROOT, '_screenshots', 'teacher-e2e-detail.png'), fullPage: true })
 
   // 返回列表，查看只有姓名的李四（空状态）
@@ -137,6 +170,7 @@ try {
   check(emptyDetailText.includes('还没有答题记录'), '李四详情显示答题空状态')
   check(emptyDetailText.includes('暂无错题'), '李四详情显示错题空状态')
   check(emptyDetailText.includes('暂无答题记录'), '李四详情显示最近答题空状态')
+  check(emptyDetailText.includes('还没有学习进度'), '李四详情显示学习进度空状态')
 
   // 退出回到口令界面
   await page.locator('.teacher-topbar button', { hasText: '退出' }).click()
