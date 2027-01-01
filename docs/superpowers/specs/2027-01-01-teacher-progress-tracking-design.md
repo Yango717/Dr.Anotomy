@@ -217,9 +217,9 @@ syncProgress: (payload) =>
 ### 总览
 
 - 学生表新增两列（表头在“姓名”之后）：
-  - **学习进度**：`{progressCompleted}/{progressTotal} · {progressPercent}%`（无进度记录显示 `0/137 · 0%`），按百分比用现有 `accuracyLevel` 配色；
-  - **当前学习**：`{currentStudy.title} · {currentStudy.stepLabel}`，为 `null` 显示 `—`。
-- 排序 chips 与可点击表头新增“按进度”（`progress`，按 `progressPercent` 降序）；现有“最近活跃 / 正确率 / 答题数”保留；默认仍为最近活跃。
+  - **学习进度**：`{progressCompleted}/{progressTotal} · {progressPercent}%`（无进度记录显示 `0/137 · 0%`）。配色：`progressCompleted = 0` 时用中性灰（`acc--none`，0% 不是“差”）；已有完成进度后才按 `accuracyLevel` 分档配色；
+  - **当前学习**：`{currentStudy.title} · {currentStudy.stepLabel}`，为 `null` 显示 `—`（有内容时加 `title` 悬浮提示同样文本）。
+- 排序 chips 与可点击表头新增“按进度”（`progress`，按 `progressCompleted` 降序，其次 `progressPercent` 降序）；现有“最近活跃 / 正确率 / 答题数”保留；默认仍为最近活跃。
 - 合计卡片保持 4 张不变。
 
 ### 学生详情
@@ -228,8 +228,8 @@ syncProgress: (payload) =>
 
 - 概览行：已完成 `{completed}/{total}（{percent}%）`、连续学习 `{streakDays} 天`、最近学习时间 `{formatTime(lastProgressAt)}`。
 - “当前正在学”卡片（有 `currentStudy` 时显示：单元 · 小节标题 · 步骤徽章 · 时间）。
-- 单元进度条：每个有进度的单元一行（单元标题、`{completed}/{total}`、百分比进度条，复用 `.teacher-bar` 样式；配色复用 `acc-bg--*`）。
-- 小节明细：按单元分组，每条显示 小节标题、步骤徽章（已完成 / 知识闪卡 / 图谱闪卡 / 章节测验 / 错题复测 / 刷题巩固）、`闪卡 {flashcardDone}`、`测验 {quizScore ?? '—'}`、更新时间。
+- 单元进度条：每个有进度的单元一行（单元标题、`{completed}/{total}`、百分比进度条，复用 `.teacher-bar` 样式；进度不是成绩，统一用主色填充 `.teacher-bar__fill--progress`，不复用 `acc-bg--*` 正确率配色；测验掌握情况区块的 `acc-bg--*` 保持不变）。
+- 小节明细：按单元分组，每条显示 小节标题、步骤徽章（已完成 / 知识闪卡 / 图谱闪卡 / 章节测验 / 错题复测 / 刷题巩固）、`闪卡 {flashcardDone}`、`测验 {quizScore}%`（无则 `—`）、更新时间。
 - 无进度记录时显示空状态“还没有学习进度”。
 - 其余既有区块（各小节测验掌握情况、错题明细、最近答题记录）不变。
 

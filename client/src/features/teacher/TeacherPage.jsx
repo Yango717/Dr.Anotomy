@@ -17,7 +17,7 @@ const SORTS = {
   },
   progress: {
     label: '学习进度',
-    compare: (a, b) => (b.progressPercent ?? 0) - (a.progressPercent ?? 0),
+    compare: (a, b) => (b.progressCompleted ?? 0) - (a.progressCompleted ?? 0) || (b.progressPercent ?? 0) - (a.progressPercent ?? 0),
   },
 }
 
@@ -279,10 +279,12 @@ function TeacherDashboard({ onUnauthorized }) {
                       }}
                     >
                       <td title={s.learnerId}>{displayName(s)}</td>
-                      <td className={`acc acc--${accuracyLevel((s.progressPercent ?? 0) / 100)}`}>
+                      <td className={`acc acc--${(s.progressCompleted ?? 0) > 0 ? accuracyLevel((s.progressPercent ?? 0) / 100) : 'none'}`}>
                         {s.progressCompleted}/{s.progressTotal} · {s.progressPercent ?? 0}%
                       </td>
-                      <td>{s.currentStudy ? `${s.currentStudy.title} · ${s.currentStudy.stepLabel}` : '—'}</td>
+                      <td title={s.currentStudy ? `${s.currentStudy.title} · ${s.currentStudy.stepLabel}` : undefined}>
+                        {s.currentStudy ? `${s.currentStudy.title} · ${s.currentStudy.stepLabel}` : '—'}
+                      </td>
                       <td>{s.attemptCount}</td>
                       <td className={`acc acc--${accuracyLevel(s.accuracy)}`}>{pct(s.accuracy)}</td>
                       <td>{s.errorCount}</td>
@@ -342,7 +344,7 @@ function ProgressSection({ progress }) {
               </div>
               <div className="teacher-bar">
                 <div
-                  className={`teacher-bar__fill acc-bg--${accuracyLevel(uPct / 100)}`}
+                  className="teacher-bar__fill teacher-bar__fill--progress"
                   style={{ width: `${uPct}%` }}
                 />
               </div>
@@ -352,7 +354,7 @@ function ProgressSection({ progress }) {
                     <span className="teacher-subrow__title">{sub.title}</span>
                     <span className={`teacher-step ${stepClass(sub.step)}`}>{sub.stepLabel}</span>
                     <span>闪卡 {sub.flashcardDone}</span>
-                    <span>测验 {sub.quizScore === null || sub.quizScore === undefined ? '—' : sub.quizScore}</span>
+                    <span>测验 {sub.quizScore === null || sub.quizScore === undefined ? '—' : `${sub.quizScore}%`}</span>
                     <span>{formatTime(sub.updatedAt)}</span>
                   </li>
                 ))}
