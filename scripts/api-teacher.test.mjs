@@ -950,3 +950,85 @@ test('overview 目录外小节的当前学习标题回退为 subId 与 unitId', 
   assert.equal(s.currentStudy.step, 'atlas')
   assert.equal(s.currentStudy.stepLabel, '图谱闪卡')
 })
+
+test('学生详情 progress：总体统计、内置/注册表单元标题与总数、当前学习、隔离', async () => {
+  const stamp = Date.now()
+  const a = `stu-prog-detail-a-${stamp}`
+  const b = `stu-prog-detail-b-${stamp}`
+  const token = await login()
+  const auth = { Authorization: `Bearer ${token}` }
+
+  await jsonRequest(`${server.base}/api/learner/profile`, { method: 'PUT', body: { name: '孙八' }, headers: { ...auth, 'X-Learner-Id': a } })
+  await jsonRequest(`${server.base}/api/learner/profile`, { method: 'PUT', body: { name: '周九' }, headers: { ...auth, 'X-Learner-Id': b } })
+  let r = await jsonRequest(`${server.base}/api/learner/progress`, {
+    method: 'PUT',
+    headers: { ...auth, 'X-Learner-Id': a },
+    body: {
+      items: [
+        { id: 'sub-01-01', step: 'complete', flashcardDone: 5, quizScore: 100 },
+        { id: 'sub-01-02', step: 'drill', flashcardDone: 4, quizScore: 80 },
+        { id: 'sub-dig-01', step: 'complete', flashcardDone: 6, quizScore: 90 },
+      ],
+      streakDays: 2,
+      lastStudyDate: '2027-01-01',
+      points: 45,
+    },
+  })
+  assert.equal(r.status, 200)
+
+  r = await jsonRequest(`${server.base}/api/teacher/students/${a}`, { headers: auth })
+  assert.equal(r.status, 200)
+  const p = r.data.progress
+  assert.equal(p.completed, 2)
+  assert.equal(p.total, 137)
+  assert.equal(p.percent, Math.min(100, Math.round((2 / 137) * 100)))
+  assert.ok(p.lastProgressAt)
+  assert.equal(p.streakDays, 2)
+  assert.equal(p.lastStudyDate, '2027-01-01')
+  assert.equal(p.points, 45)
+  assert.ok(p.currentStudy)
+  assert.equal(p.currentStudy.subId, 'sub-01-02')
+  assert.equal(p.currentStudy.stepLabel, '刷题巩固')
+
+  assert.equal(p.units.length, 2)
+  const bone = p.units.find((u) => u.unitId === 'bone')
+  assert.equal(bone.title, '骨学')
+  assert.equal(bone.completed, 1)
+  assert.equal(bone.total, 31)
+  assert.equal(bone.subsections.length, 2)
+  assert.equal(bone.subsections[0].subId, 'sub-01-02')
+  assert.equal(bone.subsections[0].stepLabel, '刷题巩固')
+  assert.equal(bone.subsections[0].flashcardDone, 4)
+  assert.equal(bone.subsections[0].quizScore, 80)
+  assert.equal(bone.subsections[1].subId, 'sub-01-01')
+  const dig = p.units.find((u) => u.unitId === 'digestive-overview')
+  assert.equal(dig.title, '消化系统总论')
+  assert.equal(dig.total, 6)
+  assert.equal(dig.completed, 1)
+  assert.equal(dig.subsections[0].title, '消化系统的组成与功能')
+  assert.equal(dig.subsections[0].quizScore, 90)
+  assert.equal(p.units[0].completed, 1)
+
+  // 隔离：B 没有进度
+  r = await jsonRequest(`${server.base}/api/teacher/students/${b}`, { headers: auth })
+  assert.equal(r.status, 200)
+  assert.equal(r.data.progress.completed, 0)
+  assert.equal(r.data.progress.units.length, 0)
+  assert.equal(r.data.progress.currentStudy, null)
+})
+
+test('只有进度记录的学生详情返回 200（非 404）', async () => {
+  const id = `stu-prog-only-detail-${Date.now()}`
+  await jsonRequest(`${server.base}/api/learner/progress`, {
+    method: 'PUT',
+    headers: { 'X-Learner-Id': id },
+    body: { items: [{ id: 'sub-02-01', step: 'atlas', flashcardDone: 2, quizScore: null }] },
+  })
+  const token = await login()
+  const r = await jsonRequest(`${server.base}/api/teacher/students/${id}`, { headers: { Authorization: `Bearer ${token}` } })
+  assert.equal(r.status, 200)
+  assert.equal(r.data.progress.units.length, 1)
+  assert.equal(r.data.progress.units[0].unitId, 'muscle')
+  assert.equal(r.data.progress.units[0].title, '肌学')
+  assert.equal(r.data.progress.units[0].total, 16)
+})

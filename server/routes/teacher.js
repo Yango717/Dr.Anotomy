@@ -239,7 +239,7 @@ router.get('/students/:learnerId', requireTeacher, (req, res) => {
     if (!LEARNER_ID_RE.test(learnerId)) return res.status(400).json({ message: 'learnerId 非法' })
     const db = req.db
 
-    const learnerRows = queryRows(db, 'SELECT name, last_seen_at FROM learners WHERE learner_id = ?', [learnerId])
+    const learnerRows = queryRows(db, 'SELECT name, last_seen_at, streak_days, last_study_date, points FROM learners WHERE learner_id = ?', [learnerId])
     const unitRows = queryRows(db, `
       SELECT unit_id,
              COUNT(*) AS attempts,
@@ -262,8 +262,14 @@ router.get('/students/:learnerId', requireTeacher, (req, res) => {
       WHERE learner_id = ?
       ORDER BY created_at DESC, id DESC
     `, [learnerId])
+    const progressRows = queryRows(db, `
+      SELECT sub_id, step, flashcard_done, quiz_score, updated_at
+      FROM learner_progress
+      WHERE learner_id = ?
+      ORDER BY updated_at DESC, sub_id DESC
+    `, [learnerId])
 
-    if (!learnerRows.length && !unitRows.length && !errorRows.length) {
+    if (!learnerRows.length && !unitRows.length && !errorRows.length && !progressRows.length) {
       return res.status(404).json({ message: '没有找到该学生的数据' })
     }
 
@@ -273,12 +279,60 @@ router.get('/students/:learnerId', requireTeacher, (req, res) => {
     const lastAttempt = recentRows[0]?.created_at || null
     const lastActiveAt = [lastSeen, lastAttempt].filter(Boolean).sort().pop() || null
 
+    const { map: subMap, unitTotals } = getCatalog()
+    const totalSubsections = subMap.size
+    const progressCompleted = progressRows.filter((r) => r.step === 'complete' && subMap.has(r.sub_id)).length
+    const lastProgressAt = progressRows.length ? progressRows[0].updated_at : null
+    const unitMap = new Map()
+    progressRows.forEach((r) => {
+      const info = subMap.get(r.sub_id)
+      const uid = info?.unitId || 'unknown'
+      if (!unitMap.has(uid)) {
+        unitMap.set(uid, {
+          unitId: uid,
+          title: info?.unitTitle || uid,
+          completed: 0,
+          total: unitTotals.get(uid)?.total ?? 0,
+          subsections: [],
+          latestAt: '',
+        })
+      }
+      const u = unitMap.get(uid)
+      if (r.step === 'complete' && subMap.has(r.sub_id)) u.completed += 1
+      if (r.updated_at > u.latestAt) u.latestAt = r.updated_at
+      u.subsections.push({
+        subId: r.sub_id,
+        title: info?.title || r.sub_id,
+        step: r.step,
+        stepLabel: STEP_LABELS[r.step] || r.step,
+        flashcardDone: Number(r.flashcard_done) || 0,
+        quizScore: r.quiz_score === null || r.quiz_score === undefined ? null : Number(r.quiz_score),
+        updatedAt: r.updated_at,
+      })
+    })
+    const progressUnits = [...unitMap.values()]
+      .sort((x, y) => (y.completed - x.completed) || String(y.latestAt).localeCompare(String(x.latestAt)))
+      .map(({ latestAt, ...rest }) => ({ ...rest, total: rest.total > 0 ? rest.total : rest.subsections.length }))
+    const currentRow = progressRows.find((r) => r.step !== 'complete') || null
+    const currentStudy = currentRow ? toCurrentStudy(currentRow, subMap) : null
+
     res.set('Cache-Control', 'no-store')
     res.json({
       student: {
         learnerId,
         name: learnerRows[0]?.name || '',
         lastActiveAt,
+      },
+      progress: {
+        completed: progressCompleted,
+        total: totalSubsections,
+        percent: totalSubsections > 0 ? Math.min(100, Math.round((progressCompleted / totalSubsections) * 100)) : 0,
+        lastProgressAt,
+        streakDays: Number(learnerRows[0]?.streak_days) || 0,
+        lastStudyDate: learnerRows[0]?.last_study_date ?? null,
+        points: Number(learnerRows[0]?.points) || 0,
+        currentStudy,
+        units: progressUnits,
       },
       units: unitRows
         .map((r) => {
