@@ -114,10 +114,10 @@ CREATE TABLE IF NOT EXISTS learner_progress (
 
 口径：
 
-- `progressCompleted` = 该学生 `learner_progress` 中 `step = 'complete'` 行数；`progressTotal` = `TOTAL_SUBSECTIONS`；`progressPercent = Math.round(progressCompleted / progressTotal * 100)`。
+- `progressCompleted` = 该学生 `learner_progress` 中 `step = 'complete'` 且属于小节目录（`getCatalog().map`）的行数（目录外的小节 ID 不计入）；`progressTotal` = 小节目录总数（`getCatalog().map.size`，当前 137）；`progressPercent = Math.min(100, Math.round(progressCompleted / progressTotal * 100))`（总数为 0 时为 0）。
 - `lastProgressAt` = 该学生 `learner_progress.updated_at` 的最大值，无记录为 `null`。
 - `streakDays` = `learners.streak_days`（0 默认）。
-- `currentStudy` = 该学生 `step <> 'complete'` 的行里 `updated_at` 最新的一条（按 `updated_at DESC, sub_id ASC` 取第一条），标题经小节目录解析；没有任何未完成条目则为 `null`。
+- `currentStudy` = 该学生 `step <> 'complete'` 的行里 `updated_at` 最新的一条（按 `updated_at DESC, sub_id DESC` 取第一条），标题经小节目录解析；没有任何未完成条目则为 `null`。
 - 学生 `lastActiveAt` 的取值来源**不**包含进度更新时间（保持现有口径： learners.last_seen_at 与 quiz_attempts 的较大者），避免影响已有 `activeToday` 统计与测试。
 
 响应 `Cache-Control: no-store` 保持现状。

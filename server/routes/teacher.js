@@ -86,6 +86,18 @@ function todayKey() {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 }
 
+function toCurrentStudy(r, subMap) {
+  const info = subMap.get(r.sub_id)
+  return {
+    subId: r.sub_id,
+    title: info?.title || r.sub_id,
+    unitTitle: info?.unitTitle || info?.unitId || r.sub_id,
+    step: r.step,
+    stepLabel: STEP_LABELS[r.step] || r.step,
+    updatedAt: r.updated_at,
+  }
+}
+
 // POST /api/teacher/login — 口令登录，成功返回签名 token
 router.post('/login', (req, res) => {
   const password = teacherPassword()
@@ -130,23 +142,11 @@ router.get('/overview', requireTeacher, (req, res) => {
       WHERE learner_id <> 'anonymous'
       GROUP BY learner_id
     `)
-    const progressStats = queryRows(db, `
-      SELECT learner_id,
-             SUM(CASE WHEN step = 'complete' THEN 1 ELSE 0 END) AS completed,
-             MAX(updated_at) AS last_progress_at
+    const progressRows = queryRows(db, `
+      SELECT learner_id, sub_id, step, updated_at
       FROM learner_progress
       WHERE learner_id <> 'anonymous'
-      GROUP BY learner_id
-    `)
-    const currentRows = queryRows(db, `
-      SELECT p.learner_id, p.sub_id, p.step, p.updated_at
-      FROM learner_progress p
-      WHERE p.learner_id <> 'anonymous' AND p.step <> 'complete'
-        AND p.updated_at = (
-          SELECT MAX(q.updated_at) FROM learner_progress q
-          WHERE q.learner_id = p.learner_id AND q.step <> 'complete'
-        )
-      ORDER BY p.sub_id DESC
+      ORDER BY updated_at DESC, sub_id DESC
     `)
 
     const byId = new Map()
@@ -176,26 +176,13 @@ router.get('/overview', requireTeacher, (req, res) => {
     errorCounts.forEach((r) => {
       ensure(r.learner_id).errorCount = Number(r.errors) || 0
     })
-    progressStats.forEach((r) => {
-      const s = ensure(r.learner_id)
-      s.progressCompleted = Number(r.completed) || 0
-      s.lastProgressAt = r.last_progress_at || null
-    })
     const { map: subMap } = getCatalog()
     const totalSubsections = subMap.size
-    const seenCurrent = new Set()
-    currentRows.forEach((r) => {
-      if (seenCurrent.has(r.learner_id)) return
-      seenCurrent.add(r.learner_id)
-      const info = subMap.get(r.sub_id)
-      ensure(r.learner_id).currentStudy = {
-        subId: r.sub_id,
-        title: info?.title || r.sub_id,
-        unitTitle: info?.unitTitle || info?.unitId || r.sub_id,
-        step: r.step,
-        stepLabel: STEP_LABELS[r.step] || r.step,
-        updatedAt: r.updated_at,
-      }
+    progressRows.forEach((r) => {
+      const s = ensure(r.learner_id)
+      if (subMap.has(r.sub_id) && r.step === 'complete') s.progressCompleted += 1
+      if (!s.lastProgressAt) s.lastProgressAt = r.updated_at // 已按 updated_at DESC 排序，第一行即最大值
+      if (!s.currentStudy && r.step !== 'complete') s.currentStudy = toCurrentStudy(r, subMap)
     })
 
     const today = todayKey()
@@ -218,7 +205,7 @@ router.get('/overview', requireTeacher, (req, res) => {
         lastActiveAt,
         progressCompleted: s.progressCompleted,
         progressTotal: totalSubsections,
-        progressPercent: totalSubsections > 0 ? Math.round((s.progressCompleted / totalSubsections) * 100) : 0,
+        progressPercent: totalSubsections > 0 ? Math.min(100, Math.round((s.progressCompleted / totalSubsections) * 100)) : 0,
         lastProgressAt: s.lastProgressAt,
         streakDays: s.streakDays,
         currentStudy: s.currentStudy,

@@ -863,3 +863,90 @@ test('只有进度记录的学生也出现在 overview 列表', async () => {
   assert.equal(s.currentStudy.title, '骨骼肌的构造与分类')
   assert.equal(s.currentStudy.unitTitle, '肌学')
 })
+
+test('overview 进度只统计小节目录内的完成条目：未知小节 ID 不计入', async () => {
+  const stamp = Date.now()
+  const id = `stu-prog-unknown-${stamp}`
+  const token = await login()
+  let r = await jsonRequest(`${server.base}/api/learner/progress`, {
+    method: 'PUT',
+    headers: { 'X-Learner-Id': id },
+    body: {
+      items: [
+        { id: 'ghost-1', step: 'complete', flashcardDone: 1, quizScore: null },
+        { id: 'sub-01-01', step: 'complete', flashcardDone: 5, quizScore: 100 },
+      ],
+    },
+  })
+  assert.equal(r.status, 200)
+  r = await jsonRequest(`${server.base}/api/teacher/overview`, { headers: { Authorization: `Bearer ${token}` } })
+  assert.equal(r.status, 200)
+  const s = r.data.students.find((x) => x.learnerId === id)
+  assert.equal(s.progressCompleted, 1)
+  assert.equal(s.progressTotal, 137)
+  assert.equal(s.progressPercent, Math.round((1 / 137) * 100))
+})
+
+test('overview 当前学习同一秒并列时按 sub_id DESC 取第一条', async () => {
+  const stamp = Date.now()
+  const id = `stu-prog-tie-${stamp}`
+  const token = await login()
+  let r = await jsonRequest(`${server.base}/api/learner/progress`, {
+    method: 'PUT',
+    headers: { 'X-Learner-Id': id },
+    body: {
+      items: [
+        { id: 'sub-01-01', step: 'atlas', flashcardDone: 1, quizScore: null },
+        { id: 'sub-02-01', step: 'quiz', flashcardDone: 2, quizScore: 50 },
+      ],
+    },
+  })
+  assert.equal(r.status, 200)
+  r = await jsonRequest(`${server.base}/api/teacher/overview`, { headers: { Authorization: `Bearer ${token}` } })
+  assert.equal(r.status, 200)
+  const s = r.data.students.find((x) => x.learnerId === id)
+  assert.equal(s.currentStudy.subId, 'sub-02-01')
+  assert.equal(s.currentStudy.step, 'quiz')
+  assert.equal(s.currentStudy.stepLabel, '章节测验')
+})
+
+test('overview 只有已完成条目的学生：有进度时间但没有当前学习', async () => {
+  const stamp = Date.now()
+  const id = `stu-prog-done-${stamp}`
+  const token = await login()
+  let r = await jsonRequest(`${server.base}/api/learner/progress`, {
+    method: 'PUT',
+    headers: { 'X-Learner-Id': id },
+    body: { items: [{ id: 'sub-01-01', step: 'complete', flashcardDone: 5, quizScore: 100 }] },
+  })
+  assert.equal(r.status, 200)
+  r = await jsonRequest(`${server.base}/api/teacher/overview`, { headers: { Authorization: `Bearer ${token}` } })
+  assert.equal(r.status, 200)
+  const s = r.data.students.find((x) => x.learnerId === id)
+  assert.equal(s.progressCompleted, 1)
+  assert.equal(s.progressPercent, Math.round((1 / 137) * 100))
+  assert.match(s.lastProgressAt, /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/)
+  assert.equal(s.currentStudy, null)
+})
+
+test('overview 目录外小节的当前学习标题回退为 subId 与 unitId', async () => {
+  const stamp = Date.now()
+  const id = `stu-prog-legacy-${stamp}`
+  const token = await login()
+  let r = await jsonRequest(`${server.base}/api/learner/progress`, {
+    method: 'PUT',
+    headers: { 'X-Learner-Id': id },
+    body: { items: [{ id: 'legacy-x', step: 'atlas', flashcardDone: 1, quizScore: null }] },
+  })
+  assert.equal(r.status, 200)
+  r = await jsonRequest(`${server.base}/api/teacher/overview`, { headers: { Authorization: `Bearer ${token}` } })
+  assert.equal(r.status, 200)
+  const s = r.data.students.find((x) => x.learnerId === id)
+  assert.equal(s.progressCompleted, 0)
+  assert.equal(s.progressPercent, 0)
+  assert.equal(s.currentStudy.subId, 'legacy-x')
+  assert.equal(s.currentStudy.title, 'legacy-x')
+  assert.equal(s.currentStudy.unitTitle, 'legacy-x')
+  assert.equal(s.currentStudy.step, 'atlas')
+  assert.equal(s.currentStudy.stepLabel, '图谱闪卡')
+})
