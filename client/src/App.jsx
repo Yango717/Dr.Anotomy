@@ -31,6 +31,7 @@ function syncLearnerOnStartup() {
 let progressSyncTimer = null
 let progressSyncInFlight = false
 let progressSyncPending = false
+let progressSyncDirty = false
 
 function syncProgressNow() {
   if (progressSyncTimer) { clearTimeout(progressSyncTimer); progressSyncTimer = null }
@@ -43,8 +44,9 @@ function syncProgressNow() {
     progressSyncInFlight = false
     return
   }
+  progressSyncDirty = false
   learnerApi.syncProgress(payload)
-    .catch(() => {})
+    .catch(() => { progressSyncDirty = true })
     .finally(() => {
       progressSyncInFlight = false
       if (progressSyncPending) {
@@ -64,9 +66,12 @@ function StudentShell() {
   useEffect(() => {
     syncLearnerOnStartup()
     syncProgressNow()
-    const unsubscribe = useProgressStore.subscribe(() => scheduleProgressSync())
+    const unsubscribe = useProgressStore.subscribe(() => {
+      progressSyncDirty = true
+      scheduleProgressSync()
+    })
     const onVisibility = () => {
-      if (document.visibilityState === 'hidden') syncProgressNow()
+      if (document.visibilityState === 'hidden' && progressSyncDirty) syncProgressNow()
     }
     document.addEventListener('visibilitychange', onVisibility)
     return () => {

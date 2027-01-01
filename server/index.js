@@ -59,6 +59,7 @@ app.post('/api/reset', (req, res) => {
     const db = req.db
     db.run('DELETE FROM quiz_attempts WHERE learner_id = ?', [req.learnerId])
     db.run('DELETE FROM error_book WHERE learner_id = ?', [req.learnerId])
+    db.run('DELETE FROM learner_progress WHERE learner_id = ?', [req.learnerId])
     db.run('DELETE FROM chat_history')
     db.run('DELETE FROM unit_progress')
     db.run("INSERT INTO unit_progress (unit_id, phase) VALUES ('bone', 'flashcard')")
